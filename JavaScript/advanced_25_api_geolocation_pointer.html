@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JS Geolocation and Pointer Events APIs - JavaScript Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#04AA6D; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#04AA6D; border-bottom: 3px solid #04AA6D; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #04AA6D; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef8f3; border-left:4px solid #04AA6D; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #04AA6D; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#04AA6D; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+  <a href="section_advanced.html">&#8593; Advanced Section</a>
+</header>
+
+<h1>JS Geolocation and Pointer Events APIs</h1>
+<p class="intro">Geolocation gets the user's location (with permission). Pointer Events unify mouse, touch, and pen input into one event model.</p>
+
+<!-- Geolocation API (permission-based): navigator.geolocation.getCurrentPosition asks the user for permission, then reports coordinates. -->
+<h2>Geolocation API (permission-based)</h2>
+<p class="explain">navigator.geolocation.getCurrentPosition asks the user for permission, then reports coordinates.</p>
+
+<pre><code>
+const btn = document.createElement("button");
+btn.textContent = "Get my location";
+btn.onclick = function () {
+  if (!navigator.geolocation) {
+    document.getElementById("out1").innerHTML = "Geolocation not supported.";
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos =&gt; { document.getElementById("out1").innerHTML = "Lat: " + pos.coords.latitude + ", Lon: " + pos.coords.longitude; },
+    err =&gt; { document.getElementById("out1").innerHTML = "Permission denied or unavailable: " + err.message; }
+  );
+};
+document.getElementById("out1").appendChild(btn);
+</code></pre>
+<div id="out1" class="output"></div>
+<script>
+
+const btn = document.createElement("button");
+btn.textContent = "Get my location";
+btn.onclick = function () {
+  if (!navigator.geolocation) {
+    document.getElementById("out1").innerHTML = "Geolocation not supported.";
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos => { document.getElementById("out1").innerHTML = "Lat: " + pos.coords.latitude + ", Lon: " + pos.coords.longitude; },
+    err => { document.getElementById("out1").innerHTML = "Permission denied or unavailable: " + err.message; }
+  );
+};
+document.getElementById("out1").appendChild(btn);
+
+</script>
+
+<!-- Pointer events: pointerdown/pointermove/pointerup fire for mouse, touch, or pen alike - one event model for all pointer types. -->
+<h2>Pointer events</h2>
+<p class="explain">pointerdown/pointermove/pointerup fire for mouse, touch, or pen alike - one event model for all pointer types.</p>
+
+<pre><code>
+const box = document.createElement("div");
+box.textContent = "Click or tap me";
+box.style.padding = "10px";
+box.style.background = "#eee";
+box.style.cursor = "pointer";
+box.addEventListener("pointerdown", function (e) {
+  document.getElementById("out2").innerHTML = "Pointer type used: " + e.pointerType;
+});
+document.getElementById("out2").appendChild(box);
+</code></pre>
+<div id="out2" class="output"></div>
+<script>
+
+const box = document.createElement("div");
+box.textContent = "Click or tap me";
+box.style.padding = "10px";
+box.style.background = "#eee";
+box.style.cursor = "pointer";
+box.addEventListener("pointerdown", function (e) {
+  document.getElementById("out2").innerHTML = "Pointer type used: " + e.pointerType;
+});
+document.getElementById("out2").appendChild(box);
+
+</script>
+
+<footer>
+  Part of the flat-file JavaScript learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/js/" target="_blank" rel="noopener">w3schools.com/js</a>.<br>
+  <a href="homepage.html">Back to Homepage</a> &nbsp;|&nbsp; <a href="section_advanced.html">Back to Advanced Section</a>
+</footer>
+</body>
+</html>

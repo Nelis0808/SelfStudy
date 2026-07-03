@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Input Types</title>
+</head>
+<body>
+
+    <!--
+    HTML INPUT TYPES
+    The "type" attribute of <input> determines what kind of control it is.
+    -->
+
+    <form action="/submit" method="POST">
+
+        <label>text:</label>
+        <input type="text" name="text_ex"><br><br>
+
+        <label>password:</label>
+        <input type="password" name="pw_ex"><br><br>
+
+        <label>email:</label>
+        <input type="email" name="email_ex"><br><br>
+
+        <label>number:</label>
+        <input type="number" name="num_ex" min="0" max="10"><br><br>
+
+        <label>tel:</label>
+        <input type="tel" name="tel_ex" placeholder="+31 6 1234 5678"><br><br>
+
+        <label>url:</label>
+        <input type="url" name="url_ex" placeholder="https://example.com"><br><br>
+
+        <label>search:</label>
+        <input type="search" name="search_ex"><br><br>
+
+        <label>date:</label>
+        <input type="date" name="date_ex"><br><br>
+
+        <label>time:</label>
+        <input type="time" name="time_ex"><br><br>
+
+        <label>datetime-local:</label>
+        <input type="datetime-local" name="datetime_ex"><br><br>
+
+        <label>month:</label>
+        <input type="month" name="month_ex"><br><br>
+
+        <label>week:</label>
+        <input type="week" name="week_ex"><br><br>
+
+        <label>color:</label>
+        <input type="color" name="color_ex"><br><br>
+
+        <label>range:</label>
+        <input type="range" name="range_ex" min="0" max="100"><br><br>
+
+        <label>checkbox:</label>
+        <input type="checkbox" name="check_ex"><br><br>
+
+        <label>radio:</label>
+        <input type="radio" name="radio_ex"><br><br>
+
+        <label>file:</label>
+        <input type="file" name="file_ex"><br><br>
+
+        <label>hidden (not visible on page):</label>
+        <input type="hidden" name="hidden_ex" value="secret-value"><br><br>
+
+        <label>image (acts as a submit button):</label>
+        <input type="image" src="../example_image.png" alt="Submit" width="40"><br><br>
+
+        <label>submit:</label>
+        <input type="submit" value="submit type"><br><br>
+
+        <label>reset:</label>
+        <input type="reset" value="reset type"><br><br>
+
+        <label>button:</label>
+        <input type="button" value="button type" onclick="alert('input type=button clicked')">
+
+    </form>
+
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Buttons</title>
+</head>
+<body>
+
+    <!--
+    HTML BUTTONS
+    <button> defines a clickable button.
+    type attribute:
+    "button" = does nothing by itself (used with JavaScript)
+    "submit" = submits a form (default if inside a <form>)
+    "reset"  = resets a form's fields to default values
+    -->
+
+    <h2>Basic button</h2>
+    <button type="button">Click Me</button>
+
+    <h2>Disabled button</h2> 
+    <button type="button" id="testing_disabled" disabled>Can't Click Me</button> 
+
+    <h2>Change disabled button</h2> 
+    <button type="button" id="activation_button">Click Me</button>
+
+    <h2>Buttons inside a form</h2>
+    <form action="../homepage.html" method="GET">
+        <input type="text" name="name" placeholder="Your name"><br><br>
+        <button type="submit">Submit</button>
+        <button type="reset">Reset</button>
+    </form>
+
+    <h2>Button as a link (styled to act like a button)</h2>
+    <a href="https://www.YouTube.com" target="_blank">
+        <button type="button">Go to Youtube</button>
+    </a>
+
+    <script>
+    // Select both buttons
+    const firstButton = document.getElementById('testing_disabled');
+    const secondButton = document.getElementById('activation_button');
+
+    // Listen for the click on the second button
+    secondButton.addEventListener('click', function() {
+        firstButton.disabled = false;
+        firstButton.innerHTML = 'Click Me Now!';
+        secondButton.innerHTML = 'Button clicked!';
+    });
+    </script>
+</body>
+</html>

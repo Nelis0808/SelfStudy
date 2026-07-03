@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Table Borders</title>
+
+    <!--
+    TABLE BORDERS
+    Modern tables use CSS for borders (the old "border" HTML attribute
+    is outdated but still works as a quick fallback).
+    -->
+    <style>
+        table, th, td {
+            border: 3px solid blue;
+        }
+        .collapsed {
+            border-collapse: collapse; /* merges double borders into one line */
+        }
+        .rounded {
+            border: 5px solid red;
+            border-radius: 5px;
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+    
+    <h2>CSS borders, NOT collapsed (double lines between cells)</h2>
+    <table>
+        <tr><th>A</th><th>B</th></tr>
+        <tr><td>1</td><td>2</td></tr>
+    </table>
+
+    <h2>CSS borders, collapsed (single line between cells)</h2>
+    <table class="collapsed">
+        <tr><th>A</th><th>B</th></tr>
+        <tr><td>1</td><td>2</td></tr>
+    </table>
+
+    <h2>CSS borders, rounded</h2>
+    <table class="rounded">
+        <tr><th>A</th><th>B</th></tr>
+        <tr><td>1</td><td>2</td></tr>
+    </table>
+
+</body>
+</html>

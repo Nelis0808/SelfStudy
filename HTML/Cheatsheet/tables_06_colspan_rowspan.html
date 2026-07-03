@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Colspan &amp; Rowspan</title>
+    <style>
+        table, th, td {
+            border: 1px solid black;
+            border-collapse: collapse;
+            padding: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <!--
+    COLSPAN: makes a cell span multiple COLUMNS (sideways)
+    ROWSPAN: makes a cell span multiple ROWS (downwards)
+    -->
+
+    <h2>Colspan example</h2>
+    <table>
+        <tr>
+            <th colspan="2">Name &amp; Age</th>
+            <th>City</th>
+        </tr>
+        <tr>
+            <td>Alice</td>
+            <td>25</td>
+            <td>Utrecht</td>
+        </tr>
+    </table>
+
+    <h2>Rowspan example</h2>
+    <table>
+        <tr>
+            <th>Name</th>
+            <td>Alice</td>
+        </tr>
+        <tr>
+            <th rowspan="2">City</th>
+            <td>Utrecht</td>
+        </tr>
+        <tr>
+            <td>(same city across two rows)</td>
+        </tr>
+    </table>
+
+    <h2>Combined colspan + rowspan</h2>
+    <table>
+        <tr>
+            <th colspan="2">Person Info</th>
+            <th>City</th>
+        </tr>
+        <tr>
+            <td>Bob</td>
+            <td>30</td>
+            <td rowspan="2">Amsterdam</td>
+        </tr>
+        <tr>
+            <td>Eve</td>
+            <td>28</td>
+        </tr>
+    </table>
+
+</body>
+</html>

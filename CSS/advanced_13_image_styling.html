@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!--
+  =========================================================
+  CSS LEARNING GUIDE
+  Topic file: advanced_13_image_styling.html
+  Section:    Advanced
+  -------------------------------------------------------
+  Every concept in this file is explained in a plain-English
+  HTML comment placed directly ABOVE the code that demonstrates
+  it. Read the comment, then look at the code/result below it.
+  =========================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Styling: Borders, Filters, Hover Overlays, Shapes - CSS Guide</title>
+<style>
+  /* ---- Page chrome (not part of the lesson itself) ---- */
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background:#f7f7f9; color:#222; }
+  header { background:#264653; color:#fff; padding:18px 24px; }
+  header a { color:#a8dadc; text-decoration:none; font-size:14px; }
+  header h1 { margin:6px 0 0 0; font-size:24px; }
+  main { max-width:900px; margin:0 auto; padding:24px; background:#fff; }
+  .demo { border:1px dashed #999; padding:16px; margin:12px 0 24px 0; background:#fafafa; }
+  .lesson-note { background:#fff3cd; border-left:4px solid #e9c46a; padding:10px 14px; margin:14px 0; font-size:14px; }
+  footer { max-width:900px; margin:0 auto; padding:16px 24px 60px 24px; font-size:14px; }
+  footer a { color:#264653; }
+  pre { background:#1d1f21; color:#e6e6e6; padding:12px; overflow-x:auto; font-size:13px; border-radius:4px; }
+  code { font-family: Consolas, monospace; }
+  h2 { border-bottom:2px solid #2a9d8f; padding-bottom:4px; margin-top:36px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="homepage.html">&larr; Back to Homepage</a> |
+  <a href="section_advanced.html">&larr; Back to Advanced section</a>
+  <h1>Image Styling: Borders, Filters, Hover Overlays, Shapes</h1>
+  <p style="margin:4px 0 0 0; font-size:14px; color:#ddd;">CSS3 techniques for polishing images without an editor.</p>
+</header>
+<main>
+
+<!-- Rounded/circular images, and centering with margin:auto. -->
+<div class="demo" style="display:flex; gap:16px; align-items:center;">
+  <div style="width:70px; height:70px; background:#e76f51; border-radius:50%;"></div>
+  <!-- filter applies photo-editing-style effects directly in CSS -->
+  <div style="width:70px; height:70px; background:#2a9d8f; filter:grayscale(100%);"></div>
+  <div style="width:70px; height:70px; background:#2a9d8f; filter:blur(2px);"></div>
+</div>
+<pre><code>img.round  { border-radius: 50%; }
+img.center { display:block; margin: 0 auto; }
+img.gray   { filter: grayscale(100%); }
+img.blur   { filter: blur(2px); }
+img.bright { filter: brightness(1.4) contrast(1.1); }</code></pre>
+
+<!-- Hover overlay: a semi-transparent layer that fades in on hover. -->
+<div class="demo" style="position:relative; width:120px; height:80px; overflow:hidden;">
+  <style>
+    .ov-img{width:120px;height:80px;background:#264653;}
+    .ov-layer{position:absolute; inset:0; background:rgba(42,157,143,0.7); color:#fff; display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity .3s;}
+    .ov-wrap:hover .ov-layer{opacity:1;}
+  </style>
+  <div class="ov-wrap">
+    <div class="ov-img"></div>
+    <div class="ov-layer">Hover overlay</div>
+  </div>
+</div>
+
+<!-- Non-rectangular shapes with clip-path. -->
+<div class="demo" style="width:80px; height:80px; background:#e9c46a; clip-path:polygon(50% 0%, 0% 100%, 100% 100%);"></div>
+<pre><code>.triangle { clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }</code></pre>
+
+</main>
+<footer>
+  <p><a href="homepage.html">Homepage</a> &nbsp;|&nbsp; <a href="section_advanced.html">Advanced section</a></p>
+</footer>
+</body>
+</html>

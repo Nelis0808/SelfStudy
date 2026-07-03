@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Classes</title>
+    <style>
+        /* Target a class with a dot (.) */
+        .city {
+            background-color: lightblue;
+            padding: 5px;
+        }
+        .important {
+            font-weight: bold;
+            color: red;
+        }
+    </style>
+</head>
+<body>
+
+    <!--
+    HTML CLASSES
+    The class attribute is a reusable label.
+    MANY elements can share the same class.
+    Used to apply the same CSS style (or JS behavior) to a group of elements.
+    -->
+
+    <h2>Multiple elements sharing one class</h2>
+    <p class="city">Amsterdam</p>
+    <p class="city">Utrecht</p>
+    <p class="city">Rotterdam</p>
+
+    <!--
+    MULTIPLE CLASSES
+    An element can have more than one class — separate with a space.
+    -->
+    <h2>Element with two classes</h2>
+    <p class="city important">This city paragraph is ALSO marked important.</p>
+
+    <!--
+    class vs id
+    class: many elements can share it, used with "." in CSS
+    id:    only ONE element per page can use a specific id, used with "#" in CSS
+    -->
+    <p>See the next file for the "id" attribute.</p>
+
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JS Where To - JavaScript Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#04AA6D; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#04AA6D; border-bottom: 3px solid #04AA6D; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #04AA6D; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef8f3; border-left:4px solid #04AA6D; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #04AA6D; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#04AA6D; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+  <a href="section_basics.html">&#8593; Basics Section</a>
+</header>
+
+<h1>JS Where To</h1>
+<p class="intro">JavaScript can live inside a page in a &lt;script&gt; tag in the &lt;head&gt; or &lt;body&gt;, or in an external .js file linked with &lt;script src="..."&gt;.</p>
+
+<!-- Script in the body: Placing &lt;script&gt; near the bottom of &lt;body&gt; means the HTML above it is already parsed by the time the script runs. -->
+<h2>Script in the body</h2>
+<p class="explain">Placing &lt;script&gt; near the bottom of &lt;body&gt; means the HTML above it is already parsed by the time the script runs.</p>
+
+<pre><code>
+// This script sits logically "in the body" of this page.
+document.getElementById("out1").innerHTML =
+  "This script ran after the surrounding HTML existed.";
+</code></pre>
+<div id="out1" class="output"></div>
+<script>
+
+// This script sits logically "in the body" of this page.
+document.getElementById("out1").innerHTML =
+  "This script ran after the surrounding HTML existed.";
+
+</script>
+
+<!-- External JavaScript (reference): In a real project you would keep JS in its own file and link it, so many pages can share the same code and browsers can cache it. -->
+<h2>External JavaScript (reference)</h2>
+<p class="explain">In a real project you would keep JS in its own file and link it, so many pages can share the same code and browsers can cache it.</p>
+<div class="note">This is shown as reference code because this guide keeps every file self-contained (single HTML file per topic).</div>
+<div class="refnote">This snippet needs a technology JavaScript can't run standalone in a static file (a server, database, etc). It is shown as reference code, commented in detail, so you can see exactly how it fits together.</div>
+<pre><code>&lt;!-- In a normal project, one HTML file links an external script like this: --&gt;
+&lt;script src="app.js"&gt;&lt;/script&gt;
+
+// app.js would then contain plain JavaScript, no &lt;script&gt; tags needed inside that file:
+function greet() {
+  console.log("Hello from an external file!");
+}</code></pre>
+
+<footer>
+  Part of the flat-file JavaScript learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/js/" target="_blank" rel="noopener">w3schools.com/js</a>.<br>
+  <a href="homepage.html">Back to Homepage</a> &nbsp;|&nbsp; <a href="section_basics.html">Back to Basics Section</a>
+</footer>
+</body>
+</html>

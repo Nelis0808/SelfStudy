@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!--
+    THE VIEWPORT META TAG
+    This tells the browser how to control the page's dimensions and scaling
+    on different devices (phones, tablets, desktops).
+    Without it, mobile browsers render the page at desktop width and
+    then zoom out, making text tiny.
+    -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Responsive</title>
+
+    <style>
+        /* Responsive image: scales down but never grows past its real size */
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>HTML Responsive Design</h1>
+
+    <p>
+        Responsive web design means a page automatically adjusts to look good
+        on all screen sizes (phone, tablet, desktop).
+    </p>
+
+    <p>
+        <strong>The viewport meta tag</strong> (in the head of this page) is
+        the most important part — it sets the page width to match the device's
+        screen width.
+    </p>
+
+    <pre>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</pre>
+
+    <h2>Responsive images</h2>
+    <p>This image will shrink on small screens instead of overflowing:</p>
+    <img src="../example_image.png" alt="Responsive example" width="600">
+
+    <!--
+    Responsive layouts (grids, flexbox, media queries) are CSS topics —
+    only the minimal example above is shown here since this is an HTML guide.
+    -->
+
+</body>
+</html>

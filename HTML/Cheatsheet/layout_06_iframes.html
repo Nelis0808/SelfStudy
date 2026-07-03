@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Iframes</title>
+</head>
+<body>
+
+    <!--
+    HTML IFRAMES
+    <iframe> embeds another HTML page inside the current page.
+    src    = the URL of the page to embed
+    width/height = size of the embedded frame (in pixels)
+    title  = accessibility label (recommended)
+    -->
+
+    <h2>Basic iframe</h2>
+    <iframe src="https://www.wikipedia.org" width="400" height="200" title="Wikipedia"></iframe>
+
+    <!--
+    REMOVING THE BORDER
+    The frameborder attribute is outdated (use CSS "border:none" instead),
+    shown here as a comment only since this guide avoids CSS:
+    style="border:none;"
+    -->
+
+    <h2>Iframe as a link target</h2>
+    <p>The link below opens inside the iframe (using the "target" + iframe "name"):</p>
+    <iframe name="myframe" width="400" height="200" title="Target frame"></iframe><br>
+    <p><a href="https://www.wikipedia.org" target="myframe">Open Wikipedia inside the iframe above</a></p>
+    <a href="https://www.scrapethissite.com/" target="myframe">Open Scraperwebsite inside the iframe above</a>
+
+    <h2>Embedding a YouTube video via iframe</h2>
+    <iframe width="400" height="225"
+        src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+        title="YouTube video player"
+        allowfullscreen>
+    </iframe>
+
+</body>
+</html>

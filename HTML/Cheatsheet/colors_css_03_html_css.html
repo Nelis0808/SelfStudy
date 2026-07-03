@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML CSS</title>
+
+    <!--
+    2. INTERNAL CSS
+    Placed inside <style> tags in the <head>.
+    Applies to the whole page.
+    -->
+    <style>
+        h2 {
+            color: darkgreen;
+        }
+        .info-box {
+            border: 1px solid gray;
+            padding: 8px;
+        }
+    </style>
+
+</head>
+<body>
+
+    <h1>HTML CSS — The 3 ways to add CSS</h1>
+
+    <!--
+    1. INLINE CSS
+    Added directly to a single element with the style attribute.
+    -->
+    <p style="color:purple;">1. Inline CSS — styles only this paragraph.</p>
+
+    <!--
+    2. INTERNAL CSS (see <style> block above in <head>)
+    Applies to every <h2> and every element with class="info-box" on this page.
+    -->
+    <h2>2. Internal CSS — this heading is styled from the head section.</h2>
+    <p class="info-box">This paragraph uses the .info-box class defined internally.</p>
+
+    <!--
+    3. EXTERNAL CSS
+    A separate .css file, linked using <link> in the <head>.
+    Best for styling many pages consistently. Shown here as a code example only:
+
+    <link rel="stylesheet" href="styles.css">
+    -->
+    <h2>3. External CSS (reference only, not linked in this file)</h2>
+    <pre>&lt;link rel="stylesheet" href="styles.css"&gt;</pre>
+
+</body>
+</html>

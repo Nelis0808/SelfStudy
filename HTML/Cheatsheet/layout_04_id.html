@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Id</title>
+    <style>
+        /* Target an id with a hash (#) */
+        #main-title {
+            color: darkblue;
+        }
+    </style>
+</head>
+<body>
+
+    <!--
+    HTML ID ATTRIBUTE
+    id = a UNIQUE identifier for ONE specific element.
+    Only one element on the page should use a given id value.
+    Used for:
+    1. Styling that one specific element with CSS (#id-name)
+    2. Bookmark links within the page (<a href="#id-name">)
+    3. Targeting an element with JavaScript
+    -->
+
+    <h1 id="main-title">This heading has a unique id</h1>
+
+    <!-- Bookmark link using the id -->
+    <p><a href="#section2">Jump down to Section 2</a></p>
+
+    <br><br><br><br><br><br><br><br><br><br><br><br>
+    <br><br><br><br><br><br><br><br><br><br><br><br>
+
+    <h2 id="section2">Section 2</h2>
+    <p>You jumped here using the id-based bookmark link above.</p>
+
+    <!--
+    id vs class reminder:
+    id    -> unique, one element, used with #
+    class -> reusable, many elements, used with .
+    -->
+
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JS Web Worker API - JavaScript Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#04AA6D; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#04AA6D; border-bottom: 3px solid #04AA6D; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #04AA6D; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef8f3; border-left:4px solid #04AA6D; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #04AA6D; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#04AA6D; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+  <a href="section_advanced.html">&#8593; Advanced Section</a>
+</header>
+
+<h1>JS Web Worker API</h1>
+<p class="intro">A Web Worker runs JavaScript on a background thread, so heavy computation doesn't freeze the page's UI.</p>
+
+<!-- Creating a Web Worker from an inline Blob: Workers normally load from a separate .js file; here one is created from an in-memory Blob so this single HTML file stays self-contained. -->
+<h2>Creating a Web Worker from an inline Blob</h2>
+<p class="explain">Workers normally load from a separate .js file; here one is created from an in-memory Blob so this single HTML file stays self-contained.</p>
+
+<pre><code>
+if (typeof Worker !== "undefined") {
+  const workerCode = "onmessage = function(e) { postMessage(e.data * 2); };";
+  const blob = new Blob([workerCode], { type: "application/javascript" });
+  const worker = new Worker(URL.createObjectURL(blob));
+  worker.onmessage = function (e) {
+    document.getElementById("out1").innerHTML = "Worker doubled 21 into: " + e.data;
+    worker.terminate();
+  };
+  worker.postMessage(21);
+} else {
+  document.getElementById("out1").innerHTML = "Web Workers not supported here.";
+}
+</code></pre>
+<div id="out1" class="output"></div>
+<script>
+
+if (typeof Worker !== "undefined") {
+  const workerCode = "onmessage = function(e) { postMessage(e.data * 2); };";
+  const blob = new Blob([workerCode], { type: "application/javascript" });
+  const worker = new Worker(URL.createObjectURL(blob));
+  worker.onmessage = function (e) {
+    document.getElementById("out1").innerHTML = "Worker doubled 21 into: " + e.data;
+    worker.terminate();
+  };
+  worker.postMessage(21);
+} else {
+  document.getElementById("out1").innerHTML = "Web Workers not supported here.";
+}
+
+</script>
+
+<!-- Normal worker file usage (reference): In a real project, a worker is usually its own .js file, referenced by URL. -->
+<h2>Normal worker file usage (reference)</h2>
+<p class="explain">In a real project, a worker is usually its own .js file, referenced by URL.</p>
+
+<div class="refnote">This snippet needs a technology JavaScript can't run standalone in a static file (a server, database, etc). It is shown as reference code, commented in detail, so you can see exactly how it fits together.</div>
+<pre><code>// worker.js
+onmessage = function (e) {
+  postMessage(e.data * 2);
+};
+
+// main.js
+const worker = new Worker("worker.js");
+worker.postMessage(21);
+worker.onmessage = e =&gt; console.log("Result:", e.data);</code></pre>
+
+<footer>
+  Part of the flat-file JavaScript learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/js/" target="_blank" rel="noopener">w3schools.com/js</a>.<br>
+  <a href="homepage.html">Back to Homepage</a> &nbsp;|&nbsp; <a href="section_advanced.html">Back to Advanced Section</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Table Sizes</title>
+    <style>
+        table, th, td {
+            border: 1px solid black;
+            border-collapse: collapse;
+        }
+    </style>
+</head>
+<body>
+
+    <!--
+    TABLE SIZE
+    Table/column/row width and height are set with CSS (width/height),
+    not special HTML attributes.
+    -->
+
+    <h2>Full-width table</h2>
+    <table style="width:100%;">
+        <tr><th>Name</th><th>Score</th></tr>
+        <tr><td>Alice</td><td>90</td></tr>
+    </table>
+
+    <h2>Fixed-width table (300px)</h2>
+    <table style="width:300px;">
+        <tr><th>Name</th><th>Score</th></tr>
+        <tr><td>Bob</td><td>75</td></tr>
+    </table>
+
+    <h2>Specific column width</h2>
+    <table style="width:100%;">
+        <tr>
+            <th style="width:70%;">Wide column (70%)</th>
+            <th style="width:30%;">Narrow column (30%)</th>
+        </tr>
+        <tr>
+            <td>Lots of space here</td>
+            <td>Less space</td>
+        </tr>
+    </table>
+
+    <h2>Taller row</h2>
+    <table style="width:100%;">
+        <tr style="height:80px;">
+            <th>Tall row</th>
+        </tr>
+        <tr>
+            <td>Normal row</td>
+        </tr>
+    </table>
+
+</body>
+</html>

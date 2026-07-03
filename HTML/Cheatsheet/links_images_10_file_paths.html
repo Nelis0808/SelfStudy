@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML File Paths</title>
+</head>
+<body>
+
+    <h1>HTML File Paths</h1>
+
+    <!--
+    FILE PATHS
+    A file path describes where a file is located, used in src/href.
+
+    Imagine this folder structure:
+
+    /root
+      index.html
+      cheatsheet.html
+      /images
+        example_image.png
+      /css
+        styles.css
+    -->
+
+    <h2>Same folder</h2>
+    <pre>&lt;img src="example_image.png"&gt;</pre>
+    <p>No slash needed — looks for the file in the same folder as this page.</p>
+
+    <h2>Sub-folder</h2>
+    <pre>&lt;img src="images/example_image.png"&gt;</pre>
+    <p>Looks inside the "images" folder for the file.</p>
+
+    <h2>One folder up</h2>
+    <pre>&lt;img src="../example_image.png"&gt;</pre>
+    <p>".." means "go up one folder level" from the current page's location.</p>
+
+    <h2>Absolute path (full web address)</h2>
+    <pre>&lt;img src="https://www.example.com/images/example_image.png"&gt;</pre>
+    <p>Always points to the same place no matter where the HTML file is hosted.</p>
+
+    <h2>Root-relative path</h2>
+    <pre>&lt;img src="/images/example_image.png"&gt;</pre>
+    <p>The leading "/" means "start from the website's root folder".</p>
+
+    <p>
+        <strong>Tip:</strong> use relative paths within your own website
+        (easier to move the whole site), and absolute paths when linking to
+        a file on a different website.
+    </p>
+
+</body>
+</html>

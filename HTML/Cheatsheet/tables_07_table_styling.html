@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Table Styling</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        th, td {
+            border: 1px solid gray;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+        }
+        /* Zebra striping: every even row gets a light background */
+        tr:nth-child(even) {
+            background-color: lightgray;
+        }
+        /* Highlight row on hover */
+        tr:hover {
+            background-color: lightsteelblue;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Styled table (header color, zebra stripes, hover effect)</h2>
+
+    <table>
+        <tr>
+            <th>Name</th>
+            <th>Country</th>
+            <th>Score</th>
+        </tr>
+        <tr>
+            <td>Alice</td>
+            <td>Netherlands</td>
+            <td>88</td>
+        </tr>
+        <tr>
+            <td>Bob</td>
+            <td>Belgium</td>
+            <td>72</td>
+        </tr>
+        <tr>
+            <td>Eve</td>
+            <td>Germany</td>
+            <td>95</td>
+        </tr>
+        <tr>
+            <td>Charlie</td>
+            <td>France</td>
+            <td>60</td>
+        </tr>
+    </table>
+
+    <p>Hover over the rows to see the highlight effect.</p>
+
+</body>
+</html>

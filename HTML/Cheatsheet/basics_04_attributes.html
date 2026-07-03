@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Attributes</title>
+</head>
+<body>
+
+    <!--
+    HTML ATTRIBUTES
+    - Attributes provide extra info about an element.
+    - Always placed in the start tag.
+    - Usually come in name="value" pairs.
+    -->
+
+    <!-- href attribute: specifies the URL of a link -->
+    <a href="https://www.google.com">This is a link (href attribute)</a>
+
+    <!-- src, width, height attributes: used for images -->
+    <p><img src="../example_image.png" width="50" height="50" alt="Example"></p>
+
+    <!-- alt attribute: alternate text if image cannot be shown -->
+    <p><img src="this_does_not_exist.png" alt="This text shows if image fails to load" width="200"></p>
+
+    <!-- style attribute: used for inline styling -->
+    <p style="color:red;">This text is styled with the style attribute (minimal CSS).</p>
+
+    <!-- lang attribute: declares the language of the page/element -->
+    <p lang="nl">Dit is Nederlandse tekst (lang attribute = "nl").</p>
+
+    <!-- title attribute: shows a tooltip on hover -->
+    <p title="I am a tooltip!">Hover over this text to see the title attribute tooltip.</p>
+
+    <!--
+    LOWERCASE ATTRIBUTES
+    HTML does not require lowercase, but lowercase is recommended
+    Correct:   <p class="intro">
+    Avoid:     <p CLASS="intro">
+    -->
+
+    <!--
+    QUOTE STYLE
+    Use double quotes (") around attribute values — most common standard.
+    Single quotes (') also work, but mixing styles is bad practice.
+    -->
+    <p title='Single quotes also work, but be consistent.'>Quote style example</p>
+
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JS Modules (import/export) - JavaScript Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#04AA6D; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#04AA6D; border-bottom: 3px solid #04AA6D; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #04AA6D; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef8f3; border-left:4px solid #04AA6D; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #04AA6D; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#04AA6D; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+  <a href="section_advanced.html">&#8593; Advanced Section</a>
+</header>
+
+<h1>JS Modules (import/export)</h1>
+<p class="intro">Modules let you split code into separate files, exporting values from one file and importing them into another.</p>
+
+<!-- export and import (reference): One file exports values; another imports them by path. This only works with real separate files (or type=module scripts), so it's shown as reference here. -->
+<h2>export and import (reference)</h2>
+<p class="explain">One file exports values; another imports them by path. This only works with real separate files (or type=module scripts), so it's shown as reference here.</p>
+<div class="note">Shown as reference because this guide keeps every topic in a single self-contained HTML file, and import/export requires multiple real files served over http(s) (or a bundler).</div>
+<div class="refnote">This snippet needs a technology JavaScript can't run standalone in a static file (a server, database, etc). It is shown as reference code, commented in detail, so you can see exactly how it fits together.</div>
+<pre><code>// mathUtils.js
+export function add(a, b) { return a + b; }
+export const PI = 3.14159;
+
+// main.js
+import { add, PI } from "./mathUtils.js";
+console.log(add(2, 3), PI);
+
+&lt;!-- In HTML, a module script is loaded like this: --&gt;
+&lt;script type="module" src="main.js"&gt;&lt;/script&gt;</code></pre>
+
+<footer>
+  Part of the flat-file JavaScript learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/js/" target="_blank" rel="noopener">w3schools.com/js</a>.<br>
+  <a href="homepage.html">Back to Homepage</a> &nbsp;|&nbsp; <a href="section_advanced.html">Back to Advanced Section</a>
+</footer>
+</body>
+</html>

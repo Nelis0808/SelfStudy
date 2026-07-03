@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Web Workers</title>
+</head>
+<body>
+
+    <!--
+    HTML WEB WORKERS API
+    A "web worker" is a JavaScript script that runs in the BACKGROUND,
+    separate from the main page. This means heavy calculations don't
+    freeze or slow down the page while they run.
+
+    Web Workers need a SEPARATE .js file (cannot run inline like the
+    other examples in this guide), so this file is explanation-only.
+    -->
+
+    <h2>Why use a Web Worker?</h2>
+    <p>
+        Normally, JavaScript runs on a single thread — if a calculation
+        takes a long time, the whole page freezes (buttons stop responding,
+        animations stop, etc). A Web Worker runs that calculation on a
+        separate thread, so the page stays responsive.
+    </p>
+
+    <h2>How it would be set up (reference code)</h2>
+    <pre>
+        // main.html (in your real script)
+        var worker = new Worker("worker.js");
+
+        worker.onmessage = function(event) {
+            console.log("Result from worker:", event.data);
+        };
+
+        worker.postMessage("start");
+    </pre>
+
+    <pre>
+        // worker.js (separate file, runs in the background)
+        onmessage = function(event) {
+            var result = "some heavy calculation result";
+            postMessage(result);
+        };
+    </pre>
+
+    <p>
+        Because this requires a separate .js file (and won't run as an
+        inline snippet inside this single HTML file), no live demo is
+        included here — this page is meant as a conceptual reference.
+    </p>
+
+</body>
+</html>

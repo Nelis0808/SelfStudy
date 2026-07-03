@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!--
+  =========================================================
+  CSS LEARNING GUIDE
+  Topic file: basics_14_height_width.html
+  Section:    Basics
+  -------------------------------------------------------
+  Every concept in this file is explained in a plain-English
+  HTML comment placed directly ABOVE the code that demonstrates
+  it. Read the comment, then look at the code/result below it.
+  =========================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Height, Width, Min/Max - CSS Guide</title>
+<style>
+  /* ---- Page chrome (not part of the lesson itself) ---- */
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background:#f7f7f9; color:#222; }
+  header { background:#264653; color:#fff; padding:18px 24px; }
+  header a { color:#a8dadc; text-decoration:none; font-size:14px; }
+  header h1 { margin:6px 0 0 0; font-size:24px; }
+  main { max-width:900px; margin:0 auto; padding:24px; background:#fff; }
+  .demo { border:1px dashed #999; padding:16px; margin:12px 0 24px 0; background:#fafafa; }
+  .lesson-note { background:#fff3cd; border-left:4px solid #e9c46a; padding:10px 14px; margin:14px 0; font-size:14px; }
+  footer { max-width:900px; margin:0 auto; padding:16px 24px 60px 24px; font-size:14px; }
+  footer a { color:#264653; }
+  pre { background:#1d1f21; color:#e6e6e6; padding:12px; overflow-x:auto; font-size:13px; border-radius:4px; }
+  code { font-family: Consolas, monospace; }
+  h2 { border-bottom:2px solid #2a9d8f; padding-bottom:4px; margin-top:36px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="homepage.html">&larr; Back to Homepage</a> |
+  <a href="section_basics.html">&larr; Back to Basics section</a>
+  <h1>Height, Width, Min/Max</h1>
+  <p style="margin:4px 0 0 0; font-size:14px; color:#ddd;">Sizing elements, with and without limits.</p>
+</header>
+<main>
+
+<!-- height and width set an element's size (in px, %, em, etc). -->
+<div class="demo" style="width:250px; height:60px; background:#2a9d8f;"></div>
+<pre><code>div { width: 250px; height: 60px; }</code></pre>
+
+<!-- max-width / max-height cap how big an element can grow (useful for
+     responsive images: width:100%; max-width:600px;).
+     min-width / min-height set a floor so it never shrinks below that. -->
+<div class="demo" style="width:100%; max-width:300px; background:#e76f51; color:#fff; padding:6px;">
+  width:100%; max-width:300px; (resize the browser to test)
+</div>
+<pre><code>img { width: 100%; max-width: 600px; }
+div { min-height: 100px; }</code></pre>
+
+</main>
+<footer>
+  <p><a href="homepage.html">Homepage</a> &nbsp;|&nbsp; <a href="section_basics.html">Basics section</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!--
+  =========================================================
+  SECTION PAGE: Basics
+  Lists every topic file belonging to the "Basics" group and
+  links back to the homepage, per the site's navigation rules.
+  =========================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Basics Section - CSS Guide</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; margin:0; background:#f7f7f9; color:#222; }
+  header { background:#264653; color:#fff; padding:26px 24px; }
+  header a { color:#a8dadc; text-decoration:none; font-size:14px; }
+  header h1 { margin:6px 0 0 0; font-size:28px; }
+  main { max-width:1000px; margin:0 auto; padding:24px; background:#fff; }
+  footer { max-width:1000px; margin:0 auto; padding:16px 24px 60px 24px; font-size:14px; }
+  h2 { border-bottom:2px solid #2a9d8f; padding-bottom:4px; margin-top:34px; }
+  .topic-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:10px; margin:14px 0 6px 0; }
+  .topic-grid a { display:block; background:#f2f2f2; color:#264653; text-decoration:none; padding:10px 12px; border-radius:6px; border-left:4px solid #2a9d8f; font-size:14px; }
+  .topic-grid a:hover { background:#e9c46a; }
+  .quick { background:#f0f7f6; border:1px solid #cfe8e4; border-radius:8px; padding:16px 20px; margin-bottom:10px; }
+  .quick h3 { margin-top:0; }
+  .quick-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .quick-cols ul { margin:0; padding-left:18px; font-size:13px; }
+  .section-cards { display:flex; gap:16px; flex-wrap:wrap; margin:14px 0 30px 0; }
+  .section-cards a { flex:1; min-width:220px; background:#264653; color:#fff; text-decoration:none; padding:18px; border-radius:8px; }
+  .section-cards a:hover { background:#2a9d8f; }
+  .section-cards small { color:#cde; }
+</style>
+</head>
+<body>
+<header>
+  <a href="homepage.html">&larr; Back to Homepage</a>
+  <h1>Basics</h1>
+  <p style="margin:6px 0 0 0; color:#ddd;">Everything you need to write your first stylesheet: syntax, colors, boxes, text, fonts, links, lists and tables.</p>
+</header>
+<main>
+  <div class="topic-grid"><a href="basics_01_introduction.html"><strong>Introduction to CSS</strong><br><small>What CSS is and why it exists.</small></a><a href="basics_02_syntax.html"><strong>CSS Syntax</strong><br><small>Selector, property, value - the anatomy of a rule.</small></a><a href="basics_03_howto_external.html"><strong>External CSS</strong><br><small>Linking a separate .css file to your HTML.</small></a><a href="basics_04_howto_internal.html"><strong>Internal CSS</strong><br><small>Using a <style> block inside the HTML document.</small></a><a href="basics_05_howto_inline.html"><strong>Inline CSS</strong><br><small>Using the style="" attribute directly on a tag.</small></a><a href="basics_06_multiple_stylesheets_cascade.html"><strong>Multiple Style Sheets & Cascade Order</strong><br><small>What happens when several rules target the same element.</small></a><a href="basics_07_comments.html"><strong>CSS Comments</strong><br><small>Documenting your CSS with /* ... */.</small></a><a href="basics_08_colors.html"><strong>CSS Colors</strong><br><small>Naming colors: keywords, and an overview of formats.</small></a><a href="basics_09_colors_rgb_hex_hsl.html"><strong>RGB, HEX and HSL Colors</strong><br><small>Three numeric ways to describe an exact color.</small></a><a href="basics_10_background.html"><strong>Background (Color, Image, Repeat, Attachment, Shorthand)</strong><br><small>Filling an element's box with color or an image.</small></a><a href="basics_11_borders.html"><strong>Borders (Style, Width, Color, Sides, Shorthand, Rounded)</strong><br><small>Drawing a line around an element's box.</small></a><a href="basics_12_margin.html"><strong>Margin & Margin Collapse</strong><br><small>Space OUTSIDE an element's border.</small></a><a href="basics_13_padding.html"><strong>Padding & box-sizing</strong><br><small>Space INSIDE an element, between content and border.</small></a><a href="basics_14_height_width.html"><strong>Height, Width, Min/Max</strong><br><small>Sizing elements, with and without limits.</small></a><a href="basics_15_box_model.html"><strong>The Box Model</strong><br><small>Content, padding, border and margin - the four layers of every box.</small></a><a href="basics_16_outline.html"><strong>Outline (Style, Width, Color, Shorthand, Offset)</strong><br><small>A line drawn OUTSIDE the border, that doesn't affect layout size.</small></a><a href="basics_17_text.html"><strong>Text Styling (Color, Align, Decoration, Transform, Spacing, Shadow)</strong><br><small>Controlling how text looks and flows.</small></a><a href="basics_18_fonts.html"><strong>Fonts (Family, Web Safe, Fallbacks, Style, Size, Shorthand)</strong><br><small>Choosing typefaces and sizing text.</small></a><a href="basics_19_links.html"><strong>Styling Links & Link Buttons</strong><br><small>The 4 link states, and turning an <a> into a button.</small></a><a href="basics_20_lists.html"><strong>Styling Lists</strong><br><small>Bullets, numbering, and horizontal nav-style lists.</small></a><a href="basics_21_tables.html"><strong>Styling Tables (Borders, Size, Alignment, Zebra Stripes, Responsive)</strong><br><small>Making <table> markup readable.</small></a><a href="basics_22_icons.html"><strong>Icon Libraries (Font Awesome, Bootstrap Icons, Google Icons)</strong><br><small>Adding scalable vector icons via a third-party library (reference example).</small></a><a href="basics_23_google_fonts.html"><strong>Google Fonts & Font Pairings</strong><br><small>Loading a custom web font (reference example).</small></a></div>
+  <p style="margin-top:30px;">Other sections: <a href="section_syntax.html">Syntax section &rarr;</a> <a href="section_advanced.html">Advanced section &rarr;</a> </p>
+</main>
+<footer>
+  <p><a href="homepage.html">Homepage</a></p>
+</footer>
+</body>
+</html>

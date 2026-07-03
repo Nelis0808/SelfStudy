@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Picture Element</title>
+</head>
+<body>
+
+    <!--
+    THE PICTURE ELEMENT
+    <picture> lets you show different images depending on screen size
+    or image format support.
+    - <source> defines an image option (with a "media" condition or "type")
+    - The browser picks the FIRST matching <source>
+    - <img> at the end is required as a fallback
+    -->
+
+    <h2>Different image depending on window width</h2>
+    <p>Resize your browser window to see the image source change.</p>
+
+    <picture>
+        <source media="(min-width:650px)"
+            srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Lionel_Messi_White_House_2026_%283x4_cropped%29.jpg/250px-Lionel_Messi_White_House_2026_%283x4_cropped%29.jpg">
+        <source media="(min-width:300px)"
+            srcset="https://upload.wikimedia.org/wikipedia/commons/2/27/Lionel_Messi_NE_Revolution_Inter_Miami_7.9.25-178.jpg">
+        <!-- Fallback image, also used by browsers that don't support <picture> -->
+        <img src="example_image.png" alt="Fallback image" style="width:auto;">
+    </picture>
+
+    <h2>Different image format depending on browser support</h2>
+    <picture>
+        <source srcset="example_image.webp" type="image/webp">
+        <source srcset="example_image.png" type="image/png">
+        <img src="example_image.png" alt="Format fallback example">
+    </picture>
+
+</body>
+</html>

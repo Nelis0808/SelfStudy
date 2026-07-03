@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Syntax Section - JavaScript Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#04AA6D; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#04AA6D; border-bottom: 3px solid #04AA6D; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #04AA6D; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef8f3; border-left:4px solid #04AA6D; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #04AA6D; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#04AA6D; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+
+    .subgroup { background:#fff; border:1px solid #ddd; border-radius:8px; padding:10px 18px; margin-bottom:16px; }
+    .subgroup h3 { color:#04AA6D; margin-top:6px; }
+    ul { columns: 2; -webkit-columns: 2; }
+    li { margin-bottom:4px; break-inside: avoid; }
+</style>
+</head>
+<body>
+<header class="pagenav"><a href="homepage.html">&#8962; Homepage</a></header>
+<h1>Syntax Section</h1>
+<p class="intro">All syntax topic files, grouped for easier browsing. 60 files in this section.</p>
+    <div class="subgroup">
+      <h3>Operators &amp; Conditionals</h3>
+      <ul>
+      <li><a href="syntax_01_operators.html">JS Operators</a></li>
+      <li><a href="syntax_02_arithmetic.html">JS Arithmetic</a></li>
+      <li><a href="syntax_03_assignment.html">JS Assignment</a></li>
+      <li><a href="syntax_04_comparisons.html">JS Comparisons</a></li>
+      <li><a href="syntax_05_conditional_operator.html">JS Conditional Operator</a></li>
+      <li><a href="syntax_06_if_else.html">JS If / Else</a></li>
+      <li><a href="syntax_07_ternary_switch.html">JS Ternary and Switch</a></li>
+      <li><a href="syntax_08_booleans_logical.html">JS Booleans and Logical Operators</a></li>
+      </ul>
+    </div>
+    <div class="subgroup">
+      <h3>Loops &amp; Control Flow</h3>
+      <ul>
+      <li><a href="syntax_09_loops_for_while.html">JS Loops: for and while</a></li>
+      <li><a href="syntax_10_break_continue_controlflow.html">JS Break, Continue and Control Flow</a></li>
+      </ul>
+    </div>
+    <div class="subgroup">
+      <h3>Strings &amp; Numbers</h3>
+      <ul>
+      <li><a href="syntax_11_strings_templates.html">JS Strings and Template Literals</a></li>
+      <li><a href="syntax_12_string_methods_search.html">JS String Methods and Search</a></li>
+      <li><a href="syntax_13_numbers.html">JS Numbers</a></li>
+      <li><a href="syntax_14_number_methods_properties.html">JS Number Methods and Properties</a></li>
+      <li><a href="syntax_15_bitwise_bigint.html">JS Bitwise Operators and BigInt</a></li>
+      </ul>
+    </div>
+    <div class="subgroup">
+      <h3>Functions</h3>
+      <ul>
+      <li><a href="syntax_16_functions_basics.html">JS Functions: Intro and Invocation</a></li>
+      <li><a href="syntax_17_function_parameters_arguments.html">JS Function Parameters and Arguments</a></li>
+      <li><a href="syntax_18_function_return.html">JS Function Return Values</a></li>
+      <li><a href="syntax_19_function_expressions_arrow.html">JS Function Expressions and Arrow Functions</a></li>
+      </ul>
+    </div>
+    <div class="subgroup">
+      <h3>Objects &amp; Scope</h3>
+      <ul>
+      <li><a href="syntax_20_objects_basics.html">JS Objects: Intro and Properties</a></li>
+      <li><a href="syntax_21_object_methods_this.html">JS Object Methods and this</a></li>
+      <li><a href="syntax_22_object_display_constructors.html">JS Object Display and Constructors</a></li>
+      <li><a href="syntax_23_scope_blocks.html">JS Scope and Code Blocks</a></li>
+      <li><a href="syntax_24_hoisting_strict_mode.html">JS Hoisting and Strict Mode</a></li>
+      </ul>
+    </div>
+    <div class="subgroup">
+      <h3>Dates &amp; Temporal</h3>
+      <ul>
+      <li><a href="syntax_25_dates_basics.html">JS Dates</a></li>
+      <li><a href="syntax_26_date_get_set.html">JS Date Get and Set Methods</a></li>
+      <li><a href="syntax_27_temporal_intro.html">JS Temporal (Intro)</a></li>
+      <li><a href="syntax_28_temporal_types.html">JS Temporal Types (PlainDate, PlainTime, PlainDateTime, ZonedDateTime)</a></li>
+      <li><a href="syntax_29_temporal_now_arithmetic.html">JS Temporal.Now and Date Arithmetic</a></li>
+      </ul>
+    </div>
+    <div class="subgroup">
+      <h3>Arrays, Sets &amp; Maps</h3>
+      <ul>
+      <li><a href="syntax_30_arrays_basics.html">JS Arrays</a></li>
+      <li><a href="syntax_31_array_methods.html">JS Array Methods</a></li>
+      <li><a href="syntax_32_array_search_sort.html">JS Array Search and Sort</a></li>
+      <li><a href="syntax_33_array_iteration_const.html">JS Array Iteration and const Arrays</a></li>
+      <li><a href="syntax_34_sets.html">JS Sets</a></li>
+      <li><a href="syntax_35_set_methods_logic_weak.html">JS Set Methods, Set Logic and WeakSet</a></li>
+      <li><a href="syntax_36_maps.html">JS Maps</a></li>
+      <li><a href="syntax_37_map_methods_weak.html">JS Map Methods and WeakMap</a></li>
+      </ul>
+    </div>
+    <div class="subgroup">
+      <h3>Iterables, Math &amp; RegExp</h3>
+      <ul>
+      <li><a href="syntax_38_iterables_iterators_generators.html">JS Iterables, Iterators and Generators</a></li>
+      <li><a href="syntax_39_math.html">JS Math</a></li>
+      <li><a href="syntax_40_math_random.html">JS Math.random()</a></li>
+      <li><a href="syntax_41_regexp_basics.html">JS RegExp Basics</a></li>
+      <li><a href="syntax_42_regexp_flags_classes.html">JS RegExp Flags and Character Classes</a></li>
+      <li><a href="syntax_43_regexp_metachars_assertions.html">JS RegExp Metacharacters and Assertions</a></li>
+      <li><a href="syntax_44_regexp_groups_quantifiers.html">JS RegExp Groups and Quantifiers</a></li>
+      <li><a href="syntax_45_regexp_patterns_methods.html">JS RegExp Patterns and Methods</a></li>
+      </ul>
+    </div>
+    <div class="subgroup">
+      <h3>Data Types, Errors &amp; Debugging</h3>
+      <ul>
+      <li><a href="syntax_46_primitive_object_types.html">JS Primitive vs Object Types</a></li>
+      <li><a href="syntax_47_symbols_typeof.html">JS Symbols and typeof</a></li>
+      <li><a href="syntax_48_undefined_nan.html">JS undefined and NaN</a></li>
+      <li><a href="syntax_49_tostring_conversion.html">JS toString() and toLocaleString()</a></li>
+      <li><a href="syntax_50_type_coercion.html">JS Type Coercion and Type Conversion</a></li>
+      <li><a href="syntax_51_destructuring.html">JS Destructuring</a></li>
+      <li><a href="syntax_52_errors.html">JS Errors: try, catch, throw</a></li>
+      <li><a href="syntax_53_debugging.html">JS Debugging</a></li>
+      <li><a href="syntax_54_style_guide_best_practices.html">JS Style Guide and Best Practices</a></li>
+      </ul>
+    </div>
+    <div class="subgroup">
+      <h3>HTML DOM &amp; Events</h3>
+      <ul>
+      <li><a href="syntax_55_dom_intro_selecting.html">JS HTML DOM: Intro and Selecting Elements</a></li>
+      <li><a href="syntax_56_dom_changing_html_css.html">JS DOM: Changing HTML and CSS</a></li>
+      <li><a href="syntax_57_dom_form_validation_animations.html">JS DOM: Form Validation and Animations</a></li>
+      <li><a href="syntax_58_events_intro_mouse_keyboard.html">JS Events: Intro, Mouse and Keyboard</a></li>
+      <li><a href="syntax_59_events_load_timing_management.html">JS Events: Load, Timing and Management</a></li>
+      <li><a href="syntax_60_html_first.html">JS HTML-First Development</a></li>
+      </ul>
+    </div>
+<footer><a href="homepage.html">Back to Homepage</a></footer>
+</body>
+</html>

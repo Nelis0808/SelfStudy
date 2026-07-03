@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Geolocation</title>
+</head>
+<body>
+
+    <!--
+    HTML GEOLOCATION API
+    Lets a website ask the browser for the user's physical location
+    (with their permission). This is a JavaScript API — HTML just
+    provides the button/element that triggers the request.
+    -->
+
+    <h2>Get Location</h2>
+    <button type="button" onclick="getLocation()">Show my location</button>
+    <p id="locationOutput">Click the button to see your coordinates (browser will ask permission).</p>
+
+    <script>
+        // This function is intentionally simple — it only DEMONSTRATES
+        // how an HTML button connects to the Geolocation API.
+        function getLocation() {
+            var output = document.getElementById("locationOutput");
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function (position) {
+                    output.innerHTML =
+                        "Latitude: " + position.coords.latitude +
+                        ", Longitude: " + position.coords.longitude;
+                });
+            } else {
+                output.innerHTML = "Geolocation is not supported by this browser.";
+            }
+        }
+    </script>
+
+    <!--
+    navigator.geolocation.getCurrentPosition() asks the browser for
+    the user's location ONCE. There's also watchPosition() for
+    continuous tracking — not shown here, since this is HTML-focused.
+    -->
+
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<!--
+  =========================================================
+  CSS LEARNING GUIDE
+  Topic file: syntax_03_attribute_selectors.html
+  Section:    Syntax
+  -------------------------------------------------------
+  Every concept in this file is explained in a plain-English
+  HTML comment placed directly ABOVE the code that demonstrates
+  it. Read the comment, then look at the code/result below it.
+  =========================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attribute Selectors - CSS Guide</title>
+<style>
+  /* ---- Page chrome (not part of the lesson itself) ---- */
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background:#f7f7f9; color:#222; }
+  header { background:#264653; color:#fff; padding:18px 24px; }
+  header a { color:#a8dadc; text-decoration:none; font-size:14px; }
+  header h1 { margin:6px 0 0 0; font-size:24px; }
+  main { max-width:900px; margin:0 auto; padding:24px; background:#fff; }
+  .demo { border:1px dashed #999; padding:16px; margin:12px 0 24px 0; background:#fafafa; }
+  .lesson-note { background:#fff3cd; border-left:4px solid #e9c46a; padding:10px 14px; margin:14px 0; font-size:14px; }
+  footer { max-width:900px; margin:0 auto; padding:16px 24px 60px 24px; font-size:14px; }
+  footer a { color:#264653; }
+  pre { background:#1d1f21; color:#e6e6e6; padding:12px; overflow-x:auto; font-size:13px; border-radius:4px; }
+  code { font-family: Consolas, monospace; }
+  h2 { border-bottom:2px solid #2a9d8f; padding-bottom:4px; margin-top:36px; }
+
+  /* ---- Active Attribute Selectors for the Lesson ---- */
+  [disabled] { opacity: 0.5; cursor: not-allowed; }
+  input[type="text"] { border: 2px solid #2a9d8f; padding: 4px; }
+  [class~="btn"] { background: #e76f51; color: white; padding: 6px 12px; border-radius: 4px; display: inline-block; text-decoration: none; }
+  [lang|="en"] { font-style: italic; }
+  [href^="https"] { color: #1d3557; font-weight: bold; }
+  [href$=".pdf"] { color: #e63946; background: #ffe3e3; padding: 2px 6px; border-radius: 4px; }
+  [title*="css"] { text-transform: uppercase; background: #e9c46a; padding: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="homepage.html">&larr; Back to Homepage</a> |
+  <a href="section_syntax.html">&larr; Back to Syntax section</a>
+  <h1>Attribute Selectors</h1>
+  <p style="margin:4px 0 0 0; font-size:14px; color:#ddd;">Targeting elements based on an HTML attribute.</p>
+</header>
+<main>
+
+<!-- [attr] matches any element that HAS the attribute at all. -->
+<pre><code>[disabled] { opacity: 0.5; }</code></pre>
+<div class="demo">
+  <button>Normale knop</button>
+  <button disabled>Uitgeschakelde knop (disabled)</button>
+</div>
+
+<!-- [attr=value] matches an exact value. -->
+<input class="demo" type="text" placeholder="text input" style="border:2px solid #2a9d8f;">
+<pre><code>input[type="text"] { border: 2px solid #2a9d8f; }</code></pre>
+<div class="demo">
+  <input type="text" value="Dit is een text-input">
+  <input type="checkbox"> (Checkbox verandert niet)
+</div>
+
+<!-- Advanced matching operators: -->
+<pre><code>[class~="btn"]   { }  /* value is one word in a space-separated list */
+[lang|="en"]     { }  /* value equals "en" or starts with "en-"      */
+[href^="https"]  { }  /* value STARTS WITH                           */
+[href$=".pdf"]   { }  /* value ENDS WITH                             */
+[title*="css"]   { }  /* value CONTAINS the substring anywhere       */</code></pre>
+<a href="homepage.html" class="demo" style="display:block;">a[href$=".pdf"] would style a link like this one, if it pointed to a .pdf file</a>
+
+<pre><code>a[target="_blank"] {
+    background-color: yellow;
+  }
+</code></pre>
+<p>Alles met een &lt;a&gt; reference waar target=_blank krijgen background color.</p>
+
+<div class="demo">
+  <p><strong>[class~="btn"] voorbeeld:</strong></p>
+  <a href="#" class="ui btn primary">Knop met klasse 'btn'</a>
+  
+  <p style="margin-top:16px;"><strong>[lang|="en"] voorbeeld:</strong></p>
+  <span lang="en">English text</span> | <span lang="en-US">US text</span> | <span lang="nl">Nederlandse tekst</span>
+  
+  <p style="margin-top:16px;"><strong>[href^="https"] voorbeeld:</strong></p>
+  <a href="https://google.com">Veilige link (https)</a> | <a href="http://example.com">Onveilige link (http)</a>
+  
+  <p style="margin-top:16px;"><strong>[href$=".pdf"] voorbeeld:</strong></p>
+  <a href="document.pdf">Download Handleiding (PDF)</a> | <a href="index.html">Home pagina (HTML)</a>
+  
+  <p style="margin-top:16px;"><strong>[title*="css"] voorbeeld:</strong></p>
+  <span title="leuke css les">Beweeg over mij voor CSS info</span> | <span title="html cursus">Beweeg over mij voor HTML info</span>
+</div>
+
+</main>
+<footer>
+  <p><a href="homepage.html">Homepage</a> &nbsp;|&nbsp; <a href="section_syntax.html">Syntax section</a></p>
+</footer>
+</body>
+</html>

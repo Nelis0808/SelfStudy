@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Input Attributes</title>
+</head>
+<body>
+
+    <!--
+    HTML INPUT ATTRIBUTES
+    Attributes that go on individual <input> elements.
+    -->
+
+    <form action="/submit" method="POST">
+
+        <!-- value: pre-fills a default value -->
+        <label>value:</label>
+        <input type="text" name="val_ex" value="Pre-filled text"><br><br>
+
+        <!-- readonly: cannot be edited, but IS submitted with the form -->
+        <label>readonly:</label>
+        <input type="text" name="ro_ex" value="Can't edit me" readonly><br><br>
+
+        <!-- disabled: cannot be edited AND is NOT submitted with the form -->
+        <label>disabled:</label>
+        <input type="text" name="dis_ex" value="Can't edit or submit me" disabled><br><br>
+
+        <!-- size: visible width of the input, in characters -->
+        <label>size="40":</label>
+        <input type="text" name="size_ex" size="40"><br><br>
+
+        <!-- maxlength: maximum number of characters allowed -->
+        <label>maxlength="5":</label>
+        <input type="text" name="maxlen_ex" maxlength="5"><br><br>
+
+        <!-- min/max: minimum/maximum value (for number, date, range, etc.) -->
+        <label>min/max (number 1-10):</label>
+        <input type="number" name="minmax_ex" min="1" max="10"><br><br>
+
+        <!-- step: increment interval (for number/range) -->
+        <label>step="5" (range 0-100):</label>
+        <input type="range" name="step_ex" min="0" max="100" step="5"><br><br>
+
+        <!-- multiple: allow more than one value (email or file inputs) -->
+        <label>multiple (file):</label>
+        <input type="file" name="multi_ex" multiple><br><br>
+
+        <!-- pattern: regex the value must match -->
+        <label>pattern (3 letters only):</label>
+        <input type="text" name="pattern_ex" pattern="[A-Za-z]{3}" title="Exactly 3 letters"><br><br>
+
+        <!-- placeholder: hint text shown when the field is empty -->
+        <label>placeholder:</label>
+        <input type="text" name="placeholder_ex" placeholder="Type something..."><br><br>
+
+        <!-- required: field must be filled in before the form can submit -->
+        <label>required:</label>
+        <input type="text" name="required_ex" required><br><br>
+
+        <!-- autofocus: automatically focuses this field when the page loads -->
+        <label>autofocus:</label>
+        <input type="text" name="autofocus_ex" autofocus><br><br>
+
+        <input type="submit" value="Submit">
+    </form>
+
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Web Storage</title>
+</head>
+<body>
+
+    <!--
+    HTML WEB STORAGE API
+    Lets a website store data in the browser, with no expiration
+    (unlike cookies). This is a JavaScript API.
+
+    localStorage   = data persists even after closing the browser
+    sessionStorage = data is cleared when the browser tab is closed
+    -->
+
+    <h2>localStorage example</h2>
+    <input type="text" id="nameInput" placeholder="Type your name">
+    <button type="button" onclick="saveName()">Save name</button>
+    <button type="button" onclick="loadName()">Load saved name</button>
+    <p id="storageOutput">Output comes here</p>
+
+    <script>
+        // Minimal demonstration only
+        function saveName() {
+            var value = document.getElementById("nameInput").value;
+            localStorage.setItem("savedName", value);
+            document.getElementById("storageOutput").innerHTML = "Saved!";
+        }
+
+        function loadName() {
+            var value = localStorage.getItem("savedName");
+            document.getElementById("storageOutput").innerHTML =
+                value ? "Saved name: " + value : "No name saved yet.";
+        }
+    </script>
+
+    <!--
+    Common methods:
+    localStorage.setItem("key", "value")   -> save data
+    localStorage.getItem("key")            -> read data
+    localStorage.removeItem("key")         -> delete one item
+    localStorage.clear()                   -> delete everything
+
+    sessionStorage works exactly the same way, just with a shorter lifespan.
+    -->
+
+</body>
+</html>

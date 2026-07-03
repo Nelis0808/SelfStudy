@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JS Style Guide and Best Practices - JavaScript Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#04AA6D; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#04AA6D; border-bottom: 3px solid #04AA6D; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #04AA6D; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef8f3; border-left:4px solid #04AA6D; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #04AA6D; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#04AA6D; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+  <a href="section_syntax.html">&#8593; Syntax Section</a>
+</header>
+
+<h1>JS Style Guide and Best Practices</h1>
+<p class="intro">Consistent naming, indentation, and habits (like always using === and declaring variables at the top) make code easier to read and maintain.</p>
+
+<!-- Naming conventions: Use camelCase for variables/functions, and clear descriptive names instead of single letters. -->
+<h2>Naming conventions</h2>
+<p class="explain">Use camelCase for variables/functions, and clear descriptive names instead of single letters.</p>
+
+<pre><code>
+// Good:
+let firstName = "Alice";
+function calculateTotalPrice(price, tax) { return price + tax; }
+
+// Avoid:
+let fn = "Alice"; // unclear abbreviation
+document.getElementById("out1").innerHTML = "See the commented code above for naming style examples.";
+</code></pre>
+<div id="out1" class="output"></div>
+<script>
+
+// Good:
+let firstName = "Alice";
+function calculateTotalPrice(price, tax) { return price + tax; }
+
+// Avoid:
+let fn = "Alice"; // unclear abbreviation
+document.getElementById("out1").innerHTML = "See the commented code above for naming style examples.";
+
+</script>
+
+<!-- Prefer === and const: Use === instead of == to avoid unexpected type coercion, and const by default (switching to let only when reassignment is needed). -->
+<h2>Prefer === and const</h2>
+<p class="explain">Use === instead of == to avoid unexpected type coercion, and const by default (switching to let only when reassignment is needed).</p>
+
+<pre><code>
+const MAX_USERS = 100; // never reassigned -&gt; const
+let currentUsers = 0;   // will change -&gt; let
+currentUsers += 1;
+document.getElementById("out2").innerHTML = "currentUsers: " + currentUsers + " / MAX_USERS: " + MAX_USERS;
+</code></pre>
+<div id="out2" class="output"></div>
+<script>
+
+const MAX_USERS = 100; // never reassigned -> const
+let currentUsers = 0;   // will change -> let
+currentUsers += 1;
+document.getElementById("out2").innerHTML = "currentUsers: " + currentUsers + " / MAX_USERS: " + MAX_USERS;
+
+</script>
+
+<footer>
+  Part of the flat-file JavaScript learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/js/" target="_blank" rel="noopener">w3schools.com/js</a>.<br>
+  <a href="homepage.html">Back to Homepage</a> &nbsp;|&nbsp; <a href="section_syntax.html">Back to Syntax Section</a>
+</footer>
+</body>
+</html>

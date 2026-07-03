@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Table Headers</title>
+    <style>
+        table, th, td {
+            border: 1px solid black;
+            border-collapse: collapse;
+            padding: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <!--
+    TABLE HEADERS
+    th = table header cell, used to label a row or column.
+    By default: bold text, centered.
+    -->
+
+    <h2>Headers at the top (column headers)</h2>
+    <table>
+        <tr>
+            <th>Name</th>
+            <th>Age</th>
+            <th>City</th>
+        </tr>
+        <tr>
+            <td>Alice</td>
+            <td>25</td>
+            <td>Utrecht</td>
+        </tr>
+    </table>
+
+    <h2>Headers on the left (row headers)</h2>
+    <table>
+        <tr>
+            <th>Name</th>
+            <td>Alice</td>
+        </tr>
+        <tr>
+            <th>Age</th>
+            <td>25</td>
+        </tr>
+    </table>
+
+    <!--
+    scope attribute
+    scope="col" = header for a column
+    scope="row" = header for a row
+    Helps screen readers understand the table structure.
+    -->
+    <h2>Headers with the scope attribute</h2>
+    <table>
+        <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Age</th>
+        </tr>
+        <tr>
+            <th scope="row">Bob</th>
+            <td>30</td>
+        </tr>
+    </table>
+
+</body>
+</html>

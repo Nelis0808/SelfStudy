@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Server-Sent Events (SSE)</title>
+</head>
+<body>
+
+    <!--
+    HTML SERVER-SENT EVENTS (SSE)
+    Normally, the browser has to ASK the server for new data (a request).
+    With SSE, the SERVER can push updates to the browser automatically,
+    over a single open connection — useful for live feeds, notifications,
+    stock tickers, etc.
+
+    This requires a real backend server that supports SSE, so this file
+    is explanation + reference code only (no live demo).
+    -->
+
+    <h2>What it looks like in HTML/JS (reference code)</h2>
+    <div id="liveResult">Waiting for server updates...</div>
+
+    <pre>
+// This code would only work with a real server providing an SSE endpoint:
+if (typeof(EventSource) !== "undefined") {
+    var source = new EventSource("updates.php");
+    source.onmessage = function(event) {
+        document.getElementById("liveResult").innerHTML = event.data;
+    };
+} else {
+    document.getElementById("liveResult").innerHTML =
+        "Sorry, your browser does not support server-sent events.";
+}
+    </pre>
+
+    <h2>Key points</h2>
+    <ul>
+        <li>One-way only: server &rarr; browser (not browser &rarr; server)</li>
+        <li>Built into the browser as the EventSource object</li>
+        <li>Automatically reconnects if the connection drops</li>
+        <li>Different from WebSockets, which allow two-way communication</li>
+    </ul>
+
+</body>
+</html>

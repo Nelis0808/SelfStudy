@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!--
+  =========================================================
+  SECTION PAGE: Syntax
+  Lists every topic file belonging to the "Syntax" group and
+  links back to the homepage, per the site's navigation rules.
+  =========================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Syntax Section - CSS Guide</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; margin:0; background:#f7f7f9; color:#222; }
+  header { background:#264653; color:#fff; padding:26px 24px; }
+  header a { color:#a8dadc; text-decoration:none; font-size:14px; }
+  header h1 { margin:6px 0 0 0; font-size:28px; }
+  main { max-width:1000px; margin:0 auto; padding:24px; background:#fff; }
+  footer { max-width:1000px; margin:0 auto; padding:16px 24px 60px 24px; font-size:14px; }
+  h2 { border-bottom:2px solid #2a9d8f; padding-bottom:4px; margin-top:34px; }
+  .topic-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:10px; margin:14px 0 6px 0; }
+  .topic-grid a { display:block; background:#f2f2f2; color:#264653; text-decoration:none; padding:10px 12px; border-radius:6px; border-left:4px solid #2a9d8f; font-size:14px; }
+  .topic-grid a:hover { background:#e9c46a; }
+  .quick { background:#f0f7f6; border:1px solid #cfe8e4; border-radius:8px; padding:16px 20px; margin-bottom:10px; }
+  .quick h3 { margin-top:0; }
+  .quick-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .quick-cols ul { margin:0; padding-left:18px; font-size:13px; }
+  .section-cards { display:flex; gap:16px; flex-wrap:wrap; margin:14px 0 30px 0; }
+  .section-cards a { flex:1; min-width:220px; background:#264653; color:#fff; text-decoration:none; padding:18px; border-radius:8px; }
+  .section-cards a:hover { background:#2a9d8f; }
+  .section-cards small { color:#cde; }
+</style>
+</head>
+<body>
+<header>
+  <a href="homepage.html">&larr; Back to Homepage</a>
+  <h1>Syntax</h1>
+  <p style="margin:6px 0 0 0; color:#ddd;">Selectors, the cascade, positioning and the layout mechanics that make CSS rules actually apply the way you expect.</p>
+</header>
+<main>
+  <div class="topic-grid"><a href="syntax_01_selectors.html"><strong>Selectors & Grouping</strong><br><small>Targeting elements by tag, class, id, or all at once.</small></a><a href="syntax_02_combinators.html"><strong>Combinators</strong><br><small>Describing relationships between selectors: descendant, child, sibling.</small></a><a href="syntax_03_attribute_selectors.html"><strong>Attribute Selectors</strong><br><small>Targeting elements based on an HTML attribute.</small></a><a href="syntax_04_pseudo_classes.html"><strong>Pseudo-classes (Interactive & Structural)</strong><br><small>Styling based on state or position, without adding extra classes.</small></a><a href="syntax_05_pseudo_elements.html"><strong>Pseudo-elements</strong><br><small>Styling a specific PART of an element, or injecting generated content.</small></a><a href="syntax_06_display.html"><strong>The display Property</strong><br><small>The single most important layout property.</small></a><a href="syntax_07_visibility.html"><strong>visibility vs display:none</strong><br><small>Hiding elements two different ways.</small></a><a href="syntax_08_max_width.html"><strong>max-width for Responsive Blocks</strong><br><small>Preventing content from becoming too wide to read.</small></a><a href="syntax_09_position.html"><strong>Position (static, relative, fixed, absolute, sticky)</strong><br><small>The five values of the position property.</small></a><a href="syntax_10_position_offsets.html"><strong>Position Offset Properties (top/right/bottom/left)</strong><br><small>Fine-tuning exactly where a positioned element sits.</small></a><a href="syntax_11_zindex.html"><strong>z-index (Stacking Order)</strong><br><small>Controlling which element appears on top when boxes overlap.</small></a><a href="syntax_12_overflow.html"><strong>Overflow (and overflow-x / overflow-y)</strong><br><small>What happens when content is bigger than its box.</small></a><a href="syntax_13_float.html"><strong>Float, Clear & Clearfix</strong><br><small>The pre-Flexbox way of placing boxes side by side.</small></a><a href="syntax_14_inline_block.html"><strong>inline-block for Side-by-side Boxes</strong><br><small>A layout technique that predates Flexbox.</small></a><a href="syntax_15_align.html"><strong>Centering & Aligning Elements</strong><br><small>Horizontal and vertical centering techniques.</small></a><a href="syntax_16_opacity.html"><strong>Opacity</strong><br><small>Making an element (and everything inside it) transparent.</small></a><a href="syntax_17_navbar.html"><strong>Navigation Bars (Vertical & Horizontal)</strong><br><small>Turning a plain <ul> into a nav menu.</small></a><a href="syntax_18_dropdowns.html"><strong>Dropdown Menus (CSS-only)</strong><br><small>Revealing a hidden menu on hover, with zero JavaScript.</small></a><a href="syntax_19_image_gallery.html"><strong>Responsive Image Gallery</strong><br><small>Laying out a grid of thumbnail images.</small></a><a href="syntax_20_image_sprites.html"><strong>Image Sprites</strong><br><small>Combining many small icons into one file for performance.</small></a><a href="syntax_21_forms.html"><strong>Styling Forms (Inputs, Focus, Other Elements)</strong><br><small>Making form controls match your site design.</small></a><a href="syntax_22_counters.html"><strong>CSS Counters (incl. nested)</strong><br><small>Auto-numbering elements without hardcoding numbers in HTML.</small></a><a href="syntax_23_units.html"><strong>Units (Absolute & Relative)</strong><br><small>px, %, em, rem, vw, vh and when to use each.</small></a><a href="syntax_24_inheritance.html"><strong>Inheritance</strong><br><small>Some properties pass down to children automatically; others don't.</small></a><a href="syntax_25_specificity.html"><strong>Specificity & Its Hierarchy</strong><br><small>Deciding which of several conflicting rules wins.</small></a><a href="syntax_26_important.html"><strong>!important</strong><br><small>Forcing a declaration to override everything else.</small></a><a href="syntax_27_math_functions.html"><strong>Math Functions (calc, min, max, clamp)</strong><br><small>Doing arithmetic directly inside a CSS value.</small></a><a href="syntax_28_optimization.html"><strong>CSS Performance / Optimization Tips</strong><br><small>Writing CSS that's fast to parse and easy to maintain.</small></a><a href="syntax_29_accessibility.html"><strong>CSS & Accessibility</strong><br><small>Using CSS in ways that keep content usable for everyone.</small></a><a href="syntax_30_website_layout.html"><strong>A Full Website Layout Example</strong><br><small>Combining header, nav, content and footer into one page skeleton.</small></a></div>
+  <p style="margin-top:30px;">Other sections: <a href="section_basics.html">Basics section &rarr;</a> <a href="section_advanced.html">Advanced section &rarr;</a> </p>
+</main>
+<footer>
+  <p><a href="homepage.html">Homepage</a></p>
+</footer>
+</body>
+</html>

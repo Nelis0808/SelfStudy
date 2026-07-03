@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Table Colgroup</title>
+    <style>
+        table, th, td {
+            border: 1px solid black;
+            border-collapse: collapse;
+            padding: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <!--
+    COLGROUP & COL
+    colgroup groups one or more columns for styling purposes.
+    col defines properties for each column inside the colgroup.
+    span attribute: how many columns a <col> applies to.
+    -->
+
+    <h2>Styling whole columns with colgroup</h2>
+
+    <table>
+        <colgroup>
+            <col style="background-color: lightblue;">
+            <col span="2" style="background-color: lightyellow;">
+        </colgroup>
+        <tr>
+            <th>Name</th>
+            <th>Age</th>
+            <th>City</th>
+        </tr>
+        <tr>
+            <td>Alice</td>
+            <td>25</td>
+            <td>Utrecht</td>
+        </tr>
+        <tr>
+            <td>Bob</td>
+            <td>30</td>
+            <td>Amsterdam</td>
+        </tr>
+    </table>
+
+    <p>
+        Note: the first &lt;col&gt; colors the "Name" column,
+        and the second &lt;col span="2"&gt; colors both "Age" and "City"
+        columns at once.
+    </p>
+
+</body>
+</html>

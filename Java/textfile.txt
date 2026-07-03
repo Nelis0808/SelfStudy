@@ -1,0 +1,30 @@
+Type	    Conventie	Voorbeeld
+Class	    PascalCase	Car, RandomNumbers
+Interface	PascalCase	Runnable, List
+Method	    camelCase	getName(), calculateTotal()
+Variabele	camelCase	firstName, totalPrice
+Constant	UPPER_CASE	MAX_SIZE, PI (constant == Static Final)
+Package	    lowercase	com.company.project
+Folders     lowercase   handigeutils
+
+Packages
+mapnaam in lowercase
+// mapnaam.*;
+// mapnaam.function;
+// mapnaam.class;
+// mapnaam.submap; import niet mapnaam
+
+package mypack;
+class MyPackageClass {
+  public static void main(String[] args) {
+    System.out.println("This is my package!");
+  }
+}
+Save the file as MyPackageClass.java, and compile it:
+javac MyPackageClass.java
+Then compile the package:
+C:\Users\Your Name>javac -d . MyPackageClass.java
+To run:
+C:\Users\Your Name>java mypack.MyPackageClass
+
+System.out.printf("%02d%02d%02d", hours, minutes, seconds);

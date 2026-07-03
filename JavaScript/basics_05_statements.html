@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JS Statements - JavaScript Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#04AA6D; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#04AA6D; border-bottom: 3px solid #04AA6D; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #04AA6D; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef8f3; border-left:4px solid #04AA6D; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #04AA6D; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#04AA6D; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+  <a href="section_basics.html">&#8593; Basics Section</a>
+</header>
+
+<h1>JS Statements</h1>
+<p class="intro">A JavaScript program is a list of statements executed by the browser in order, top to bottom, unless control flow changes that order.</p>
+
+<!-- Statements run in order: Each line below is a separate statement. They execute top to bottom. -->
+<h2>Statements run in order</h2>
+<p class="explain">Each line below is a separate statement. They execute top to bottom.</p>
+
+<pre><code>
+var x, y, z;      // statement 1: declare variables
+x = 5;             // statement 2: assign a value
+y = 6;             // statement 3: assign a value
+z = x + y;         // statement 4: compute a value
+document.getElementById("out1").innerHTML = "z = " + z;
+</code></pre>
+<div id="out1" class="output"></div>
+<script>
+
+var x, y, z;      // statement 1: declare variables
+x = 5;             // statement 2: assign a value
+y = 6;             // statement 3: assign a value
+z = x + y;         // statement 4: compute a value
+document.getElementById("out1").innerHTML = "z = " + z;
+
+</script>
+
+<!-- Semicolons separate statements: A semicolon marks the end of a statement. Multiple statements can even sit on one line, though one-per-line is easier to read. -->
+<h2>Semicolons separate statements</h2>
+<p class="explain">A semicolon marks the end of a statement. Multiple statements can even sit on one line, though one-per-line is easier to read.</p>
+
+<pre><code>
+var a = 1; var b = 2; var c = a + b;
+document.getElementById("out2").innerHTML = "a + b = " + c;
+</code></pre>
+<div id="out2" class="output"></div>
+<script>
+
+var a = 1; var b = 2; var c = a + b;
+document.getElementById("out2").innerHTML = "a + b = " + c;
+
+</script>
+
+<!-- Whitespace is mostly ignored: JavaScript ignores extra spaces and line breaks between statements; use them freely to make code readable. -->
+<h2>Whitespace is mostly ignored</h2>
+<p class="explain">JavaScript ignores extra spaces and line breaks between statements; use them freely to make code readable.</p>
+
+<pre><code>
+var
+  spaced
+  =
+  "JS doesn't care about this formatting";
+document.getElementById("out3").innerHTML = spaced;
+</code></pre>
+<div id="out3" class="output"></div>
+<script>
+
+var
+  spaced
+  =
+  "JS doesn't care about this formatting";
+document.getElementById("out3").innerHTML = spaced;
+
+</script>
+
+<footer>
+  Part of the flat-file JavaScript learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/js/" target="_blank" rel="noopener">w3schools.com/js</a>.<br>
+  <a href="homepage.html">Back to Homepage</a> &nbsp;|&nbsp; <a href="section_basics.html">Back to Basics Section</a>
+</footer>
+</body>
+</html>

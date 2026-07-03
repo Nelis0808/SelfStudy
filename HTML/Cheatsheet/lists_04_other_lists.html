@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Other Lists</title>
+</head>
+<body>
+
+    <!--
+    DESCRIPTION LISTS
+    dl = description list
+    dt = term being described
+    dd = the description (browser indents it automatically)
+    -->
+    <h2>Description list</h2>
+    <dl>
+        <dt>HTML</dt>
+        <dd>The markup language used to structure web pages</dd>
+        <dt>CSS</dt>
+        <dd>The language used to style web pages</dd>
+    </dl>
+
+    <!-- A term can have multiple descriptions -->
+    <h2>One term, multiple descriptions</h2>
+    <dl>
+        <dt>Coffee</dt>
+        <dd>Made from roasted beans</dd>
+        <dd>Usually served hot</dd>
+    </dl>
+
+    <!--
+    NESTED LISTS
+    A list can be placed inside another list item.
+    -->
+    <h2>Nested unordered list</h2>
+    <ul>
+        <li>Fruit
+            <ul>
+                <li>Apple</li>
+                <li>Banana</li>
+            </ul>
+        </li>
+        <li>Vegetables
+            <ul>
+                <li>Carrot</li>
+                <li>Broccoli</li>
+            </ul>
+        </li>
+    </ul>
+
+    <h2>Nested ordered list</h2>
+    <ol>
+        <li>Main step 1
+            <ol type="a">
+                <li>Sub-step a</li>
+                <li>Sub-step b</li>
+            </ol>
+        </li>
+        <li>Main step 2</li>
+    </ol>
+
+    <!--
+    HORIZONTAL LIST (using minimal CSS — display:inline)
+    Often used for navigation menus.
+    -->
+    <h2>Horizontal list (minimal CSS)</h2>
+    <ul style="padding:0;">
+        <li style="display:inline; margin-right:15px; list-style-type:none;">Home</li>
+        <li style="display:inline; margin-right:15px; list-style-type:none;">About</li>
+        <li style="display:inline; list-style-type:none;">Contact</li>
+    </ul>
+
+</body>
+</html>

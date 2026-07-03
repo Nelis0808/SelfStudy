@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <!--
+    THE HTML HEAD
+    Contains meta info about the document, NOT shown directly on the page.
+    Common elements inside <head>:
+    -->
+
+    <!-- title: required, shown in browser tab -->
+    <title>HTML Head Example</title>
+
+    <!-- meta charset: defines character encoding -->
+    <!-- already set above: <meta charset="UTF-8"> -->
+
+    <!-- meta description: used by search engines -->
+    <meta name="description" content="An example page explaining the HTML head section">
+
+    <!-- meta keywords: mostly ignored by modern search engines, but still valid -->
+    <meta name="keywords" content="HTML, head, tutorial, beginner">
+
+    <!-- meta author -->
+    <meta name="author" content="Niels">
+
+    <!-- meta viewport: responsive design -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- base: sets a default URL/target for ALL relative links on the page -->
+    <base href="https://www.YouTube.com/" target="_blank">
+
+    <!-- style: internal CSS (minimal example) -->
+    <style>
+        body { font-family: Arial; }
+    </style>
+
+    <!-- link: connects external resources, e.g. favicon or stylesheet -->
+    <link rel="icon" href="favicon.png">
+
+</head>
+<body>
+
+    <h1>HTML Head Example</h1>
+    <p>
+        Everything above (title, meta tags, style, link, base) lives in the
+        &lt;head&gt; and is not directly visible on the page itself.
+    </p>
+
+    <!-- because of <base>, this relative link actually points to w3schools.com/about -->
+    <p><a href="about">This link uses the base href set in the head</a></p>
+
+</body>
+</html>

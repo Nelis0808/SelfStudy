@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JS Mini Projects: To-Do List, Modal Popup, Form Validation - JavaScript Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#04AA6D; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#04AA6D; border-bottom: 3px solid #04AA6D; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #04AA6D; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef8f3; border-left:4px solid #04AA6D; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #04AA6D; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#04AA6D; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+  <a href="section_advanced.html">&#8593; Advanced Section</a>
+</header>
+
+<h1>JS Mini Projects: To-Do List, Modal Popup, Form Validation</h1>
+<p class="intro">Three classic beginner projects combining arrays, the DOM, events, and validation logic.</p>
+
+<!-- To-Do list: Adds typed text to an array-backed list on the page when a button is clicked. -->
+<h2>To-Do list</h2>
+<p class="explain">Adds typed text to an array-backed list on the page when a button is clicked.</p>
+
+<pre><code>
+const todos = [];
+const wrap = document.getElementById("out1");
+wrap.innerHTML = '&lt;input id="todoInput" placeholder="New task"&gt; &lt;button id="addBtn"&gt;Add&lt;/button&gt; &lt;ul id="todoList"&gt;&lt;/ul&gt;';
+document.getElementById("addBtn").addEventListener("click", function () {
+  const input = document.getElementById("todoInput");
+  if (input.value.trim() === "") return;
+  todos.push(input.value.trim());
+  document.getElementById("todoList").innerHTML = todos.map(t =&gt; "&lt;li&gt;" + t + "&lt;/li&gt;").join("");
+  input.value = "";
+});
+</code></pre>
+<div id="out1" class="output"></div>
+<script>
+
+const todos = [];
+const wrap = document.getElementById("out1");
+wrap.innerHTML = '<input id="todoInput" placeholder="New task"> <button id="addBtn">Add</button> <ul id="todoList"></ul>';
+document.getElementById("addBtn").addEventListener("click", function () {
+  const input = document.getElementById("todoInput");
+  if (input.value.trim() === "") return;
+  todos.push(input.value.trim());
+  document.getElementById("todoList").innerHTML = todos.map(t => "<li>" + t + "</li>").join("");
+  input.value = "";
+});
+
+</script>
+
+<!-- Modal popup: Toggles a simple overlay box's visibility using a class/style change. -->
+<h2>Modal popup</h2>
+<p class="explain">Toggles a simple overlay box's visibility using a class/style change.</p>
+
+<pre><code>
+const openBtn = document.createElement("button");
+openBtn.textContent = "Open modal";
+const modal = document.createElement("div");
+modal.style.cssText = "display:none;border:2px solid #04AA6D;padding:15px;margin-top:10px;background:#fff;";
+modal.innerHTML = "This is a modal box. &lt;button id='closeModal'&gt;Close&lt;/button&gt;";
+openBtn.onclick = function () { modal.style.display = "block"; };
+document.getElementById("out2").appendChild(openBtn);
+document.getElementById("out2").appendChild(modal);
+modal.querySelector("#closeModal").onclick = function () { modal.style.display = "none"; };
+</code></pre>
+<div id="out2" class="output"></div>
+<script>
+
+const openBtn = document.createElement("button");
+openBtn.textContent = "Open modal";
+const modal = document.createElement("div");
+modal.style.cssText = "display:none;border:2px solid #04AA6D;padding:15px;margin-top:10px;background:#fff;";
+modal.innerHTML = "This is a modal box. <button id='closeModal'>Close</button>";
+openBtn.onclick = function () { modal.style.display = "block"; };
+document.getElementById("out2").appendChild(openBtn);
+document.getElementById("out2").appendChild(modal);
+modal.querySelector("#closeModal").onclick = function () { modal.style.display = "none"; };
+
+</script>
+
+<!-- Form validation: Checks a small form's inputs and reports issues before allowing 'submission' (here, just showing a success message). -->
+<h2>Form validation</h2>
+<p class="explain">Checks a small form's inputs and reports issues before allowing 'submission' (here, just showing a success message).</p>
+
+<pre><code>
+const wrap3 = document.getElementById("out3");
+wrap3.innerHTML = '&lt;input id="emailInput" placeholder="Email"&gt; &lt;button id="submitBtn"&gt;Submit&lt;/button&gt; &lt;div id="formMsg"&gt;&lt;/div&gt;';
+document.getElementById("submitBtn").addEventListener("click", function () {
+  const email = document.getElementById("emailInput").value;
+  const msg = document.getElementById("formMsg");
+  const looksValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  msg.textContent = looksValid ? "Form looks valid!" : "Please enter a valid email address.";
+  msg.style.color = looksValid ? "green" : "red";
+});
+</code></pre>
+<div id="out3" class="output"></div>
+<script>
+
+const wrap3 = document.getElementById("out3");
+wrap3.innerHTML = '<input id="emailInput" placeholder="Email"> <button id="submitBtn">Submit</button> <div id="formMsg"></div>';
+document.getElementById("submitBtn").addEventListener("click", function () {
+  const email = document.getElementById("emailInput").value;
+  const msg = document.getElementById("formMsg");
+  const looksValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  msg.textContent = looksValid ? "Form looks valid!" : "Please enter a valid email address.";
+  msg.style.color = looksValid ? "green" : "red";
+});
+
+</script>
+
+<footer>
+  Part of the flat-file JavaScript learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/js/" target="_blank" rel="noopener">w3schools.com/js</a>.<br>
+  <a href="homepage.html">Back to Homepage</a> &nbsp;|&nbsp; <a href="section_advanced.html">Back to Advanced Section</a>
+</footer>
+</body>
+</html>

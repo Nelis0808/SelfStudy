@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Canvas</title>
+</head>
+<body>
+
+    <!--
+    HTML CANVAS
+    <canvas> is a blank rectangular area used to draw graphics
+    (shapes, images, charts, animations) via JAVASCRIPT.
+    The canvas tag itself just reserves the space — it does nothing
+    on its own without JS.
+
+    width/height = size of the drawing area, in pixels
+    -->
+
+    <h2>An empty canvas (just the HTML tag, no drawing yet)</h2>
+    <canvas id="myCanvas" width="200" height="100" style="border:1px solid black;">
+        Your browser does not support the canvas element.
+    </canvas>
+
+    <!--
+    Drawing on the canvas requires JavaScript and the "2d" drawing context.
+    Below is a SMALL example just to show the connection between
+    HTML's <canvas> tag and JS drawing — full canvas drawing is a JS topic.
+    -->
+    <script>
+        // Get the canvas element and its 2D drawing context
+        var canvas = document.getElementById("myCanvas");
+        var ctx = canvas.getContext("2d");
+
+        // Draw a simple filled rectangle as a minimal demonstration
+        ctx.fillStyle = "lightblue";
+        ctx.fillRect(20, 20, 100, 50);
+    </script>
+
+    <h2>What canvas is used for (reference, not drawn here)</h2>
+    <ul>
+        <li>Drawing shapes, lines, and paths</li>
+        <li>Rendering charts and graphs</li>
+        <li>Simple games and animations</li>
+        <li>Image manipulation</li>
+    </ul>
+
+</body>
+</html>

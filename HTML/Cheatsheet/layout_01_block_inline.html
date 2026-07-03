@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Block &amp; Inline</title>
+    <style>
+        .demo-block {
+            background-color: lightblue;
+        }
+        .demo-inline {
+            background-color: lightyellow;
+        }
+    </style>
+</head>
+<body>
+
+    <!--
+    BLOCK-LEVEL ELEMENTS
+    - Always start on a new line
+    - Take up the full width available
+    Examples: div, p, h1-h6, ul, ol, li, table, form, header, section
+    -->
+    <h2>Block-level elements (full width, new line)</h2>
+    <div class="demo-block">I am a div (block)</div>
+    <p class="demo-block">I am a p (block)</p>
+
+    <!--
+    INLINE ELEMENTS
+    - Do NOT start on a new line
+    - Only take up as much width as needed
+    Examples: span, a, strong, em, img, b, i
+    -->
+    <h2>Inline elements (only as wide as needed, stay on same line)</h2>
+    <span class="demo-inline">I am a span</span>
+    <span class="demo-inline">I am another span</span>
+    <a href="#" class="demo-inline">I am a link</a>
+
+    <!--
+    CHANGING DISPLAY TYPE
+    The "display" CSS property can change how an element behaves:
+    display:inline, display:block, display:inline-block, display:none
+    -->
+    <h2>div forced to behave inline (minimal CSS)</h2>
+    <div class="demo-block" style="display:inline;">Inline div 1</div>
+    <div class="demo-block" style="display:inline;">Inline div 2</div>
+
+</body>
+</html>

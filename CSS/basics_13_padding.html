@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!--
+  =========================================================
+  CSS LEARNING GUIDE
+  Topic file: basics_13_padding.html
+  Section:    Basics
+  -------------------------------------------------------
+  Every concept in this file is explained in a plain-English
+  HTML comment placed directly ABOVE the code that demonstrates
+  it. Read the comment, then look at the code/result below it.
+  =========================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Padding & box-sizing - CSS Guide</title>
+<style>
+  /* ---- Page chrome (not part of the lesson itself) ---- */
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background:#f7f7f9; color:#222; }
+  header { background:#264653; color:#fff; padding:18px 24px; }
+  header a { color:#a8dadc; text-decoration:none; font-size:14px; }
+  header h1 { margin:6px 0 0 0; font-size:24px; }
+  main { max-width:900px; margin:0 auto; padding:24px; background:#fff; }
+  .demo { border:1px dashed #999; padding:16px; margin:12px 0 24px 0; background:#fafafa; }
+  .lesson-note { background:#fff3cd; border-left:4px solid #e9c46a; padding:10px 14px; margin:14px 0; font-size:14px; }
+  footer { max-width:900px; margin:0 auto; padding:16px 24px 60px 24px; font-size:14px; }
+  footer a { color:#264653; }
+  pre { background:#1d1f21; color:#e6e6e6; padding:12px; overflow-x:auto; font-size:13px; border-radius:4px; }
+  code { font-family: Consolas, monospace; }
+  h2 { border-bottom:2px solid #2a9d8f; padding-bottom:4px; margin-top:36px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="homepage.html">&larr; Back to Homepage</a> |
+  <a href="section_basics.html">&larr; Back to Basics section</a>
+  <h1>Padding & box-sizing</h1>
+  <p style="margin:4px 0 0 0; font-size:14px; color:#ddd;">Space INSIDE an element, between content and border.</p>
+</header>
+<main>
+
+<!-- padding adds space inside the border, around the content. Same
+     shorthand pattern as margin (1, 2, or 4 values). -->
+<div class="demo" style="background:#e9c46a; padding:24px;">padding: 24px;</div>
+<pre><code>div { padding: 24px; }
+div { padding: 10px 20px; }</code></pre>
+
+<!-- By default, width/height apply ONLY to the content box - padding and
+     border are added ON TOP, making the element bigger than the width you
+     set. box-sizing: border-box changes that so width/height INCLUDE
+     padding and border, which is far more predictable and widely used. -->
+<div class="demo">
+  <div style="width:200px; padding:20px; border:5px solid #264653; box-sizing:content-box; background:#fff;">
+    content-box: total width = 200+40+10 = 250px
+  </div><br>
+  <div style="width:200px; padding:20px; border:5px solid #264653; box-sizing:border-box; background:#fff;">
+    border-box: total width stays 200px
+  </div>
+</div>
+<pre><code>* { box-sizing: border-box; } /* common reset, used site-wide */</code></pre>
+
+</main>
+<footer>
+  <p><a href="homepage.html">Homepage</a> &nbsp;|&nbsp; <a href="section_basics.html">Basics section</a></p>
+</footer>
+</body>
+</html>

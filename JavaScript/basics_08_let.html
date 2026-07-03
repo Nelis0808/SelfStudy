@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JS Let - JavaScript Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#04AA6D; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#04AA6D; border-bottom: 3px solid #04AA6D; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #04AA6D; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef8f3; border-left:4px solid #04AA6D; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #04AA6D; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#04AA6D; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+  <a href="section_basics.html">&#8593; Basics Section</a>
+</header>
+
+<h1>JS Let</h1>
+<p class="intro">let was introduced in ES6 (2015). It declares a variable limited to the scope of the block it's declared in, and prevents some common bugs.</p>
+
+<!-- let is block-scoped: A variable declared with let inside a { } block only exists inside that block, unlike var which leaks into the surrounding function. -->
+<h2>let is block-scoped</h2>
+<p class="explain">A variable declared with let inside a { } block only exists inside that block, unlike var which leaks into the surrounding function.</p>
+
+<pre><code>
+let x = "outside";
+{
+  let x = "inside"; // this is a totally different variable
+  document.getElementById("out1").innerHTML = "Inside the block: " + x + "&lt;br&gt;";
+}
+document.getElementById("out1").innerHTML += "Outside the block: " + x;
+</code></pre>
+<div id="out1" class="output"></div>
+<script>
+
+let x = "outside";
+{
+  let x = "inside"; // this is a totally different variable
+  document.getElementById("out1").innerHTML = "Inside the block: " + x + "<br>";
+}
+document.getElementById("out1").innerHTML += "Outside the block: " + x;
+
+</script>
+
+<!-- let cannot be redeclared in the same scope: Declaring the same let variable twice in the same scope throws an error. We catch it here to show the message safely. -->
+<h2>let cannot be redeclared in the same scope</h2>
+<p class="explain">Declaring the same let variable twice in the same scope throws an error. We catch it here to show the message safely.</p>
+
+<pre><code>
+try {
+  eval("let y = 1; let y = 2;"); // eval used only so this demo can catch the error
+} catch (err) {
+  document.getElementById("out2").innerHTML = "Error caught: " + err.message;
+}
+</code></pre>
+<div id="out2" class="output"></div>
+<script>
+
+try {
+  eval("let y = 1; let y = 2;"); // eval used only so this demo can catch the error
+} catch (err) {
+  document.getElementById("out2").innerHTML = "Error caught: " + err.message;
+}
+
+</script>
+
+<footer>
+  Part of the flat-file JavaScript learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/js/" target="_blank" rel="noopener">w3schools.com/js</a>.<br>
+  <a href="homepage.html">Back to Homepage</a> &nbsp;|&nbsp; <a href="section_basics.html">Back to Basics Section</a>
+</footer>
+</body>
+</html>

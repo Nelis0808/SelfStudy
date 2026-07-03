@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Table Padding &amp; Spacing</title>
+    <style>
+        table {
+            border-collapse: collapse;
+        }
+        table, th, td {
+            border: 1px solid black;
+        }
+        .padded th, .padded td {
+            padding: 15px; /* space INSIDE each cell */
+        }
+        .spaced {
+            border-collapse: separate; /* needed for border-spacing to work */
+            border-spacing: 10px;      /* space BETWEEN cells */
+        }
+    </style>
+</head>
+<body>
+
+    <h2>No padding (text touches the cell edges)</h2>
+    <table>
+        <tr><th>Name</th><th>Age</th></tr>
+        <tr><td>Alice</td><td>25</td></tr>
+    </table>
+
+    <h2>With padding (space inside each cell)</h2>
+    <table class="padded">
+        <tr><th>Name</th><th>Age</th></tr>
+        <tr><td>Alice</td><td>25</td></tr>
+    </table>
+
+    <h2>With border-spacing (space between cells)</h2>
+    <table class="spaced">
+        <tr><th>Name</th><th>Age</th></tr>
+        <tr><td>Alice</td><td>25</td></tr>
+    </table>
+
+</body>
+</html>

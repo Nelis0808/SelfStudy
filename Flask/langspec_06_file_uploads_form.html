@@ -1,0 +1,27 @@
+<!--
+  TOPIC: File Uploads (companion asset)
+  GROUP: Language specifics
+  REFERENCE: https://flask.palletsprojects.com/en/stable/quickstart/#file-uploads
+
+  This plain HTML form is the "other technology" genuinely required to
+  demonstrate file uploads: a browser can only send file bytes to the
+  server through a real <form> with the correct encoding. It is served
+  by the /upload-form route in langspec_06_file_uploads.py.
+-->
+<!doctype html>
+<title>File upload demo</title>
+<h1>Upload a file</h1>
+
+<!--
+  enctype="multipart/form-data" is REQUIRED for file inputs - without
+  it the browser sends only the filename as plain text, never the
+  actual file bytes, and request.files would be empty on the server.
+  method="post" is required too, since file data cannot be sent as
+  part of a GET query string.
+-->
+<form action="/upload" method="post" enctype="multipart/form-data">
+  <!-- The "name" attribute here ("the_file") is exactly the key Flask
+       uses to look this file up server-side via request.files["the_file"]. -->
+  <input type="file" name="the_file">
+  <input type="submit" value="Upload">
+</form>

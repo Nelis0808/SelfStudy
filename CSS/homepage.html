@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<!--
+  =========================================================
+  HOMEPAGE - CSS LEARNING GUIDE
+  This is the master index. It links to:
+    1) The 3 section overview pages (section_basics.html,
+       section_syntax.html, section_advanced.html)
+    2) All 80 individual topic lesson files, grouped below
+       in a "Quick Sections" block for fast jumping.
+  Every link on this page is generated from the same data used
+  to build each lesson file, so nothing here is hand-typed and
+  link targets can't silently drift out of sync.
+  =========================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Learning Guide - Homepage</title>
+<style>
+  body      { font-family: Arial, Helvetica, sans-serif; margin:0; background:whitesmoke; color:black; }
+  header    { background:darkslategray; color:white; padding:26px 24px; }
+  header a  { color:lightblue; text-decoration:none; font-size:14px; }
+  header h1 { margin:6px 0 0 0; font-size:28px; }
+  main      { max-width:1000px; margin:0 auto; padding:24px; background:white; }
+  footer    { max-width:1000px; margin:0 auto; padding:16px 24px 60px 24px; font-size:14px; }
+  h2        { border-bottom:2px solid darkslategray; padding-bottom:4px; margin-top:34px; }
+  .topic-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:10px; margin:14px 0 6px 0; }
+  .topic-grid a { display:block; background:whitesmoke; color:darkslategray; text-decoration:none; padding:10px 12px; border-radius:6px; border-left:4px solid #2a9d8f; font-size:14px; }
+  .topic-grid a:hover { background:lightgoldenrodyellow; }
+  .quick      { background:whitesmoke; border:1px solid #cfe8e4; border-radius:8px; padding:16px 20px; margin-bottom:10px; }
+  .quick h3   { margin-top:0; }
+  .quick-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .quick-cols ul { margin:0; padding-left:18px; font-size:13px; }
+  .section-cards { display:flex; gap:16px; flex-wrap:wrap; margin:14px 0 30px 0; }
+  .section-cards a { flex:1; min-width:220px; background:darkslategray; color:white; text-decoration:none; padding:18px; border-radius:8px; }
+  .section-cards a:hover  { background:teal; }
+  .section-cards small    { color:lightcyan; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CSS Learning Guide</h1>
+  <p style="margin:6px 0 0 0; color:#ddd;">A complete, comment-driven walkthrough of CSS,
+     one concept per file, based on the topic list at
+     <a href="https://www.w3schools.com/css/" style="color:#a8dadc;">w3schools.com/css</a>.</p>
+</header>
+<main>
+  <h2>Quick Sections</h2>
+  <div class="quick">
+    <div class="quick-cols">
+      <div><strong>Basics</strong> (<a href="section_basics.html">jump to section</a>)
+      <ul>
+        <li><a href="basics_01_introduction.html">Introduction to CSS</a></li>
+        <li><a href="basics_02_syntax.html">CSS Syntax</a></li>
+        <li><a href="basics_03_howto_external.html">External CSS</a></li>
+        <li><a href="basics_04_howto_internal.html">Internal CSS</a></li>
+        <li><a href="basics_05_howto_inline.html">Inline CSS</a></li>
+        <li><a href="basics_06_multiple_stylesheets_cascade.html">Multiple Style Sheets & Cascade Order</a></li>
+        <li><a href="basics_07_comments.html">CSS Comments</a></li>
+        <li><a href="basics_08_colors.html">CSS Colors</a></li>
+        <li><a href="basics_09_colors_rgb_hex_hsl.html">RGB, HEX and HSL Colors</a></li>
+        <li><a href="basics_10_background.html">Background (Color, Image, Repeat, Attachment, Shorthand)</a></li>
+        <li><a href="basics_11_borders.html">Borders (Style, Width, Color, Sides, Shorthand, Rounded)</a></li>
+        <li><a href="basics_12_margin.html">Margin & Margin Collapse</a></li>
+        <li><a href="basics_13_padding.html">Padding & box-sizing</a></li>
+        <li><a href="basics_14_height_width.html">Height, Width, Min/Max</a></li>
+        <li><a href="basics_15_box_model.html">The Box Model</a></li>
+        <li><a href="basics_16_outline.html">Outline (Style, Width, Color, Shorthand, Offset)</a></li>
+        <li><a href="basics_17_text.html">Text Styling (Color, Align, Decoration, Transform, Spacing, Shadow)</a></li>
+        <li><a href="basics_18_fonts.html">Fonts (Family, Web Safe, Fallbacks, Style, Size, Shorthand)</a></li>
+        <li><a href="basics_19_links.html">Styling Links & Link Buttons</a></li>
+        <li><a href="basics_20_lists.html">Styling Lists</a></li>
+        <li><a href="basics_21_tables.html">Styling Tables (Borders, Size, Alignment, Zebra Stripes, Responsive)</a></li>
+        <li><a href="basics_22_icons.html">Icon Libraries (Font Awesome, Bootstrap Icons, Google Icons)</a></li>
+        <li><a href="basics_23_google_fonts.html">Google Fonts & Font Pairings</a></li>
+      </ul>
+      </div>
+
+      <div><strong>Syntax</strong> (<a href="section_syntax.html">jump to section</a>)
+        <ul>
+          <li><a href="syntax_01_selectors.html">Selectors & Grouping</a></li>
+          <li><a href="syntax_02_combinators.html">Combinators</a></li>
+          <li><a href="syntax_03_attribute_selectors.html">Attribute Selectors</a></li>
+          <li><a href="syntax_04_pseudo_classes.html">Pseudo-classes (Interactive & Structural)</a></li>
+          <li><a href="syntax_05_pseudo_elements.html">Pseudo-elements</a></li>
+          <li><a href="syntax_06_display.html">The display Property</a></li>
+          <li><a href="syntax_07_visibility.html">visibility vs display:none</a></li>
+          <li><a href="syntax_08_max_width.html">max-width for Responsive Blocks</a></li>
+          <li><a href="syntax_09_position.html">Position (static, relative, fixed, absolute, sticky)</a></li>
+          <li><a href="syntax_10_position_offsets.html">Position Offset Properties (top/right/bottom/left)</a></li>
+          <li><a href="syntax_11_zindex.html">z-index (Stacking Order)</a></li>
+          <li><a href="syntax_12_overflow.html">Overflow (and overflow-x / overflow-y)</a></li>
+          <li><a href="syntax_13_float.html">Float, Clear & Clearfix</a></li>
+          <li><a href="syntax_14_inline_block.html">inline-block for Side-by-side Boxes</a></li>
+          <li><a href="syntax_15_align.html">Centering & Aligning Elements</a></li>
+          <li><a href="syntax_16_opacity.html">Opacity</a></li>
+          <li><a href="syntax_17_navbar.html">Navigation Bars (Vertical & Horizontal)</a></li>
+          <li><a href="syntax_18_dropdowns.html">Dropdown Menus (CSS-only)</a></li>
+          <li><a href="syntax_19_image_gallery.html">Responsive Image Gallery</a></li>
+          <li><a href="syntax_20_image_sprites.html">Image Sprites</a></li>
+          <li><a href="syntax_21_forms.html">Styling Forms (Inputs, Focus, Other Elements)</a></li>
+          <li><a href="syntax_22_counters.html">CSS Counters (incl. nested)</a></li>
+          <li><a href="syntax_23_units.html">Units (Absolute & Relative)</a></li>
+          <li><a href="syntax_24_inheritance.html">Inheritance</a></li>
+          <li><a href="syntax_25_specificity.html">Specificity & Its Hierarchy</a></li>
+          <li><a href="syntax_26_important.html">!important</a></li>
+          <li><a href="syntax_27_math_functions.html">Math Functions (calc, min, max, clamp)</a></li>
+          <li><a href="syntax_28_optimization.html">CSS Performance / Optimization Tips</a></li>
+          <li><a href="syntax_29_accessibility.html">CSS & Accessibility</a></li>
+          <li><a href="syntax_30_website_layout.html">A Full Website Layout Example</a></li>
+        </ul>
+      </div>
+
+      <div><strong>Advanced</strong> (<a href="section_advanced.html">jump to section</a>)
+        <ul>
+          <li><a href="advanced_01_rounded_corners_border_images.html">Rounded Corners & Border Images</a></li>
+          <li><a href="advanced_02_backgrounds_multi.html">Multiple Backgrounds, Size, Origin & Clip</a></li>
+          <li><a href="advanced_03_colors3_keywords.html">CSS3 Color Keywords & currentColor</a></li>
+          <li><a href="advanced_04_gradients.html">Gradients (Linear, Radial, Conic)</a></li>
+          <li><a href="advanced_05_shadows.html">Text Shadow & Box Shadow</a></li>
+          <li><a href="advanced_06_text_effects.html">Advanced Text Effects</a></li>
+          <li><a href="advanced_07_custom_fonts.html">@font-face (Self-hosted Custom Fonts)</a></li>
+          <li><a href="advanced_08_transforms_2d.html">2D Transforms (translate, rotate, scale, skew, matrix)</a></li>
+          <li><a href="advanced_09_transforms_3d.html">3D Transforms</a></li>
+          <li><a href="advanced_10_transitions.html">Transitions & Timing Functions</a></li>
+          <li><a href="advanced_11_animations.html">@keyframes Animations</a></li>
+          <li><a href="advanced_12_tooltips.html">CSS-only Tooltips (with Arrows)</a></li>
+          <li><a href="advanced_13_image_styling.html">Image Styling: Borders, Filters, Hover Overlays, Shapes</a></li>
+          <li><a href="advanced_14_object_fit_position.html">object-fit & object-position</a></li>
+          <li><a href="advanced_15_masking.html">Masking (PNG, Gradient, SVG)</a></li>
+          <li><a href="advanced_16_buttons.html">Styling Buttons (incl. Hover Effects & Button Groups)</a></li>
+          <li><a href="advanced_17_pagination.html">Pagination</a></li>
+          <li><a href="advanced_18_multi_columns.html">Multi-column Layout (column-count, column-rule)</a></li>
+          <li><a href="advanced_19_user_interface.html">User Interface Properties (resize, box-sizing, appearance)</a></li>
+          <li><a href="advanced_20_variables.html">CSS Custom Properties (Variables)</a></li>
+          <li><a href="advanced_21_property_rule.html">@property (Typed Custom Properties)</a></li>
+          <li><a href="advanced_22_box_sizing.html">box-sizing: border-box (Deep Dive)</a></li>
+          <li><a href="advanced_23_media_queries.html">Media Queries (@media)</a></li>
+          <li><a href="advanced_24_supports_rule.html">@supports (Feature Queries)</a></li>
+          <li><a href="advanced_25_flexbox.html">Flexbox (Container, Items, Justify, Align, Responsive)</a></li>
+          <li><a href="advanced_26_grid.html">CSS Grid (Container, Tracks, Gap, Items, Named Areas, 12-column Layout)</a></li>
+          <li><a href="advanced_27_responsive_design.html">Responsive Web Design (Viewport, Fluid Grids, Images, Video)</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h2>Browse by Section</h2>
+  <div class="section-cards">
+    <a href="section_basics.html">
+      <h3 style="margin:0 0 6px 0;">Basics</h3>
+      <small>Everything you need to write your first stylesheet: syntax, colors, boxes, text, fonts, links, lists and tables.</small>
+    </a>
+    
+    <a href="section_syntax.html">
+      <h3 style="margin:0 0 6px 0;">Syntax</h3>
+      <small>30 files: Selectors, the cascade, positioning and the layout mechanics that make CSS rules actually apply the way you expect.</small>
+    </a>
+    
+    <a href="section_advanced.html">
+      <h3 style="margin:0 0 6px 0;">Advanced</h3>
+      <small>Modern CSS3: gradients, transforms, animations, custom properties, Flexbox, Grid and responsive design.</small>
+    </a>
+  </div>
+
+  <h2 id="basics">Basics</h2>
+  <div class="topic-grid">
+    <a href="basics_01_introduction.html">Introduction to CSS</a>
+    <a href="basics_02_syntax.html">CSS Syntax</a>
+    <a href="basics_03_howto_external.html">External CSS</a>
+    <a href="basics_04_howto_internal.html">Internal CSS</a>
+    <a href="basics_05_howto_inline.html">Inline CSS</a>
+    <a href="basics_06_multiple_stylesheets_cascade.html">Multiple Style Sheets & Cascade Order</a>
+    <a href="basics_07_comments.html">CSS Comments</a>
+    <a href="basics_08_colors.html">CSS Colors</a>
+    <a href="basics_09_colors_rgb_hex_hsl.html">RGB, HEX and HSL Colors</a>
+    <a href="basics_10_background.html">Background (Color, Image, Repeat, Attachment, Shorthand)</a>
+    <a href="basics_11_borders.html">Borders (Style, Width, Color, Sides, Shorthand, Rounded)</a>
+    <a href="basics_12_margin.html">Margin & Margin Collapse</a>
+    <a href="basics_13_padding.html">Padding & box-sizing</a>
+    <a href="basics_14_height_width.html">Height, Width, Min/Max</a>
+    <a href="basics_15_box_model.html">The Box Model</a>
+    <a href="basics_16_outline.html">Outline (Style, Width, Color, Shorthand, Offset)</a>
+    <a href="basics_17_text.html">Text Styling (Color, Align, Decoration, Transform, Spacing, Shadow)</a>
+    <a href="basics_18_fonts.html">Fonts (Family, Web Safe, Fallbacks, Style, Size, Shorthand)</a>
+    <a href="basics_19_links.html">Styling Links & Link Buttons</a>
+    <a href="basics_20_lists.html">Styling Lists</a>
+    <a href="basics_21_tables.html">Styling Tables (Borders, Size, Alignment, Zebra Stripes, Responsive)</a>
+    <a href="basics_22_icons.html">Icon Libraries (Font Awesome, Bootstrap Icons, Google Icons)</a>
+    <a href="basics_23_google_fonts.html">Google Fonts & Font Pairings</a>
+  </div>
+  
+  <h2 id="syntax">Syntax</h2>
+  <div class="topic-grid">
+    <a href="syntax_01_selectors.html">Selectors & Grouping</a>
+    <a href="syntax_02_combinators.html">Combinators</a>
+    <a href="syntax_03_attribute_selectors.html">Attribute Selectors</a>
+    <a href="syntax_04_pseudo_classes.html">Pseudo-classes (Interactive & Structural)</a>
+    <a href="syntax_05_pseudo_elements.html">Pseudo-elements</a>
+    <a href="syntax_06_display.html">The display Property</a>
+    <a href="syntax_07_visibility.html">visibility vs display:none</a>
+    <a href="syntax_08_max_width.html">max-width for Responsive Blocks</a>
+    <a href="syntax_09_position.html">Position (static, relative, fixed, absolute, sticky)</a>
+    <a href="syntax_10_position_offsets.html">Position Offset Properties (top/right/bottom/left)</a>
+    <a href="syntax_11_zindex.html">z-index (Stacking Order)</a>
+    <a href="syntax_12_overflow.html">Overflow (and overflow-x / overflow-y)</a>
+    <a href="syntax_13_float.html">Float, Clear & Clearfix</a>
+    <a href="syntax_14_inline_block.html">inline-block for Side-by-side Boxes</a>
+    <a href="syntax_15_align.html">Centering & Aligning Elements</a>
+    <a href="syntax_16_opacity.html">Opacity</a>
+    <a href="syntax_17_navbar.html">Navigation Bars (Vertical & Horizontal)</a>
+    <a href="syntax_18_dropdowns.html">Dropdown Menus (CSS-only)</a>
+    <a href="syntax_19_image_gallery.html">Responsive Image Gallery</a>
+    <a href="syntax_20_image_sprites.html">Image Sprites</a>
+    <a href="syntax_21_forms.html">Styling Forms (Inputs, Focus, Other Elements)</a>
+    <a href="syntax_22_counters.html">CSS Counters (incl. nested)</a>
+    <a href="syntax_23_units.html">Units (Absolute & Relative)</a>
+    <a href="syntax_24_inheritance.html">Inheritance</a>
+    <a href="syntax_25_specificity.html">Specificity & Its Hierarchy</a>
+    <a href="syntax_26_important.html">!important</a>
+    <a href="syntax_27_math_functions.html">Math Functions (calc, min, max, clamp)</a>
+    <a href="syntax_28_optimization.html">CSS Performance / Optimization Tips</a>
+    <a href="syntax_29_accessibility.html">CSS & Accessibility</a>
+    <a href="syntax_30_website_layout.html">A Full Website Layout Example</a>
+  </div>
+  
+  <h2 id="advanced">Advanced</h2>
+  <div class="topic-grid">
+    <a href="advanced_01_rounded_corners_border_images.html">Rounded Corners & Border Images</a>
+    <a href="advanced_02_backgrounds_multi.html">Multiple Backgrounds, Size, Origin & Clip</a>
+    <a href="advanced_03_colors3_keywords.html">CSS3 Color Keywords & currentColor</a>
+    <a href="advanced_04_gradients.html">Gradients (Linear, Radial, Conic)</a>
+    <a href="advanced_05_shadows.html">Text Shadow & Box Shadow</a>
+    <a href="advanced_06_text_effects.html">Advanced Text Effects</a>
+    <a href="advanced_07_custom_fonts.html">@font-face (Self-hosted Custom Fonts)</a>
+    <a href="advanced_08_transforms_2d.html">2D Transforms (translate, rotate, scale, skew, matrix)</a>
+    <a href="advanced_09_transforms_3d.html">3D Transforms</a>
+    <a href="advanced_10_transitions.html">Transitions & Timing Functions</a>
+    <a href="advanced_11_animations.html">@keyframes Animations</a>
+    <a href="advanced_12_tooltips.html">CSS-only Tooltips (with Arrows)</a>
+    <a href="advanced_13_image_styling.html">Image Styling: Borders, Filters, Hover Overlays, Shapes</a>
+    <a href="advanced_14_object_fit_position.html">object-fit & object-position</a>
+    <a href="advanced_15_masking.html">Masking (PNG, Gradient, SVG)</a>
+    <a href="advanced_16_buttons.html">Styling Buttons (incl. Hover Effects & Button Groups)</a>
+    <a href="advanced_17_pagination.html">Pagination</a>
+    <a href="advanced_18_multi_columns.html">Multi-column Layout (column-count, column-rule)</a>
+    <a href="advanced_19_user_interface.html">User Interface Properties (resize, box-sizing, appearance)</a>
+    <a href="advanced_20_variables.html">CSS Custom Properties (Variables)</a>
+    <a href="advanced_21_property_rule.html">@property (Typed Custom Properties)</a>
+    <a href="advanced_22_box_sizing.html">box-sizing: border-box (Deep Dive)</a>
+    <a href="advanced_23_media_queries.html">Media Queries (@media)</a>
+    <a href="advanced_24_supports_rule.html">@supports (Feature Queries)</a>
+    <a href="advanced_25_flexbox.html">Flexbox (Container, Items, Justify, Align, Responsive)</a>
+    <a href="advanced_26_grid.html">CSS Grid (Container, Tracks, Gap, Items, Named Areas, 12-column Layout)</a>
+    <a href="advanced_27_responsive_design.html">Responsive Web Design (Viewport, Fluid Grids, Images, Video)</a>
+  </div>
+</main>
+
+<footer>
+  <p>80 lesson files across 3 sections. Every file links back to this homepage and to its own section page.</p>
+</footer>
+
+</body>
+</html>

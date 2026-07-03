@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Plug-ins</title>
+</head>
+<body>
+
+    <!--
+    HTML PLUG-INS (mostly outdated)
+    Before HTML5 added native <video>/<audio>/<canvas> support,
+    plug-ins (like Flash, Java applets) were needed to show special
+    content. These are LARGELY OBSOLETE today and not recommended.
+
+    <object> and <embed> can still be used to embed files like PDFs.
+    -->
+
+    <h2>The object tag (embedding a PDF, for example)</h2>
+    <object data="example.pdf" type="application/pdf" width="300" height="200">
+        <p>Your browser doesn't support embedded PDFs.
+        <a href="example.pdf">Download the PDF instead.</a></p>
+    </object>
+
+    <h2>The embed tag</h2>
+    <embed src="example.pdf" type="application/pdf" width="300" height="200">
+
+    <!--
+    Note: for modern image embedding, use <img>.
+    For modern video/audio, use <video> and <audio> (see their files).
+    Flash-based plug-ins are no longer supported by any major browser.
+    -->
+
+</body>
+</html>

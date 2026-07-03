@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JS String Methods and Search - JavaScript Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#04AA6D; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#04AA6D; border-bottom: 3px solid #04AA6D; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #04AA6D; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef8f3; border-left:4px solid #04AA6D; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #04AA6D; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#04AA6D; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+  <a href="section_syntax.html">&#8593; Syntax Section</a>
+</header>
+
+<h1>JS String Methods and Search</h1>
+<p class="intro">Strings have many built-in methods for reading, changing case, extracting pieces, and searching for content.</p>
+
+<!-- Common string methods: length gives the character count; toUpperCase/toLowerCase change case; slice extracts part of a string. -->
+<h2>Common string methods</h2>
+<p class="explain">length gives the character count; toUpperCase/toLowerCase change case; slice extracts part of a string.</p>
+
+<pre><code>
+var text = "Hello World";
+document.getElementById("out1").innerHTML =
+  "length: " + text.length + "&lt;br&gt;" +
+  "upper: " + text.toUpperCase() + "&lt;br&gt;" +
+  "lower: " + text.toLowerCase() + "&lt;br&gt;" +
+  "slice(0,5): " + text.slice(0, 5);
+</code></pre>
+<div id="out1" class="output"></div>
+<script>
+
+var text = "Hello World";
+document.getElementById("out1").innerHTML =
+  "length: " + text.length + "<br>" +
+  "upper: " + text.toUpperCase() + "<br>" +
+  "lower: " + text.toLowerCase() + "<br>" +
+  "slice(0,5): " + text.slice(0, 5);
+
+</script>
+
+<!-- Searching inside strings: indexOf finds a position (or -1 if missing); includes returns true/false. -->
+<h2>Searching inside strings</h2>
+<p class="explain">indexOf finds a position (or -1 if missing); includes returns true/false.</p>
+
+<pre><code>
+var sentence = "The quick brown fox";
+document.getElementById("out2").innerHTML =
+  "indexOf('quick'): " + sentence.indexOf("quick") + "&lt;br&gt;" +
+  "includes('fox'): " + sentence.includes("fox") + "&lt;br&gt;" +
+  "includes('cat'): " + sentence.includes("cat");
+</code></pre>
+<div id="out2" class="output"></div>
+<script>
+
+var sentence = "The quick brown fox";
+document.getElementById("out2").innerHTML =
+  "indexOf('quick'): " + sentence.indexOf("quick") + "<br>" +
+  "includes('fox'): " + sentence.includes("fox") + "<br>" +
+  "includes('cat'): " + sentence.includes("cat");
+
+</script>
+
+<footer>
+  Part of the flat-file JavaScript learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/js/" target="_blank" rel="noopener">w3schools.com/js</a>.<br>
+  <a href="homepage.html">Back to Homepage</a> &nbsp;|&nbsp; <a href="section_syntax.html">Back to Syntax Section</a>
+</footer>
+</body>
+</html>

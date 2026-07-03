@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Link Colors</title>
+
+    <!--
+    LINK STATES (pseudo-classes)
+    a:link    = normal, unvisited link
+    a:visited = link the user has already visited
+    a:hover   = link when mouse is hovering over it
+    a:active  = link at the moment it is clicked
+    Order matters: link, visited, hover, active (LVHA)
+    -->
+    <style>
+        a:link {
+            color: blue;
+        }
+        a:visited {
+            color: purple;
+        }
+        a:hover {
+            color: red;
+        }
+        a:active {
+            color: orange;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>HTML Link Colors</h1>
+
+    <p>By default, links are blue (unvisited) and purple (visited).</p>
+
+    <p><a href="https://www.YouTube.com" target="_blank">Hover over or click this link to see the color states</a></p>
+
+    <p>
+        Try clicking the link above, then come back —
+        notice the color changes for hover, active, and visited states.
+    </p>
+
+</body>
+</html>

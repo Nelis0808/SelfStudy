@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JS Fetch API and Debugging Async Code - JavaScript Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#04AA6D; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#04AA6D; border-bottom: 3px solid #04AA6D; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #04AA6D; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef8f3; border-left:4px solid #04AA6D; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #04AA6D; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#04AA6D; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+  <a href="section_advanced.html">&#8593; Advanced Section</a>
+</header>
+
+<h1>JS Fetch API and Debugging Async Code</h1>
+<p class="intro">fetch() makes network requests and returns a Promise. Debugging async code often means tracing .then chains or await steps carefully.</p>
+
+<!-- fetch() basics: fetch(url) returns a Promise resolving to a Response; .json() reads the body as JSON. This example calls a free public test API. -->
+<h2>fetch() basics</h2>
+<p class="explain">fetch(url) returns a Promise resolving to a Response; .json() reads the body as JSON. This example calls a free public test API.</p>
+
+<pre><code>
+document.getElementById("out1").innerHTML = "Fetching...";
+fetch("https://jsonplaceholder.typicode.com/todos/1")
+  .then(response =&gt; response.json())
+  .then(data =&gt; { document.getElementById("out1").innerHTML = "Fetched title: " + data.title; })
+  .catch(err =&gt; { document.getElementById("out1").innerHTML = "Fetch failed (maybe offline): " + err.message; });
+</code></pre>
+<div id="out1" class="output"></div>
+<script>
+
+document.getElementById("out1").innerHTML = "Fetching...";
+fetch("https://jsonplaceholder.typicode.com/todos/1")
+  .then(response => response.json())
+  .then(data => { document.getElementById("out1").innerHTML = "Fetched title: " + data.title; })
+  .catch(err => { document.getElementById("out1").innerHTML = "Fetch failed (maybe offline): " + err.message; });
+
+</script>
+
+<!-- Debugging with console.log at each step: Logging intermediate values in a .then chain (or after each await) is the simplest way to see where async code goes wrong. -->
+<h2>Debugging with console.log at each step</h2>
+<p class="explain">Logging intermediate values in a .then chain (or after each await) is the simplest way to see where async code goes wrong.</p>
+
+<pre><code>
+async function debugExample() {
+  console.log("Step 1: starting");
+  const value = await Promise.resolve(42);
+  console.log("Step 2: got value", value);
+  return value * 2;
+}
+debugExample().then(result =&gt; {
+  document.getElementById("out2").innerHTML = "Result: " + result + " (see console for step-by-step logs)";
+});
+</code></pre>
+<div id="out2" class="output"></div>
+<script>
+
+async function debugExample() {
+  console.log("Step 1: starting");
+  const value = await Promise.resolve(42);
+  console.log("Step 2: got value", value);
+  return value * 2;
+}
+debugExample().then(result => {
+  document.getElementById("out2").innerHTML = "Result: " + result + " (see console for step-by-step logs)";
+});
+
+</script>
+
+<footer>
+  Part of the flat-file JavaScript learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/js/" target="_blank" rel="noopener">w3schools.com/js</a>.<br>
+  <a href="homepage.html">Back to Homepage</a> &nbsp;|&nbsp; <a href="section_advanced.html">Back to Advanced Section</a>
+</footer>
+</body>
+</html>

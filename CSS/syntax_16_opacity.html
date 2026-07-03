@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!--
+  =========================================================
+  CSS LEARNING GUIDE
+  Topic file: syntax_16_opacity.html
+  Section:    Syntax
+  -------------------------------------------------------
+  Every concept in this file is explained in a plain-English
+  HTML comment placed directly ABOVE the code that demonstrates
+  it. Read the comment, then look at the code/result below it.
+  =========================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Opacity - CSS Guide</title>
+<style>
+  /* ---- Page chrome (not part of the lesson itself) ---- */
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background:#f7f7f9; color:#222; }
+  header { background:#264653; color:#fff; padding:18px 24px; }
+  header a { color:#a8dadc; text-decoration:none; font-size:14px; }
+  header h1 { margin:6px 0 0 0; font-size:24px; }
+  main { max-width:900px; margin:0 auto; padding:24px; background:#fff; }
+  .demo { border:1px dashed #999; padding:16px; margin:12px 0 24px 0; background:#fafafa; }
+  .lesson-note { background:#fff3cd; border-left:4px solid #e9c46a; padding:10px 14px; margin:14px 0; font-size:14px; }
+  footer { max-width:900px; margin:0 auto; padding:16px 24px 60px 24px; font-size:14px; }
+  footer a { color:#264653; }
+  pre { background:#1d1f21; color:#e6e6e6; padding:12px; overflow-x:auto; font-size:13px; border-radius:4px; }
+  code { font-family: Consolas, monospace; }
+  h2 { border-bottom:2px solid #2a9d8f; padding-bottom:4px; margin-top:36px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="homepage.html">&larr; Back to Homepage</a> |
+  <a href="section_syntax.html">&larr; Back to Syntax section</a>
+  <h1>Opacity</h1>
+  <p style="margin:4px 0 0 0; font-size:14px; color:#ddd;">Making an element (and everything inside it) transparent.</p>
+</header>
+<main>
+
+<!-- opacity: 0 (fully transparent) to 1 (fully opaque). Unlike rgba()
+     backgrounds, opacity affects the WHOLE element including its children
+     and text, all at once. -->
+<div class="demo" style="display:flex; gap:10px;">
+  <div style="background:#e76f51; color:#fff; padding:10px; opacity:1;">opacity: 1</div>
+  <div style="background:#e76f51; color:#fff; padding:10px; opacity:0.6;">opacity: 0.6</div>
+  <div style="background:#e76f51; color:#fff; padding:10px; opacity:0.2;">opacity: 0.2</div>
+</div>
+<pre><code>.faded { opacity: 0.6; }</code></pre>
+
+</main>
+<footer>
+  <p><a href="homepage.html">Homepage</a> &nbsp;|&nbsp; <a href="section_syntax.html">Syntax section</a></p>
+</footer>
+</body>
+</html>

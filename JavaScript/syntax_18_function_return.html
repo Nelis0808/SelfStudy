@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JS Function Return Values - JavaScript Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#04AA6D; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#04AA6D; border-bottom: 3px solid #04AA6D; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #04AA6D; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef8f3; border-left:4px solid #04AA6D; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #04AA6D; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#04AA6D; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+  <a href="section_syntax.html">&#8593; Syntax Section</a>
+</header>
+
+<h1>JS Function Return Values</h1>
+<p class="intro">return sends a value back out of a function and immediately stops the function from running further.</p>
+
+<!-- Returning a value: Whatever follows return becomes the function's result, usable wherever the function was called. -->
+<h2>Returning a value</h2>
+<p class="explain">Whatever follows return becomes the function's result, usable wherever the function was called.</p>
+
+<pre><code>
+function square(n) {
+  return n * n;
+}
+var result = square(6);
+document.getElementById("out1").innerHTML = "square(6) = " + result;
+</code></pre>
+<div id="out1" class="output"></div>
+<script>
+
+function square(n) {
+  return n * n;
+}
+var result = square(6);
+document.getElementById("out1").innerHTML = "square(6) = " + result;
+
+</script>
+
+<!-- return stops execution early: Code after a return statement inside the same block never runs. -->
+<h2>return stops execution early</h2>
+<p class="explain">Code after a return statement inside the same block never runs.</p>
+
+<pre><code>
+function checkAge(age) {
+  if (age &lt; 18) {
+    return "Not allowed";
+  }
+  return "Allowed"; // only reached if age &gt;= 18
+}
+document.getElementById("out2").innerHTML = checkAge(15) + " / " + checkAge(25);
+</code></pre>
+<div id="out2" class="output"></div>
+<script>
+
+function checkAge(age) {
+  if (age < 18) {
+    return "Not allowed";
+  }
+  return "Allowed"; // only reached if age >= 18
+}
+document.getElementById("out2").innerHTML = checkAge(15) + " / " + checkAge(25);
+
+</script>
+
+<footer>
+  Part of the flat-file JavaScript learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/js/" target="_blank" rel="noopener">w3schools.com/js</a>.<br>
+  <a href="homepage.html">Back to Homepage</a> &nbsp;|&nbsp; <a href="section_syntax.html">Back to Syntax Section</a>
+</footer>
+</body>
+</html>

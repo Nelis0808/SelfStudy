@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!--
+  =========================================================
+  CSS LEARNING GUIDE
+  Topic file: syntax_13_float.html
+  Section:    Syntax
+  -------------------------------------------------------
+  Every concept in this file is explained in a plain-English
+  HTML comment placed directly ABOVE the code that demonstrates
+  it. Read the comment, then look at the code/result below it.
+  =========================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Float, Clear & Clearfix - CSS Guide</title>
+<style>
+  /* ---- Page chrome (not part of the lesson itself) ---- */
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background:#f7f7f9; color:#222; }
+  header { background:#264653; color:#fff; padding:18px 24px; }
+  header a { color:#a8dadc; text-decoration:none; font-size:14px; }
+  header h1 { margin:6px 0 0 0; font-size:24px; }
+  main { max-width:900px; margin:0 auto; padding:24px; background:#fff; }
+  .demo { border:1px dashed #999; padding:16px; margin:12px 0 24px 0; background:#fafafa; }
+  .lesson-note { background:#fff3cd; border-left:4px solid #e9c46a; padding:10px 14px; margin:14px 0; font-size:14px; }
+  footer { max-width:900px; margin:0 auto; padding:16px 24px 60px 24px; font-size:14px; }
+  footer a { color:#264653; }
+  pre { background:#1d1f21; color:#e6e6e6; padding:12px; overflow-x:auto; font-size:13px; border-radius:4px; }
+  code { font-family: Consolas, monospace; }
+  h2 { border-bottom:2px solid #2a9d8f; padding-bottom:4px; margin-top:36px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="homepage.html">&larr; Back to Homepage</a> |
+  <a href="section_syntax.html">&larr; Back to Syntax section</a>
+  <h1>Float, Clear & Clearfix</h1>
+  <p style="margin:4px 0 0 0; font-size:14px; color:#ddd;">The pre-Flexbox way of placing boxes side by side.</p>
+</header>
+<main>
+
+<!-- float: left/right pulls an element out of normal flow and pushes
+     following inline content to wrap around it. -->
+<div class="demo">
+  <div style="float:left; width:80px; height:80px; background:#e9c46a; margin-right:15px;"></div>
+  <div style="float:right; width:150px; height:80px; background: #264653; margin-left:15px;"></div>
+  <p>Text wraps around the floated box to its right, the way a magazine
+     wraps text around an image. I want to test it with waaaaay longer text message.
+     That is why I am writing about nothing. I like it! BLABLABLALBALBAL ablBLAB LBAL B
+     ABLBABLB ajfdsl;jf sf skfj ;sfjk sl;ajfksj fksdjf; skf s;afjk sjf;sakf sajf sdajf ;
+     fdksalfj;kls jfls;jaf klsjdlf jsfj;saj fk;js fda fklsadjf ;sdjfk sjdaf; jdskaj f;sj
+     fjdasl;fj klsdjf;ls jfkdsjf ;sjfkl ;sjfkljs fjskafj sk;dj skdljf ;sajf ksdjf sdak
+     fkdjslf;a jskalfj ;lsajfksdjf ksaf;js kafj;sdj ksda f</p>
+</div>
+<pre><code>img { float: left; margin-right: 10px; }</code></pre>
+
+<!-- clear: left/right/both stops an element from wrapping next to floats. -->
+<pre><code>.no-wrap-here { clear: both; }</code></pre>
+
+<!-- Problem: a parent with only floated children collapses to zero height
+     (it doesn't "see" the floats). The clearfix hack fixes this using a
+     generated ::after element that clears. Modern CSS mostly replaces
+     this with Flexbox/Grid instead, but it's still common in older code. -->
+<pre><code>.clearfix::after {
+  content: "";
+  display: table;
+  clear: both;
+}</code></pre>
+
+</main>
+<footer>
+  <p><a href="homepage.html">Homepage</a> &nbsp;|&nbsp; <a href="section_syntax.html">Syntax section</a></p>
+</footer>
+</body>
+</html>

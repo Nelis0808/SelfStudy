@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML YouTube</title>
+</head>
+<body>
+
+    <!--
+    HTML YOUTUBE
+    YouTube videos are embedded using an <iframe>, pointed at the
+    special "/embed/" URL for that video (not the normal watch URL).
+    -->
+
+    <h2>Embedded YouTube video</h2>
+    <iframe width="420" height="236"
+        src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+        title="YouTube video player"
+        allowfullscreen>
+    </iframe>
+
+    <!--
+    Useful iframe attributes for YouTube embeds:
+    width / height   = player size
+    allowfullscreen  = lets the user expand the video to fullscreen
+    title            = accessibility label
+    -->
+
+    <h2>Multiple embedded videos</h2>
+    <iframe width="280" height="158"
+        src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+        title="Video 1" allowfullscreen></iframe>
+    <iframe width="280" height="158"
+        src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+        title="Video 2" allowfullscreen></iframe>
+
+    <p>
+        Tip: replace the video ID in the URL (the part after "/embed/")
+        to embed a different video.
+    </p>
+
+</body>
+</html>

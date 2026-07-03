@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Form Elements</title>
+</head>
+<body>
+
+    <!--
+    HTML FORM ELEMENTS
+    The different tags that can appear INSIDE a <form>.
+    -->
+
+    <form action="/submit" method="POST">
+
+        <!-- input: the most common form element, many types (see input types file) -->
+        <label for="name">input (text):</label>
+        <input type="text" id="name" name="name"><br><br>
+
+        <!-- label: caption for a form control -->
+        <p>label: the text connected to an input via "for"/"id" (see above)</p>
+
+        <!-- select + option: dropdown list -->
+        <label for="car">select:</label>
+        <select id="car" name="car">
+            <option value="bmw">BMW</option>
+            <option value="audi">Audi</option>
+        </select><br><br>
+
+        <!-- optgroup: groups options inside a select -->
+        <label for="car2">select with optgroup:</label>
+        <select id="car2" name="car2">
+            <optgroup label="German">
+                <option value="bmw">BMW</option>
+                <option value="audi">Audi</option>
+            </optgroup>
+            <optgroup label="Italian">
+                <option value="ferrari">Ferrari</option>
+            </optgroup>
+        </select><br><br>
+
+        <!-- textarea: multi-line text input -->
+        <label for="msg">textarea:</label><br>
+        <textarea id="msg" name="msg" rows="3" cols="30"></textarea><br><br>
+
+        <!-- button: a clickable button -->
+        <button type="button" onclick="alert('button element clicked')">button</button><br><br>
+
+        <!-- fieldset + legend: groups related form controls with a border + title -->
+        <fieldset>
+            <legend>fieldset + legend</legend>
+            <label for="fname">First name:</label>
+            <input type="text" id="fname" name="fname"><br><br>
+            <label for="lname">Last name:</label>
+            <input type="text" id="lname" name="lname">
+        </fieldset>
+        <br>
+
+        <!-- datalist: predefined autocomplete suggestions for an input -->
+        <label for="browser">datalist (try typing "C"):</label>
+        <input list="browsers" id="browser" name="browser">
+        <datalist id="browsers">
+            <option value="Chrome">
+            <option value="Firefox">
+            <option value="Safari">
+        </datalist><br><br>
+
+        <!-- output: displays the result of a calculation (often used with JS) -->
+        <label for="num1">output example:</label>
+        <input type="number" id="num1" value="10"> +
+        <input type="number" id="num2" value="5"> =
+        <output name="result" for="num1 num2">15</output><br><br>
+
+        <input type="submit" value="Submit">
+    </form>
+
+</body>
+</html>

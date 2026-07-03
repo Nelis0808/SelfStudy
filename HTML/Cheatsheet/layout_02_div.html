@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Div</title>
+    <style>
+        .box {
+            background-color: lightgray;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        .inner-box {
+            background-color: lightgreen;
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <!--
+    THE DIV ELEMENT
+    <div> is a block-level container with NO meaning by itself.
+    It is used purely to GROUP other elements together,
+    usually so they can be styled or scripted as one unit.
+    -->
+
+    <h2>A simple div</h2>
+    <div class="box">
+        This whole block is one div. It contains a heading and a paragraph.
+        <h3>Heading inside the div</h3>
+        <p>Paragraph inside the div.</p>
+    </div>
+
+    <h2>Nested divs</h2>
+    <div class="box">
+        Outer div
+        <div class="inner-box">Inner div (nested inside the outer one)</div>
+    </div>
+
+    <h2>Divs used for layout sections</h2>
+    <div class="box">Header section</div>
+    <div class="box">Main content section</div>
+    <div class="box">Footer section</div>
+
+</body>
+</html>

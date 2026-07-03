@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML JavaScript</title>
+</head>
+<body>
+
+    <!--
+    HTML & JAVASCRIPT
+    The <script> tag is used to embed or link JavaScript code in HTML.
+    JavaScript can change content, styles, and react to user actions.
+    This file is HTML-focused, so JS here is kept minimal — just enough
+    to show how the <script> tag connects HTML to JavaScript.
+    -->
+
+    <h2>A paragraph that JavaScript can change</h2>
+    <p id="demo">This text will change when you click the button.</p>
+    <button type="button" onclick="document.getElementById('demo').innerHTML = 'Changed by JavaScript!'">
+        Click Me
+    </button>
+
+    <!--
+    THE NOSCRIPT TAG
+    Shown to users who have JavaScript disabled or unsupported.
+    -->
+    <noscript>Your browser does not support JavaScript, or it is disabled.</noscript>
+
+    <!--
+    EXTERNAL JAVASCRIPT (reference only)
+    Larger projects link to a separate .js file instead of writing
+    JavaScript directly in the HTML:
+
+    <script src="script.js"></script>
+    -->
+    <h2>External script (reference)</h2>
+    <pre>&lt;script src="script.js"&gt;&lt;/script&gt;</pre>
+
+    <!--
+    SCRIPT PLACEMENT
+    <script> tags are commonly placed just before the closing </body> tag,
+    so the page content loads first.
+    -->
+    <script>
+        // A small inline script: runs when the page loads
+        console.log("Page loaded. Open the browser console to see this message.");
+    </script>
+
+</body>
+</html>

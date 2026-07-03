@@ -1,0 +1,3 @@
+Hello World!
+This is a text file created using FileWriter in Java.
+It demonstrates how to write text to a file and handle exceptions.

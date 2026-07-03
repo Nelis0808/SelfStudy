@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!--
+  =========================================================
+  CSS LEARNING GUIDE
+  Topic file: advanced_05_shadows.html
+  Section:    Advanced
+  -------------------------------------------------------
+  Every concept in this file is explained in a plain-English
+  HTML comment placed directly ABOVE the code that demonstrates
+  it. Read the comment, then look at the code/result below it.
+  =========================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Shadow & Box Shadow - CSS Guide</title>
+<style>
+  /* ---- Page chrome (not part of the lesson itself) ---- */
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background:#f7f7f9; color:#222; }
+  header { background:#264653; color:#fff; padding:18px 24px; }
+  header a { color:#a8dadc; text-decoration:none; font-size:14px; }
+  header h1 { margin:6px 0 0 0; font-size:24px; }
+  main { max-width:900px; margin:0 auto; padding:24px; background:#fff; }
+  .demo { border:1px dashed #999; padding:16px; margin:12px 0 24px 0; background:#fafafa; }
+  .lesson-note { background:#fff3cd; border-left:4px solid #e9c46a; padding:10px 14px; margin:14px 0; font-size:14px; }
+  footer { max-width:900px; margin:0 auto; padding:16px 24px 60px 24px; font-size:14px; }
+  footer a { color:#264653; }
+  pre { background:#1d1f21; color:#e6e6e6; padding:12px; overflow-x:auto; font-size:13px; border-radius:4px; }
+  code { font-family: Consolas, monospace; }
+  h2 { border-bottom:2px solid #2a9d8f; padding-bottom:4px; margin-top:36px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="homepage.html">&larr; Back to Homepage</a> |
+  <a href="section_advanced.html">&larr; Back to Advanced section</a>
+  <h1>Text Shadow & Box Shadow</h1>
+  <p style="margin:4px 0 0 0; font-size:14px; color:#ddd;">Adding depth with drop shadows, including multiple and inset shadows.</p>
+</header>
+<main>
+
+<!-- text-shadow: offset-x offset-y blur color -->
+<p class="demo" style="font-size:26px; text-shadow:2px 2px 3px #999;">text-shadow: 2px 2px 3px #999;</p>
+
+<!-- box-shadow: same pattern, plus an optional spread and "inset" for an
+     inner shadow instead of an outer one. Multiple shadows can be
+     comma-separated. -->
+<div class="demo" style="display:flex; gap:24px; padding:20px;">
+  <div style="width:80px; height:60px; background:#fff; box-shadow:4px 4px 10px rgba(0,0,0,0.3);"></div>
+  <div style="width:80px; height:60px; background:#fff; box-shadow:inset 0 0 10px rgba(0,0,0,0.3);"></div>
+</div>
+<pre><code>.card  { box-shadow: 4px 4px 10px rgba(0,0,0,0.3); }
+.inset { box-shadow: inset 0 0 10px rgba(0,0,0,0.4); }
+.multi { box-shadow: 0 1px 2px #000, 0 0 10px #2a9d8f; } /* stacked */</code></pre>
+
+</main>
+<footer>
+  <p><a href="homepage.html">Homepage</a> &nbsp;|&nbsp; <a href="section_advanced.html">Advanced section</a></p>
+</footer>
+</body>
+</html>

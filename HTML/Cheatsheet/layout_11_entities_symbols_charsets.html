@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Entities, Symbols, Emojis &amp; More</title>
+</head>
+<body>
+
+    <!--
+    HTML ENTITIES
+    Special reserved characters need to be written as "entities"
+    so the browser doesn't confuse them with HTML code.
+    -->
+    <h2>HTML Entities</h2>
+    <p>&lt;  =  &amp;lt;  (less than)</p>
+    <p>&gt;  =  &amp;gt;  (greater than)</p>
+    <p>&amp;  =  &amp;amp;  (ampersand)</p>
+    <p>&quot;  =  &amp;quot;  (quotation mark)</p>
+    <p>&nbsp;&nbsp;&nbsp; = &amp;nbsp; (non-breaking space, repeated 3x here)</p>
+
+    <!--
+    HTML SYMBOLS
+    Many mathematical, currency, and other symbols also have entity codes.
+    -->
+    <h2>HTML Symbols</h2>
+    <p>&copy; = &amp;copy; (copyright)</p>
+    <p>&reg; = &amp;reg; (registered trademark)</p>
+    <p>&euro; = &amp;euro; (euro sign)</p>
+    <p>&pound; = &amp;pound; (pound sign)</p>
+    <p>&infin; = &amp;infin; (infinity)</p>
+    <p>&deg; = &amp;deg; (degree)</p>
+    <p>&frac12; = &amp;frac12; (one half)</p>
+
+    <!--
+    HTML EMOJIS
+    Emojis are technically Unicode characters and can be inserted directly,
+    or with a numeric character reference.
+    -->
+    <h2>HTML Emojis</h2>
+    <p>Direct: 😀 🚀 🎉</p>
+    <p>Numeric reference: &#128512; (same as 😀)</p>
+
+    <!--
+    HTML CHARSETS
+    The charset declares which character encoding the browser should use
+    to display the page correctly. UTF-8 covers almost all characters
+    and is the recommended standard (set in the head of this page).
+    -->
+    <h2>HTML Charset</h2>
+    <pre>&lt;meta charset="UTF-8"&gt;</pre>
+    <p>Without the correct charset, special characters may display incorrectly, e.g. Ã© instead of é.</p>
+
+    <!--
+    HTML URL ENCODE
+    URLs can only contain certain characters. Others (spaces, symbols)
+    must be "percent-encoded".
+    Space      -> %20
+    &          -> %26
+    ?          -> %3F
+    -->
+    <h2>HTML URL Encode</h2>
+    <p>Example: "my file.html" becomes <code>my%20file.html</code> in a URL.</p>
+    <p><a href="https://www.example.com/search?q=html%20guide">Example encoded URL</a></p>
+
+    <!--
+    HTML vs XHTML
+    XHTML is a stricter version of HTML, written using XML rules:
+    - All tags must be closed (even <br/> and <img/>)
+    - All tags and attributes must be lowercase
+    - All attribute values must be quoted
+    - Documents must be well-formed (properly nested)
+    Modern HTML5 (used in this whole guide) does not require this strictness,
+    but following these rules is still good practice.
+    -->
+    <h2>HTML vs XHTML</h2>
+    <p>HTML5 (this page): <code>&lt;br&gt;</code> &nbsp; — no closing slash required</p>
+    <p>XHTML style: <code>&lt;br /&gt;</code> &nbsp; — self-closing slash required</p>
+
+</body>
+</html>

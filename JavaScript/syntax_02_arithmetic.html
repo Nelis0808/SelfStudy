@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JS Arithmetic - JavaScript Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#04AA6D; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#04AA6D; border-bottom: 3px solid #04AA6D; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #04AA6D; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef8f3; border-left:4px solid #04AA6D; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #04AA6D; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#04AA6D; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+  <a href="section_syntax.html">&#8593; Syntax Section</a>
+</header>
+
+<h1>JS Arithmetic</h1>
+<p class="intro">Arithmetic operators perform math: + - * / % (modulus/remainder) and ** (exponent).</p>
+
+<!-- Basic arithmetic: Standard math operators work as expected, following normal order of operations. -->
+<h2>Basic arithmetic</h2>
+<p class="explain">Standard math operators work as expected, following normal order of operations.</p>
+
+<pre><code>
+var a = 10, b = 3;
+document.getElementById("out1").innerHTML =
+  a + " + " + b + " = " + (a + b) + "&lt;br&gt;" +
+  a + " - " + b + " = " + (a - b) + "&lt;br&gt;" +
+  a + " * " + b + " = " + (a * b) + "&lt;br&gt;" +
+  a + " / " + b + " = " + (a / b).toFixed(2) + "&lt;br&gt;" +
+  a + " % " + b + " = " + (a % b) + " (remainder)&lt;br&gt;" +
+  a + " ** " + b + " = " + (a ** b) + " (exponent)";
+</code></pre>
+<div id="out1" class="output"></div>
+<script>
+
+var a = 10, b = 3;
+document.getElementById("out1").innerHTML =
+  a + " + " + b + " = " + (a + b) + "<br>" +
+  a + " - " + b + " = " + (a - b) + "<br>" +
+  a + " * " + b + " = " + (a * b) + "<br>" +
+  a + " / " + b + " = " + (a / b).toFixed(2) + "<br>" +
+  a + " % " + b + " = " + (a % b) + " (remainder)<br>" +
+  a + " ** " + b + " = " + (a ** b) + " (exponent)";
+
+</script>
+
+<!-- Increment and decrement: ++ adds one, -- subtracts one. They can go before (prefix) or after (postfix) a variable. -->
+<h2>Increment and decrement</h2>
+<p class="explain">++ adds one, -- subtracts one. They can go before (prefix) or after (postfix) a variable.</p>
+
+<pre><code>
+var counter = 5;
+counter++; // now 6
+document.getElementById("out2").innerHTML = "counter after ++ : " + counter;
+</code></pre>
+<div id="out2" class="output"></div>
+<script>
+
+var counter = 5;
+counter++; // now 6
+document.getElementById("out2").innerHTML = "counter after ++ : " + counter;
+
+</script>
+
+<footer>
+  Part of the flat-file JavaScript learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/js/" target="_blank" rel="noopener">w3schools.com/js</a>.<br>
+  <a href="homepage.html">Back to Homepage</a> &nbsp;|&nbsp; <a href="section_syntax.html">Back to Syntax Section</a>
+</footer>
+</body>
+</html>

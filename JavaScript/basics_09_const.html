@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JS Const - JavaScript Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#04AA6D; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#04AA6D; border-bottom: 3px solid #04AA6D; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #04AA6D; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef8f3; border-left:4px solid #04AA6D; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #04AA6D; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#04AA6D; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+  <a href="section_basics.html">&#8593; Basics Section</a>
+</header>
+
+<h1>JS Const</h1>
+<p class="intro">const declares a variable whose binding cannot be reassigned. The value itself can still be mutated if it's an object or array.</p>
+
+<!-- const cannot be reassigned: Trying to assign a new value to a const variable throws a TypeError. -->
+<h2>const cannot be reassigned</h2>
+<p class="explain">Trying to assign a new value to a const variable throws a TypeError.</p>
+
+<pre><code>
+const PI = 3.14159;
+document.getElementById("out1").innerHTML = "PI = " + PI + "&lt;br&gt;";
+try {
+  PI = 4; // this will fail
+} catch (err) {
+  document.getElementById("out1").innerHTML += "Error caught: " + err.message;
+}
+</code></pre>
+<div id="out1" class="output"></div>
+<script>
+
+const PI = 3.14159;
+document.getElementById("out1").innerHTML = "PI = " + PI + "<br>";
+try {
+  PI = 4; // this will fail
+} catch (err) {
+  document.getElementById("out1").innerHTML += "Error caught: " + err.message;
+}
+
+</script>
+
+<!-- const objects and arrays can still change: const only locks the variable name to that object/array reference - the contents inside can still be modified. -->
+<h2>const objects and arrays can still change</h2>
+<p class="explain">const only locks the variable name to that object/array reference - the contents inside can still be modified.</p>
+
+<pre><code>
+const car = { type: "Fiat", model: "500", color: "white" };
+car.color = "red"; // allowed: we're not reassigning 'car', just changing a property
+document.getElementById("out2").innerHTML = "car.color is now: " + car.color;
+</code></pre>
+<div id="out2" class="output"></div>
+<script>
+
+const car = { type: "Fiat", model: "500", color: "white" };
+car.color = "red"; // allowed: we're not reassigning 'car', just changing a property
+document.getElementById("out2").innerHTML = "car.color is now: " + car.color;
+
+</script>
+
+<footer>
+  Part of the flat-file JavaScript learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/js/" target="_blank" rel="noopener">w3schools.com/js</a>.<br>
+  <a href="homepage.html">Back to Homepage</a> &nbsp;|&nbsp; <a href="section_basics.html">Back to Basics Section</a>
+</footer>
+</body>
+</html>

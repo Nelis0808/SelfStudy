@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Forms</title>
+</head>
+<body>
+
+    <!--
+    HTML FORMS
+    <form> collects user input and (usually) sends it to a server.
+    action = where the data is sent
+    method = GET (visible in URL, for non-sensitive data) or
+             POST (hidden in request body, for sensitive/larger data)
+    -->
+
+    <h2>A basic form</h2>
+    <form action="/submit" method="POST">
+        <label for="fname">First name:</label><br>
+        <input type="text" id="fname" name="fname"><br><br>
+
+        <label for="lname">Last name:</label><br>
+        <input type="text" id="lname" name="lname"><br><br>
+
+        <input type="submit" value="Submit">
+    </form>
+
+    <!--
+    LABELS
+    <label> ties a piece of text to a form control using "for" + matching "id".
+    Benefit: clicking the label text also focuses/activates the input.
+    -->
+    <h2>Label connected to a checkbox</h2>
+    <input type="checkbox" id="agree" name="agree" checked>
+    <label for="agree">Click this text — it also toggles the checkbox</label>
+
+    <!--
+    See the other files in this folder for: form attributes, form elements,
+    input types, and input attributes in more detail.
+    -->
+
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Semantic Elements</title>
+</head>
+<body>
+
+    <!--
+    SEMANTIC ELEMENTS
+    Semantic = the tag name describes its MEANING, not just its appearance.
+    Helps browsers, search engines, and screen readers understand the page.
+
+    Non-semantic: <div>, <span>  (no meaning, just containers)
+    Semantic:     <header>, <nav>, <main>, <section>, <article>,
+                  <aside>, <footer>, <figure>, <figcaption>, <details>, <summary>
+    -->
+
+    <header>
+        <h1>Site Header</h1>
+        <nav>
+            <a href="#">Home</a> | <a href="#">About</a>
+        </nav>
+    </header>
+
+    <main>
+        <article>
+            <h2>Article Title</h2>
+            <p>An article is self-contained content, like a blog post or news story.</p>
+
+            <!-- figure + figcaption: an image with a caption -->
+            <figure >
+                <img src="../example_image.png" alt="Example" width="150">
+                <figcaption>Fig.1 - An example image with a caption.</figcaption>
+            </figure>
+        </article>
+
+        <section>
+            <h2>A Section</h2>
+            <p>A section groups related content together thematically.</p>
+        </section>
+
+        <aside>
+            <h3>Aside</h3>
+            <p>Side content, like a related link or a tip.</p>
+        </aside>
+
+        <!-- details + summary: collapsible content -->
+        <details open>
+            <summary>Click to expand (details/summary are semantic too)</summary>
+            <p>Hidden content revealed on click.</p>
+        </details>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Niels — Footer of the page</p>
+    </footer>
+
+    <!--
+    WHY USE SEMANTIC TAGS?
+    - Easier to read/maintain code
+    - Better accessibility (screen readers)
+    - Better SEO (search engines understand structure)
+    -->
+
+</body>
+</html>

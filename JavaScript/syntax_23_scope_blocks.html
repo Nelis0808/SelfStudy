@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JS Scope and Code Blocks - JavaScript Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#04AA6D; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#04AA6D; border-bottom: 3px solid #04AA6D; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #04AA6D; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef8f3; border-left:4px solid #04AA6D; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #04AA6D; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#04AA6D; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+  <a href="section_syntax.html">&#8593; Syntax Section</a>
+</header>
+
+<h1>JS Scope and Code Blocks</h1>
+<p class="intro">Scope determines where a variable is visible/usable. var is function-scoped; let and const are block-scoped (limited to the nearest { }).</p>
+
+<!-- Function scope vs block scope: var ignores block boundaries inside a function; let respects them. -->
+<h2>Function scope vs block scope</h2>
+<p class="explain">var ignores block boundaries inside a function; let respects them.</p>
+
+<pre><code>
+function demo() {
+  if (true) {
+    var varScoped = "I leak out of the if-block";
+    let blockScoped = "I stay inside the if-block";
+  }
+  return varScoped; // works
+}
+document.getElementById("out1").innerHTML = demo();
+</code></pre>
+<div id="out1" class="output"></div>
+<script>
+
+function demo() {
+  if (true) {
+    var varScoped = "I leak out of the if-block";
+    let blockScoped = "I stay inside the if-block";
+  }
+  return varScoped; // works
+}
+document.getElementById("out1").innerHTML = demo();
+
+</script>
+
+<!-- Global vs local scope: Variables declared outside any function are global; those declared inside are local to that function. -->
+<h2>Global vs local scope</h2>
+<p class="explain">Variables declared outside any function are global; those declared inside are local to that function.</p>
+
+<pre><code>
+let globalVar = "I'm global";
+function showScopes() {
+  let localVar = "I'm local to showScopes";
+  return globalVar + " / " + localVar;
+}
+document.getElementById("out2").innerHTML = showScopes();
+</code></pre>
+<div id="out2" class="output"></div>
+<script>
+
+let globalVar = "I'm global";
+function showScopes() {
+  let localVar = "I'm local to showScopes";
+  return globalVar + " / " + localVar;
+}
+document.getElementById("out2").innerHTML = showScopes();
+
+</script>
+
+<footer>
+  Part of the flat-file JavaScript learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/js/" target="_blank" rel="noopener">w3schools.com/js</a>.<br>
+  <a href="homepage.html">Back to Homepage</a> &nbsp;|&nbsp; <a href="section_syntax.html">Back to Syntax Section</a>
+</footer>
+</body>
+</html>

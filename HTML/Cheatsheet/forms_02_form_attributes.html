@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Form Attributes</title>
+</head>
+<body>
+
+    <!--
+    FORM ATTRIBUTES (on the <form> tag itself)
+    -->
+
+    <!-- action: where the form data is sent -->
+    <h2>action</h2>
+    <form action="/submit-here">
+        <input type="text" name="example">
+        <input type="submit">
+    </form>
+
+    <!-- method: GET or POST -->
+    <h2>method="get" (data visible in URL)</h2>
+    <form action="/search" method="GET">
+        <input type="text" name="q">
+        <input type="submit" value="Search">
+    </form>
+
+    <h2>method="post" (data hidden in request body)</h2>
+    <form action="/login" method="POST">
+        <input type="password" name="pw">
+        <input type="submit" value="Login">
+    </form>
+
+    <!-- target: where to display the response -->
+    <h2>target="_blank" (open response in new tab)</h2>
+    <form action="/submit" target="_blank">
+        <input type="submit" value="Submit in new tab">
+    </form>
+
+    <!-- autocomplete: on/off, lets browser suggest previously entered values -->
+    <h2>autocomplete="off"</h2>
+    <form autocomplete="off">
+        <input type="text" name="nofill" placeholder="Browser won't autofill this">
+        <input type="submit">
+    </form>
+
+    <!-- novalidate: skips built-in browser validation on submit -->
+    <h2>novalidate</h2>
+    <form novalidate>
+        <input type="email" name="email" required placeholder="Required, but validation skipped">
+        <input type="submit">
+    </form>
+
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!--
+  =========================================================
+  CSS LEARNING GUIDE
+  Topic file: advanced_09_transforms_3d.html
+  Section:    Advanced
+  -------------------------------------------------------
+  Every concept in this file is explained in a plain-English
+  HTML comment placed directly ABOVE the code that demonstrates
+  it. Read the comment, then look at the code/result below it.
+  =========================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Transforms - CSS Guide</title>
+<style>
+  /* ---- Page chrome (not part of the lesson itself) ---- */
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background:#f7f7f9; color:#222; }
+  header { background:#264653; color:#fff; padding:18px 24px; }
+  header a { color:#a8dadc; text-decoration:none; font-size:14px; }
+  header h1 { margin:6px 0 0 0; font-size:24px; }
+  main { max-width:900px; margin:0 auto; padding:24px; background:#fff; }
+  .demo { border:1px dashed #999; padding:16px; margin:12px 0 24px 0; background:#fafafa; }
+  .lesson-note { background:#fff3cd; border-left:4px solid #e9c46a; padding:10px 14px; margin:14px 0; font-size:14px; }
+  footer { max-width:900px; margin:0 auto; padding:16px 24px 60px 24px; font-size:14px; }
+  footer a { color:#264653; }
+  pre { background:#1d1f21; color:#e6e6e6; padding:12px; overflow-x:auto; font-size:13px; border-radius:4px; }
+  code { font-family: Consolas, monospace; }
+  h2 { border-bottom:2px solid #2a9d8f; padding-bottom:4px; margin-top:36px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="homepage.html">&larr; Back to Homepage</a> |
+  <a href="section_advanced.html">&larr; Back to Advanced section</a>
+  <h1>3D Transforms</h1>
+  <p style="margin:4px 0 0 0; font-size:14px; color:#ddd;">Rotating elements through a simulated third dimension.</p>
+</header>
+<main>
+
+<!-- 3D transforms need perspective on the PARENT to create depth, then
+     rotateX/rotateY/rotateZ on the child to spin it through 3D space. -->
+<div class="demo" style="perspective:400px;">
+  <div style="width:100px; height:100px; background:#2a9d8f; color:#fff; display:flex; align-items:center; justify-content:center; transform:rotateY(35deg);">
+    rotateY(35deg)
+  </div>
+</div>
+<pre><code>.stage { perspective: 400px; }             /* on the parent  */
+.card  { transform: rotateY(35deg); }       /* on the child   */
+.card  { transform: rotateX(20deg) rotateY(20deg); } /* combine axes */</code></pre>
+
+</main>
+<footer>
+  <p><a href="homepage.html">Homepage</a> &nbsp;|&nbsp; <a href="section_advanced.html">Advanced section</a></p>
+</footer>
+</body>
+</html>

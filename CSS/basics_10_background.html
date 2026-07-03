@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!--
+  =========================================================
+  CSS LEARNING GUIDE
+  Topic file: basics_10_background.html
+  Section:    Basics
+  -------------------------------------------------------
+  Every concept in this file is explained in a plain-English
+  HTML comment placed directly ABOVE the code that demonstrates
+  it. Read the comment, then look at the code/result below it.
+  =========================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Background (Color, Image, Repeat, Attachment, Shorthand) - CSS Guide</title>
+<style>
+  /* ---- Page chrome (not part of the lesson itself) ---- */
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background:#f7f7f9; color:#222; }
+  header { background:#264653; color:#fff; padding:18px 24px; }
+  header a { color:#a8dadc; text-decoration:none; font-size:14px; }
+  header h1 { margin:6px 0 0 0; font-size:24px; }
+  main { max-width:900px; margin:0 auto; padding:24px; background:#fff; }
+  .demo { border:1px dashed #999; padding:16px; margin:12px 0 24px 0; background:#fafafa; }
+  .lesson-note { background:#fff3cd; border-left:4px solid #e9c46a; padding:10px 14px; margin:14px 0; font-size:14px; }
+  footer { max-width:900px; margin:0 auto; padding:16px 24px 60px 24px; font-size:14px; }
+  footer a { color:#264653; }
+  pre { background:#1d1f21; color:#e6e6e6; padding:12px; overflow-x:auto; font-size:13px; border-radius:4px; }
+  code { font-family: Consolas, monospace; }
+  h2 { border-bottom:2px solid #2a9d8f; padding-bottom:4px; margin-top:36px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="homepage.html">&larr; Back to Homepage</a> |
+  <a href="section_basics.html">&larr; Back to Basics section</a>
+  <h1>Background (Color, Image, Repeat, Attachment, Shorthand)</h1>
+  <p style="margin:4px 0 0 0; font-size:14px; color:#ddd;">Filling an element's box with color or an image.</p>
+</header>
+<main>
+
+<!-- background-color fills the box with a solid color. -->
+<div class="demo" style="background-color:#e9c46a; height:50px;"></div>
+<pre><code>div { background-color: #e9c46a; }</code></pre>
+
+<!-- background-image places a picture behind the content. background-repeat
+     controls whether it tiles (repeat / repeat-x / repeat-y / no-repeat).
+     background-attachment controls whether it scrolls with the page
+     (scroll, default) or stays fixed in the viewport (fixed). -->
+<pre><code>div {
+  background-image: url("mountains.jpg");
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-position: center;
+}</code></pre>
+
+<!-- background is a SHORTHAND that sets all background-* properties in one
+     line, in any order: -->
+<div class="demo" style="background: #264653 url('') no-repeat center/cover; height:50px; color:#fff; padding:6px;">
+  background: #264653 no-repeat center;
+</div>
+<pre><code>div {
+  background: #264653 url("bg.jpg") no-repeat center / cover;
+  /*          color     image        repeat    position / size */
+}</code></pre>
+
+</main>
+<footer>
+  <p><a href="homepage.html">Homepage</a> &nbsp;|&nbsp; <a href="section_basics.html">Basics section</a></p>
+</footer>
+</body>
+</html>

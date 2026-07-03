@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Video</title>
+</head>
+<body>
+
+    <!--
+    HTML VIDEO
+    <video> embeds a video file directly, no plug-in needed.
+    controls  = shows play/pause/volume/fullscreen bar
+    width/height = size of the video player
+    autoplay  = starts playing automatically (often blocked unless muted)
+    loop      = repeats the video when it ends
+    muted     = starts with no sound
+    poster    = image shown before the video plays
+    -->
+
+    <h2>Basic video with controls</h2>
+    <video width="320" height="240" controls>
+        <source src="video_example.mp4" type="video/mp4">
+        <source src="video_example.ogg" type="video/ogg">
+        Your browser does not support the video tag.
+    </video>
+
+    <h2>Video with a poster image</h2>
+    <video width="320" height="240" controls poster="example_image.png">
+        <source src="video_example.mp4" type="video/mp4">
+    </video>
+
+    <h2>Autoplay, muted, and looping</h2>
+    <video width="320" height="240" autoplay muted loop>
+        <source src="video_example.mp4" type="video/mp4">
+    </video>
+    <p>(autoplay usually requires "muted" to work in modern browsers)</p>
+
+    <!--
+    Multiple <source> tags = fallback options.
+    The browser uses the first format it supports.
+    -->
+
+</body>
+</html>

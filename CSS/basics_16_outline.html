@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!--
+  =========================================================
+  CSS LEARNING GUIDE
+  Topic file: basics_16_outline.html
+  Section:    Basics
+  -------------------------------------------------------
+  Every concept in this file is explained in a plain-English
+  HTML comment placed directly ABOVE the code that demonstrates
+  it. Read the comment, then look at the code/result below it.
+  =========================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Outline (Style, Width, Color, Shorthand, Offset) - CSS Guide</title>
+<style>
+  /* ---- Page chrome (not part of the lesson itself) ---- */
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background:#f7f7f9; color:#222; }
+  header { background:#264653; color:#fff; padding:18px 24px; }
+  header a { color:#a8dadc; text-decoration:none; font-size:14px; }
+  header h1 { margin:6px 0 0 0; font-size:24px; }
+  main { max-width:900px; margin:0 auto; padding:24px; background:#fff; }
+  .demo { border:1px dashed #999; padding:16px; margin:12px 0 24px 0; background:#fafafa; }
+  .lesson-note { background:#fff3cd; border-left:4px solid #e9c46a; padding:10px 14px; margin:14px 0; font-size:14px; }
+  footer { max-width:900px; margin:0 auto; padding:16px 24px 60px 24px; font-size:14px; }
+  footer a { color:#264653; }
+  pre { background:#1d1f21; color:#e6e6e6; padding:12px; overflow-x:auto; font-size:13px; border-radius:4px; }
+  code { font-family: Consolas, monospace; }
+  h2 { border-bottom:2px solid #2a9d8f; padding-bottom:4px; margin-top:36px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="homepage.html">&larr; Back to Homepage</a> |
+  <a href="section_basics.html">&larr; Back to Basics section</a>
+  <h1>Outline (Style, Width, Color, Shorthand, Offset)</h1>
+  <p style="margin:4px 0 0 0; font-size:14px; color:#ddd;">A line drawn OUTSIDE the border, that doesn't affect layout size.</p>
+</header>
+<main>
+
+<!-- outline looks similar to border but does NOT take up layout space and
+     doesn't have to be rectangular-corner-aware. Commonly used for
+     accessibility focus indicators. -->
+<div class="demo" style="border:2px solid #264653; outline:5px solid red; outline-offset:4px; padding:10px; display:inline-block;">
+  border (inner) + outline (outer, offset 4px)
+</div>
+<pre><code>div {
+  outline-style: solid;
+  outline-width: 3px;
+  outline-color: #e76f51;
+  outline-offset: 4px;   /* gap between border and outline */
+}
+div { outline: 3px solid red; } /* shorthand */
+a:focus { outline: 2px solid dodgerblue; } /* common accessibility use */</code></pre>
+
+</main>
+<footer>
+  <p><a href="homepage.html">Homepage</a> &nbsp;|&nbsp; <a href="section_basics.html">Basics section</a></p>
+</footer>
+</body>
+</html>

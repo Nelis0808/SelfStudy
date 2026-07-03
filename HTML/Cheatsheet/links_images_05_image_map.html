@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Image Map</title>
+</head>
+<body>
+
+    <!--
+    HTML IMAGE MAPS
+    An image map lets you make different clickable areas (hotspots)
+    within ONE image, each leading to a different link.
+
+    usemap on <img> connects it to a <map> by name.
+    <area> defines each clickable shape inside the map.
+    shape can be: rect, circle, or poly
+    -->
+
+    <h2>Image Map Example</h2>
+    <p>Click different parts of the image below — each area links somewhere different.</p>
+
+    <img src="https://i.sstatic.net/UYYqo.jpg" alt="Workplace" usemap="#workmap" width="200" height="200">
+
+    <map name="workmap">
+        <!-- Rectangle: coords = x1,y1,x2,y2 (top-left corner, bottom-right corner) -->
+        <area shape="rect" coords="0,0,100,100" alt="Top-left area" href="https://www.w3schools.com">
+
+        <!-- Circle: coords = x-center,y-center,radius -->
+        <area shape="circle" coords="150,150,40" alt="Circle area" href="https://www.google.com">
+
+        <!-- Polygon: coords = x1,y1,x2,y2,...,xn,yn (closes automatically) -->
+        <area shape="poly" coords="100,0,200,0,150,100" alt="Triangle area" href="https://www.wikipedia.org">
+    </map>
+
+</body>
+</html>

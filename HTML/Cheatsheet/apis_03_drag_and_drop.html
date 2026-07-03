@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Drag and Drop</title>
+    <style>
+        #dropTarget {
+            width: 200px;
+            height: 100px;
+            border: 2px dashed blue;
+            text-align: center;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!--
+    HTML DRAG AND DROP API
+    draggable="true"  = makes an HTML element draggable (HTML attribute)
+    The actual drag/drop LOGIC (what happens during/after dragging)
+    is handled with JavaScript event listeners like ondragstart, ondrop, etc.
+    -->
+
+    <h2>Drag the image into the box</h2>
+
+    <img id="dragItem" src="../example_image.png" width="60" height="60"
+        draggable="true" ondragstart="event.dataTransfer.setData('text', event.target.id)">
+
+    <div id="dropTarget"
+        ondrop="drop(event)"
+        ondragover="event.preventDefault()">
+        Drop here
+    </div>
+
+    <script>
+        // Minimal demonstration of the drop handler
+        function drop(event) {
+            event.preventDefault();
+            var data = event.dataTransfer.getData("text");
+            var draggedElement = document.getElementById(data);
+            event.target.appendChild(draggedElement);
+        }
+    </script>
+
+    <!--
+    Key HTML/JS pieces involved:
+    draggable="true"   -> makes the element draggable (HTML attribute)
+    ondragstart        -> fires when dragging begins
+    ondragover         -> must call preventDefault() to ALLOW dropping
+    ondrop             -> fires when the item is dropped
+    -->
+
+</body>
+</html>

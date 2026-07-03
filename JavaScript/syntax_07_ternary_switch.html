@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JS Ternary and Switch - JavaScript Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#04AA6D; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#04AA6D; border-bottom: 3px solid #04AA6D; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #04AA6D; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef8f3; border-left:4px solid #04AA6D; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #04AA6D; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#04AA6D; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+  <a href="section_syntax.html">&#8593; Syntax Section</a>
+</header>
+
+<h1>JS Ternary and Switch</h1>
+<p class="intro">The ternary operator (?:) is a compact if/else for one expression. switch compares a value against many possible cases.</p>
+
+<!-- Ternary operator: condition ? valueIfTrue : valueIfFalse - a one-line if/else that produces a value. -->
+<h2>Ternary operator</h2>
+<p class="explain">condition ? valueIfTrue : valueIfFalse - a one-line if/else that produces a value.</p>
+
+<pre><code>
+var age = 16;
+var canVote = (age &gt;= 18) ? "Yes" : "No";
+document.getElementById("out1").innerHTML = "Can vote? " + canVote;
+</code></pre>
+<div id="out1" class="output"></div>
+<script>
+
+var age = 16;
+var canVote = (age >= 18) ? "Yes" : "No";
+document.getElementById("out1").innerHTML = "Can vote? " + canVote;
+
+</script>
+
+<!-- switch statement: switch compares one value against several case values; break stops it from falling into the next case; default handles no match. -->
+<h2>switch statement</h2>
+<p class="explain">switch compares one value against several case values; break stops it from falling into the next case; default handles no match.</p>
+
+<pre><code>
+var day = 3;
+var dayName;
+switch (day) {
+  case 1: dayName = "Monday"; break;
+  case 2: dayName = "Tuesday"; break;
+  case 3: dayName = "Wednesday"; break;
+  default: dayName = "Unknown day";
+}
+document.getElementById("out2").innerHTML = "Day " + day + " is " + dayName;
+</code></pre>
+<div id="out2" class="output"></div>
+<script>
+
+var day = 3;
+var dayName;
+switch (day) {
+  case 1: dayName = "Monday"; break;
+  case 2: dayName = "Tuesday"; break;
+  case 3: dayName = "Wednesday"; break;
+  default: dayName = "Unknown day";
+}
+document.getElementById("out2").innerHTML = "Day " + day + " is " + dayName;
+
+</script>
+
+<footer>
+  Part of the flat-file JavaScript learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/js/" target="_blank" rel="noopener">w3schools.com/js</a>.<br>
+  <a href="homepage.html">Back to Homepage</a> &nbsp;|&nbsp; <a href="section_syntax.html">Back to Syntax Section</a>
+</footer>
+</body>
+</html>

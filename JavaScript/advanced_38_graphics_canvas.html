@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JS Graphics: Canvas - JavaScript Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#04AA6D; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#04AA6D; border-bottom: 3px solid #04AA6D; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #04AA6D; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef8f3; border-left:4px solid #04AA6D; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #04AA6D; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#04AA6D; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+  <a href="section_advanced.html">&#8593; Advanced Section</a>
+</header>
+
+<h1>JS Graphics: Canvas</h1>
+<p class="intro">The &lt;canvas&gt; element gives JavaScript a drawing surface for shapes, images, and animations using the Canvas 2D API.</p>
+
+<!-- Drawing basic shapes on a canvas: getContext('2d') gives a drawing context; fillRect/arc/stroke draw shapes onto it. -->
+<h2>Drawing basic shapes on a canvas</h2>
+<p class="explain">getContext('2d') gives a drawing context; fillRect/arc/stroke draw shapes onto it.</p>
+
+<pre><code>
+const canvas = document.createElement("canvas");
+canvas.width = 300; canvas.height = 120;
+canvas.style.border = "1px solid #ccc";
+document.getElementById("out1").appendChild(canvas);
+const ctx = canvas.getContext("2d");
+ctx.fillStyle = "#04AA6D";
+ctx.fillRect(10, 10, 100, 60); // x, y, width, height
+ctx.beginPath();
+ctx.arc(220, 40, 30, 0, Math.PI * 2); // circle
+ctx.fillStyle = "#e74c3c";
+ctx.fill();
+</code></pre>
+<div id="out1" class="output"></div>
+<script>
+
+const canvas = document.createElement("canvas");
+canvas.width = 300; canvas.height = 120;
+canvas.style.border = "1px solid #ccc";
+document.getElementById("out1").appendChild(canvas);
+const ctx = canvas.getContext("2d");
+ctx.fillStyle = "#04AA6D";
+ctx.fillRect(10, 10, 100, 60); // x, y, width, height
+ctx.beginPath();
+ctx.arc(220, 40, 30, 0, Math.PI * 2); // circle
+ctx.fillStyle = "#e74c3c";
+ctx.fill();
+
+</script>
+
+<footer>
+  Part of the flat-file JavaScript learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/js/" target="_blank" rel="noopener">w3schools.com/js</a>.<br>
+  <a href="homepage.html">Back to Homepage</a> &nbsp;|&nbsp; <a href="section_advanced.html">Back to Advanced Section</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Input Form Attributes</title>
+</head>
+<body>
+
+    <!--
+    INPUT FORM ATTRIBUTES
+    These let a SINGLE input override settings, or even belong to a form
+    it isn't physically nested inside (using the "form" attribute).
+    -->
+
+    <!-- A form with id="myform", placed normally -->
+    <form id="myform" action="/submit-myform" method="POST">
+        <label>Name (inside the form):</label>
+        <input type="text" name="name_inside"><br><br>
+        <input type="submit" value="Submit myform">
+    </form>
+
+    <!--
+    form attribute: links this input to "myform" even though it's
+    physically OUTSIDE the <form> tags above.
+    -->
+    <h2>Input outside the form, linked with form="myform"</h2>
+    <label>Email (linked to myform via the form attribute):</label>
+    <input type="email" name="email_outside" form="myform">
+
+    <hr>
+
+    <!-- formaction: overrides the form's action, just for this one button -->
+    <h2>formaction</h2>
+    <form action="/default-submit" method="POST">
+        <input type="text" name="example"><br><br>
+        <input type="submit" value="Normal submit (uses form action)"><br><br>
+        <input type="submit" formaction="/special-submit" value="Special submit (overrides action)">
+    </form>
+
+    <!-- formmethod: overrides the form's method, just for this one button -->
+    <h2>formmethod</h2>
+    <form action="/submit" method="POST">
+        <input type="text" name="example2"><br><br>
+        <input type="submit" formmethod="GET" value="Submit using GET instead of POST">
+    </form>
+
+    <!-- formtarget: overrides the form's target, just for this one button -->
+    <h2>formtarget</h2>
+    <form action="/submit" method="POST">
+        <input type="text" name="example3"><br><br>
+        <input type="submit" formtarget="_blank" value="Submit and open in new tab">
+    </form>
+
+    <!-- formnovalidate: skips validation, just for this one button -->
+    <h2>formnovalidate</h2>
+    <form action="/submit" method="POST">
+        <input type="email" name="email_req" required><br><br>
+        <input type="submit" formnovalidate value="Submit without validation">
+    </form>
+
+</body>
+</html>

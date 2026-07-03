@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML SVG</title>
+</head>
+<body>
+
+    <!--
+    HTML SVG
+    SVG = Scalable Vector Graphics
+    Unlike <canvas> (pixel-based, drawn with JS), SVG shapes are written
+    directly as XML/HTML-like tags and stay sharp at any zoom level.
+    No JavaScript is needed to draw basic SVG shapes.
+    -->
+
+    <h2>Circle</h2>
+    <svg width="120" height="120">
+        <circle cx="60" cy="60" r="50" fill="lightcoral" stroke="black" stroke-width="2" />
+    </svg>
+
+    <h2>Rectangle</h2>
+    <svg width="150" height="100">
+        <rect width="150" height="100" fill="lightgreen" stroke="black" stroke-width="2" />
+    </svg>
+
+    <h2>Line</h2>
+    <svg width="150" height="50">
+        <line x1="0" y1="0" x2="150" y2="50" stroke="black" stroke-width="3" />
+    </svg>
+
+    <h2>Polygon (triangle)</h2>
+    <svg width="150" height="150">
+        <polygon points="75,10 10,140 140,140" fill="lightskyblue" stroke="black" />
+    </svg>
+
+    <h2>Text inside SVG</h2>
+    <svg width="200" height="50">
+        <text x="10" y="30" font-size="20" fill="darkblue">Hello SVG!</text>
+    </svg>
+
+    <!--
+    SVG vs Canvas
+    SVG:    XML-based, each shape is an element you can target/style,
+            scales perfectly, best for icons/logos/diagrams.
+    Canvas: pixel-based, drawn with JavaScript, better for animations
+            and pixel-level manipulation (like games).
+    -->
+
+</body>
+</html>

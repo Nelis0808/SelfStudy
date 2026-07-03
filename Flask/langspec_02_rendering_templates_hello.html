@@ -1,0 +1,28 @@
+<!--
+  TOPIC: Rendering Templates (companion asset)
+  GROUP: Language specifics
+  REFERENCE: https://flask.palletsprojects.com/en/stable/quickstart/#rendering-templates
+
+  This is the Jinja template referenced by
+  langspec_02_rendering_templates.py. In a real Flask project this file
+  would live at "templates/hello.html" so render_template("hello.html")
+  can find it. It is kept flat here purely so it can sit alongside the
+  other lesson files without a sub-folder.
+-->
+<!doctype html>
+<title>Hello from Flask</title>
+
+<!--
+  {% if %} / {% else %} / {% endif %} is Jinja's templating syntax for
+  conditional blocks - it runs at render time on the server, before the
+  HTML is ever sent to the browser.
+-->
+{% if person %}
+  <!-- {{ person }} inserts the "person" variable that was passed in
+       via render_template('hello.html', person=name). Jinja
+       auto-escapes this value for any .html template, so it is safe
+       even if "person" contains HTML special characters. -->
+  <h1>Hello {{ person }}!</h1>
+{% else %}
+  <h1>Hello, World!</h1>
+{% endif %}

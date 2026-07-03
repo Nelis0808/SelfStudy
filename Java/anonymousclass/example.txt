@@ -1,0 +1,10 @@
+Dog dog1 = new Dog();
+Dog dog2 = new Dog(){
+    @Override
+    void speak(){
+        System.out.println("This dog can not bark")
+    }
+}
+
+dog1.speak(); "The dog barks"
+dog2.speak(); "This dog can not bark"
