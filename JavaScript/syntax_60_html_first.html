@@ -48,10 +48,10 @@ document.getElementById("out1").appendChild(link);
 <script>
 
 const link = document.createElement("a");
-link.href = "#";
+link.href = "https://www.Youtube.com";
 link.textContent = "Enhanced link (works as a link, JS adds extra behavior)";
+link.target = "_blanc"
 link.addEventListener("click", function (e) {
-  e.preventDefault();
   document.getElementById("out1").innerHTML = "Link clicked - JavaScript enhanced this interaction.";
 });
 document.getElementById("out1").appendChild(link);

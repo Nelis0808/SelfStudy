@@ -71,6 +71,7 @@ document.getElementById("out2").innerHTML = dog.speak() + "&lt;br&gt;" + cat.spe
 <script>
 
 const dog = { name: "Rex", speak: function () { return this.name + " says Woof!"; } };
+// If cat does not have name: "Tom" it will say 'undefined'
 const cat = { name: "Tom", speak: dog.speak };
 document.getElementById("out2").innerHTML = dog.speak() + "<br>" + cat.speak();
 

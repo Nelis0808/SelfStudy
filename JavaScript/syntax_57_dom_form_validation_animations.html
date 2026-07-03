@@ -93,12 +93,13 @@ bar.style.height = "20px";
 bar.style.width = "10px";
 bar.style.background = "#04AA6D";
 document.getElementById("out2").appendChild(bar);
-let width = 10;
+let width = 0;
 const timer = setInterval(function () {
   width += 10;
   bar.style.width = width + "px";
-  if (width >= 200) { clearInterval(timer); }
-}, 100);
+  if (width >= 200) { clearInterval(timer); } // 200 is maximal width
+  }, 
+  100); // interval
 
 </script>
 

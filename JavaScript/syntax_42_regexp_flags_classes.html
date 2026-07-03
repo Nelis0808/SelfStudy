@@ -43,7 +43,7 @@ document.getElementById("out1").innerHTML = "Matches found: " + matches.length +
 <script>
 
 const text = "Cat cat CAT";
-const matches = text.match(/cat/gi);
+const matches = text.match(/cat/gi); // only 'i' will give Cat, only 'g' will give 'cat'
 document.getElementById("out1").innerHTML = "Matches found: " + matches.length + " -> " + matches.join(", ");
 
 </script>

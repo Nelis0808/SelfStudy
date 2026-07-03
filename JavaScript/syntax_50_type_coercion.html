@@ -45,6 +45,7 @@ document.getElementById("out1").innerHTML =
 
 document.getElementById("out1").innerHTML =
   "'5' + 1 = " + ("5" + 1) + " (string concatenation)<br>" +
+  "1 + '5' = " + (1 + "5") + " (string concatenation)<br>" +
   "'5' - 1 = " + ("5" - 1) + " (numeric subtraction forces conversion)<br>" +
   "true + true = " + (true + true) + " (booleans become 1/0)";
 
@@ -56,9 +57,10 @@ document.getElementById("out1").innerHTML =
 
 <pre><code>
 document.getElementById("out2").innerHTML =
-  "Number('42'): " + Number("42") + "&lt;br&gt;" +
-  "String(42): " + String(42) + "&lt;br&gt;" +
-  "Boolean(''): " + Boolean("");
+  "Number('42'): " + Number("42") + "<br>" +
+  "String(42): " + String(42) + "<br>" +
+  "Boolean(''): " + Boolean("f") + "<br>" + 
+  "Boolean('something'): " + Boolean("something");
 </code></pre>
 <div id="out2" class="output"></div>
 <script>
@@ -66,7 +68,8 @@ document.getElementById("out2").innerHTML =
 document.getElementById("out2").innerHTML =
   "Number('42'): " + Number("42") + "<br>" +
   "String(42): " + String(42) + "<br>" +
-  "Boolean(''): " + Boolean("");
+  "Boolean(''): " + Boolean("f") + "<br>" + 
+  "Boolean('something'): " + Boolean("something");
 
 </script>
 

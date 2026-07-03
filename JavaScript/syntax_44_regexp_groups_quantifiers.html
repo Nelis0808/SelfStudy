@@ -45,10 +45,10 @@ document.getElementById("out1").innerHTML =
 <script>
 
 document.getElementById("out1").innerHTML =
-  "/colou?r/.test('color'): " + (/colou?r/.test("color")) + "<br>" +
-  "/colou?r/.test('colour'): " + (/colou?r/.test("colour")) + "<br>" +
-  "/\d{3}/.test('12'): " + (/\d{3}/.test("12")) + "<br>" +
-  "/\d{3}/.test('123'): " + (/\d{3}/.test("123"));
+  "/colou?r/.test('color'): "  + (/colour?/.test("color")) + "<br>" +
+  "/colou?r/.test('colour'): " + (/colour?/.test("colour")) + "<br>" +
+  "/\d{3}/.test('12'): "       + (/\d{3}/.test("12")) + "<br>" +
+  "/\d{3}/.test('123'): "      + (/\d{3}/.test("123"));
 
 </script>
 
@@ -67,7 +67,7 @@ document.getElementById("out2").innerHTML =
 
 const date = "2024-06-20";
 const match = date.match(/(\d{4})-(\d{2})-(\d{2})/);
-document.getElementById("out2").innerHTML =
+document.getElementById("out2").innerHTML = // match; = 2024-06-20,2024,06,20
   "Year: " + match[1] + ", Month: " + match[2] + ", Day: " + match[3];
 
 </script>

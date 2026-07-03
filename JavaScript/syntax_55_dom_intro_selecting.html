@@ -42,8 +42,12 @@ document.getElementById("out1").innerHTML =
 </code></pre>
 <div id="out1" class="output"></div>
 <script>
-
-const byId = document.getElementById("out1");
+/* 
+A plain string ("out1") means search for an HTML tag called <out1></out1>.
+A dot prefix  (".out1") means search for a class name class="out1".
+A hash prefix ("#out1") means search for an ID id="out1".
+*/ 
+const byId    = document.getElementById("out1");
 const byQuery = document.querySelector("#out1");
 document.getElementById("out1").innerHTML =
   "Same element found two ways: " + (byId === byQuery);

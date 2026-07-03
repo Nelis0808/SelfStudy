@@ -69,7 +69,7 @@ document.getElementById("out2").appendChild(btn);
 
 const btn = document.createElement("button");
 btn.textContent = "Click (only works once)";
-function handleClick() {
+function handleClick(){
   document.getElementById("out2").innerHTML = "Clicked! This listener is now removed.";
   btn.removeEventListener("click", handleClick);
 }
