@@ -41,8 +41,17 @@
 <main>
 
 <!-- resize lets the USER drag-resize an element (commonly a textarea). -->
+<!-- Parents width: 100% is full parents width -->
 <div class="demo">
-  <textarea style="resize:both; width:200px; height:60px; padding:6px;">Drag my bottom-right corner</textarea>
+  <textarea 
+    style="
+      resize: both; 
+      width: 200px; 
+      height: 60px; 
+      padding: 6px; 
+      min-width: 100px;       min-height: 50px; 
+      max-width: clamp(100px, 100%, 100% - 16px); 
+    ">Drag my bottom-right corner</textarea>
 </div>
 <pre><code>textarea { resize: both; }   /* both | horizontal | vertical | none */</code></pre>
 

@@ -1,15 +1,4 @@
 <!DOCTYPE html>
-<!--
-  =========================================================
-  CSS LEARNING GUIDE
-  Topic file: advanced_23_media_queries.html
-  Section:    Advanced
-  -------------------------------------------------------
-  Every concept in this file is explained in a plain-English
-  HTML comment placed directly ABOVE the code that demonstrates
-  it. Read the comment, then look at the code/result below it.
-  =========================================================
--->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -22,13 +11,94 @@
   header a { color:#a8dadc; text-decoration:none; font-size:14px; }
   header h1 { margin:6px 0 0 0; font-size:24px; }
   main { max-width:900px; margin:0 auto; padding:24px; background:#fff; }
-  .demo { border:1px dashed #999; padding:16px; margin:12px 0 24px 0; background:#fafafa; }
+  .demo { border:1px dashed #999; padding:20px; margin:12px 0 24px 0; background:#fafafa; }
   .lesson-note { background:#fff3cd; border-left:4px solid #e9c46a; padding:10px 14px; margin:14px 0; font-size:14px; }
   footer { max-width:900px; margin:0 auto; padding:16px 24px 60px 24px; font-size:14px; }
   footer a { color:#264653; }
   pre { background:#1d1f21; color:#e6e6e6; padding:12px; overflow-x:auto; font-size:13px; border-radius:4px; }
   code { font-family: Consolas, monospace; }
   h2 { border-bottom:2px solid #2a9d8f; padding-bottom:4px; margin-top:36px; }
+
+  /* ==========================================================================
+     CORE LESSON: BASE LAYOUT (Desktop-First Approach)
+     ========================================================================== */
+
+  /* 1. The Container: By default, this uses Flexbox.
+     Flex containers arrange their direct children horizontally in a row by default. */
+  .grid-container {
+    display: flex;       /* Turns on the Flexbox layout engine */
+    gap: 16px;           /* Puts a neat 16px space between each column automatically */
+    margin-top: 12px;    /* Simple spacing above the element */
+  }
+
+  /* 2. The Columns: These rules apply to all 3 columns on big screens. */
+  .col {
+    flex: 1;             /* The Magic Key: Forces all columns to expand and share space equally */
+    background: #2a9d8f; /* Base color: Deep Teal */
+    color: white;        /* White text for contrast */
+    padding: 20px;       /* Breathing room inside each card */
+    text-align: center;  /* Centers the column text */
+    border-radius: 4px;  /* Slightly rounds the corners */
+    
+    /* Smooth Transition: When media queries trigger changes, 
+       this tells the browser to smoothly animate background shifts over 0.3 seconds */
+    transition: background 0.3s ease; 
+  }
+
+  /* ==========================================================================
+     CORE LESSON: MEDIA QUERY OVERRIDES (The Breakpoint)
+     ========================================================================== */
+
+  /* 3. The Breakpoint Conditional Statement:
+     This @media block tells the browser: "Only read the CSS inside these curly brackets 
+     IF the visitor's screen viewport is 768px wide or smaller." */
+  @media (max-width: 768px) {
+    
+    /* Override the default horizontal layout.
+       By switching from 'row' to 'column', the items stack cleanly on top of each other. */
+    .grid-container {
+      flex-direction: column;
+    }
+    
+    /* Override the background color. 
+       Changing it to Terracotta Coral visually indicates that the media query is active. */
+    .col {
+      background: #e76f51; 
+    }
+  }
+
+  /* ==========================================================================
+     CORE LESSON: USER PREFERENCE FEATURE QUERIES
+     ========================================================================== */
+
+  /* 4. Base state for the System Preference Detector element */
+  .theme-box {
+    padding: 12px;
+    margin-top: 16px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #ffffff;
+    text-align: center;
+  }
+
+  /* 5. The Feature Query:
+     Instead of measuring physical screen width, this looks directly at the OS settings.
+     If a user has set their Mac, Windows, iOS, or Android operating system to "Dark Mode",
+     this block activates immediately. */
+  @media (prefers-color-scheme: dark) {
+    .theme-box {
+      background: #333333;   /* Swaps background to dark charcoal */
+      color: #ffffff;        /* Swaps text color to readable white */
+      border-color: #555;    /* Darkens the border color */
+    }
+    
+    /* Generates dynamic alert text to confirm dark mode is currently active */
+    .theme-box::after {
+      content: " (Active: Your system is currently using Dark Mode!)";
+      font-weight: bold;
+      color: #a8dadc;
+    }
+  }
 </style>
 </head>
 <body>
@@ -40,23 +110,40 @@
 </header>
 <main>
 
-<!-- @media wraps a block of rules that only apply when a condition is
-     true - most often a viewport width breakpoint. -->
-<pre><code>/* default: 3 equal columns */
-.col { width: 33.33%; float: left; }
+<pre><code>/* Default Style (Desktop view: 3 horizontal columns) */
+.grid-container { display: flex; gap: 16px; }
 
-/* on screens 768px or narrower, stack to full width instead */
+/* Responsive Trigger (Mobile view: Stacks cards vertically below 768px wide) */
 @media (max-width: 768px) {
-  .col { width: 100%; float: none; }
+  .grid-container { flex-direction: column; }
+  .col { background: #e76f51; }
 }</code></pre>
-<div class="demo lesson-note">Resize your actual browser window below 768px
-while viewing this file to see typical media-query-driven behavior on a
-real responsive site.</div>
 
-<!-- Other common conditions besides width: -->
-<pre><code>@media (orientation: landscape) { }
-@media print { }                      /* styles only used when printing */
-@media (prefers-color-scheme: dark) { } /* respects OS dark mode setting */</code></pre>
+<h2>Live Layout Demo</h2>
+<p class="lesson-note">
+  <strong>How to test this live:</strong> <br>
+  1. If you are on a desktop computer, click and drag the right edge of your browser window to make it narrower.<br>
+  2. As soon as the window shrinks past <strong>768px wide</strong>, the boxes will instantly jump from horizontal layout to a stacked vertical list, and their colors will turn from teal to coral red.
+</p>
+
+<div class="demo">
+  <strong>Viewport Breakpoint Demo (768px Limit):</strong>
+  
+  <div class="grid-container">
+    <div class="col">Column 1</div>
+    <div class="col">Column 2</div>
+    <div class="col">Column 3</div>
+  </div>
+</div>
+
+<h2>Other Common Media Query Media Features</h2>
+<pre><code>@media (orientation: landscape) { }     /* Activates when device screen width is greater than its height */
+@media print { }                        /* Styles utilized solely when sending the webpage to a paper printer */
+@media (prefers-color-scheme: dark) { }  /* Automatically intercepts device-wide dark settings */</code></pre>
+
+<div class="theme-box">
+  System Dark Mode detector
+</div>
 
 </main>
 <footer>

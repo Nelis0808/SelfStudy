@@ -1,15 +1,4 @@
 <!DOCTYPE html>
-<!--
-  =========================================================
-  CSS LEARNING GUIDE
-  Topic file: advanced_15_masking.html
-  Section:    Advanced
-  -------------------------------------------------------
-  Every concept in this file is explained in a plain-English
-  HTML comment placed directly ABOVE the code that demonstrates
-  it. Read the comment, then look at the code/result below it.
-  =========================================================
--->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -22,13 +11,49 @@
   header a { color:#a8dadc; text-decoration:none; font-size:14px; }
   header h1 { margin:6px 0 0 0; font-size:24px; }
   main { max-width:900px; margin:0 auto; padding:24px; background:#fff; }
-  .demo { border:1px dashed #999; padding:16px; margin:12px 0 24px 0; background:#fafafa; }
   .lesson-note { background:#fff3cd; border-left:4px solid #e9c46a; padding:10px 14px; margin:14px 0; font-size:14px; }
   footer { max-width:900px; margin:0 auto; padding:16px 24px 60px 24px; font-size:14px; }
   footer a { color:#264653; }
   pre { background:#1d1f21; color:#e6e6e6; padding:12px; overflow-x:auto; font-size:13px; border-radius:4px; }
   code { font-family: Consolas, monospace; }
   h2 { border-bottom:2px solid #2a9d8f; padding-bottom:4px; margin-top:36px; }
+
+  /* ---- Demo Layout ---- */
+  .demo-container {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+  }
+  .demo-box {
+    background: #fafafa;
+    border: 1px dashed #999;
+    padding: 16px;
+    text-align: center;
+    flex: 1;
+    min-width: 250px;
+  }
+  .demo-box img {
+    width: 100%;
+    max-width: 300px;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+    margin: 12px auto 0 auto;
+  }
+
+  /* ---- Core Lesson Styles ---- */
+  
+  /* 1. Linear Gradient Mask: Solid black = 100% visible, Transparent = hidden */
+  .mask-linear {
+    mask-image: linear-gradient(to right, black, transparent);
+  }
+
+  /* 2. Radial Gradient Mask: Creates a circular spotlight window */
+  .mask-radial {
+    mask-image: radial-gradient(circle, black 30%, transparent 70%);
+    mask-repeat: no-repeat;
+  }
 </style>
 </head>
 <body>
@@ -40,26 +65,47 @@
 </header>
 <main>
 
-<!-- mask-image works like background-image but uses the transparency of
-     the referenced image/gradient to decide what's visible: opaque
-     mask areas show the element, transparent areas hide it. -->
-<pre><code>/* mask with a PNG that has transparent areas */
-div { -webkit-mask-image: url(star-mask.png); mask-image: url(star-mask.png); }
-
-/* mask with a gradient - fades the element out */
-div {
-  -webkit-mask-image: linear-gradient(to right, black, transparent);
-          mask-image: linear-gradient(to right, black, transparent);
+<pre><code>/* Mask with a PNG that has transparent areas */
+div { 
+  -webkit-mask-image: url(star-mask.png); 
+  mask-image: url(star-mask.png); 
 }
 
-/* mask with inline SVG shape */
+/* Mask with a linear gradient - fades the element out */
 div {
-  -webkit-mask-image: url(shape.svg);
-          mask-image: url(shape.svg);
+  -webkit-mask-image: linear-gradient(to right, black, transparent);
+  mask-image: linear-gradient(to right, black, transparent);
+}
+
+/* Mask with a radial gradient - creates a vignette shape */
+div {
+  -webkit-mask-image: radial-gradient(circle, black 30%, transparent 70%);
+  mask-image: radial-gradient(circle, black 30%, transparent 70%);
 }</code></pre>
-<div class="demo" style="width:160px; height:40px; background:linear-gradient(to right,#2a9d8f,rgba(42,157,143,0));"></div>
-<div class="lesson-note">The box above simulates a gradient mask visually
-using a fading background, since mask-image support/rendering varies.</div>
+
+<h2>Live Masking Demos</h2>
+<div class="demo-container">
+
+  <div class="demo-box">
+    <strong>Original Image</strong> (No Mask)
+    <img src="https://picsum.photos/id/10/400/300" alt="Original landscape">
+  </div>
+
+  <div class="demo-box">
+    <strong>Linear Fade Mask</strong>
+    <img src="https://picsum.photos/id/10/400/300" class="mask-linear" alt="Masked landscape linear">
+  </div>
+
+  <div class="demo-box">
+    <strong>Radial Vignette Mask</strong>
+    <img src="https://picsum.photos/id/10/400/300" class="mask-radial" alt="Masked landscape radial">
+  </div>
+
+</div>
+
+<div class="lesson-note">
+  <strong>Note:</strong> Color value words like <code>black</code> inside a CSS mask gradient do not paint the element black. Any color opacity indicates visibility, while <code>transparent</code> indicates what to hide.
+</div>
 
 </main>
 <footer>

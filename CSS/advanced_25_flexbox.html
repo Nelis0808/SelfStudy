@@ -45,7 +45,7 @@
 <div class="demo" style="display:flex; gap:10px; background:#f2f2f2; padding:10px;">
   <div style="background:#2a9d8f; color:#fff; padding:10px; flex:1;">1</div>
   <div style="background:#e76f51; color:#fff; padding:10px; flex:1;">2</div>
-  <div style="background:#e9c46a; padding:10px; flex:1;">3</div>
+  <div style="background:#e9c46a; color:#fff; padding:10px; flex:1;">3</div>
 </div>
 <pre><code>.container { display: flex; gap: 10px; }
 .item { flex: 1; } /* items share available space equally */</code></pre>
@@ -53,10 +53,26 @@
 <!-- justify-content aligns items along the MAIN axis (horizontally, by
      default); align-items aligns them along the CROSS axis (vertically). -->
 <div class="demo" style="display:flex; justify-content:space-between; align-items:center; height:70px; background:#f2f2f2;">
-  <div style="background:#264653; color:#fff; padding:6px 10px;">A</div>
-  <div style="background:#264653; color:#fff; padding:6px 10px;">B</div>
-  <div style="background:#264653; color:#fff; padding:6px 10px;">C</div>
+  <div style="background:#2a9d8f; color:#fff; padding:6px 10px; flex:0.5;">0.5</div>
+  <div style="background:#e76f51; color:#fff; padding:6px 10px; flex:0.2;">0.2</div>
+  <div style="background:#e9c46a; color:#fff; padding:6px 10px; flex:0.3;">0.3</div>
+  <div style="background:#2a9d8f; color:#fff; padding:6px 10px; flex:0.5;">0.3</div>
+  <div style="background:#e76f51; color:#fff; padding:6px 10px; flex:0.2;">0.4</div>
+  <div style="background:#e9c46a; color:#fff; padding:6px 10px; flex:0.3;">0.3</div>
 </div>
+
+<div class="demo" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; min-height:140px; background:#f2f2f2;">
+  
+  <div style="background:#2a9d8f; color:#fff; padding:6px 10px; flex: 0 0 48%;">0.5</div>
+  <div style="background:#e76f51; color:#fff; padding:6px 10px; flex: 0 0 18%;">0.2</div>
+  <div style="background:#e9c46a; color:#fff; padding:6px 10px; flex: 0 0 28%;">0.3</div>
+  
+  <div style="background:#2a9d8f; color:#fff; padding:6px 10px; flex: 0 0 48%;">0.3</div>
+  <div style="background:#e76f51; color:#fff; padding:6px 10px; flex: 0 0 18%;">0.4</div>
+  <div style="background:#e9c46a; color:#fff; padding:6px 10px; flex: 0 0 28%;">0.3</div>
+
+</div>
+
 <pre><code>.container {
   display: flex;
   justify-content: space-between; /* start | center | end | space-between | space-around */

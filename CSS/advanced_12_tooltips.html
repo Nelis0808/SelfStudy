@@ -50,13 +50,13 @@
       content: attr(data-tip);
       position:absolute; bottom:125%; left:50%; transform:translateX(-50%);
       background:#264653; color:#fff; padding:6px 10px; border-radius:4px;
-      white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .2s;
+      white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .1s;
     }
     .tip::before {
-      content:""; position:absolute; bottom:115%; left:50%; transform:translateX(-50%);
-      border:6px solid transparent; border-top-color:#264653; opacity:0; transition:opacity .2s;
+      content:""; position:absolute; bottom:115%; left:50%; transform:translate(-50%, 80%);
+      border:6px solid transparent; border-top-color:#264653; opacity:0; transition:opacity .1s;
     }
-    .tip:hover::after, .tip:hover::before { opacity:1; }
+    .tip:hover::before, .tip:hover::after { opacity:1; }
   </style>
   <span class="tip" data-tip="I'm a tooltip!">Hover over me</span>
 </div>

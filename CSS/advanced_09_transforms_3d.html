@@ -42,9 +42,18 @@
 
 <!-- 3D transforms need perspective on the PARENT to create depth, then
      rotateX/rotateY/rotateZ on the child to spin it through 3D space. -->
-<div class="demo" style="perspective:400px;">
-  <div style="width:100px; height:100px; background:#2a9d8f; color:#fff; display:flex; align-items:center; justify-content:center; transform:rotateY(35deg);">
-    rotateY(35deg)
+<div class="demo" style="perspective:400px; display: flex; gap: 100px;">
+  <div style="width:200px; height:100px; background:#2a9d8f; color:#fff; display:flex; align-items:center; 
+        justify-content:center; transform:rotateY(45deg);">
+    rotateY(45deg)
+  </div>
+  <div style="width:200px; height:100px; background:#2a9d8f; color:#fff; display:flex; align-items:center; 
+        justify-content:center; transform:rotateX(45deg);">
+    rotateX(45deg)
+  </div>
+  <div style="width:200px; height:100px; background:#2a9d8f; color:#fff; display:flex; align-items:center; 
+        justify-content:center; transform:rotateZ(45deg);">
+    rotateZ(45deg)
   </div>
 </div>
 <pre><code>.stage { perspective: 400px; }             /* on the parent  */
