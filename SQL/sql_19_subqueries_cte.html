@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subqueries &amp; CTEs (WITH) - SQL Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">SQL Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="section_joins_grouping.html">Joins, Grouping &amp; Advanced Queries</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Joins, Grouping &amp; Advanced Queries</h3>
+  <ul>
+    <li><a href="sql_16_joins.html">JOINs</a></li><li><a href="sql_17_group_by_having.html">GROUP BY &amp; HAVING</a></li><li><a href="sql_18_union.html">UNION &amp; UNION ALL</a></li><li><a href="sql_19_subqueries_cte.html" class="active">Subqueries &amp; CTEs (WITH)</a></li><li><a href="sql_20_window_functions.html">Window Functions</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_joins_grouping.html">Section overview</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Subqueries &amp; CTEs (WITH)</h1>
+
+<p class="intro">A subquery is a query nested inside another query. A CTE (Common Table Expression),
+written with <code>WITH</code>, gives a subquery a name and makes multi-step logic far more readable.</p>
+
+<!--
+CHEATSHEET: Subqueries and CTEs
+  Scalar subquery:  returns a single value, used like a literal
+  Row subquery:     used with IN, EXISTS, NOT EXISTS
+  Correlated subquery: references a column from the OUTER query (re-evaluated per row)
+
+  WITH cte_name AS (
+    SELECT ...
+  )
+  SELECT ... FROM cte_name ...
+
+  CTEs can reference each other, and can be recursive (WITH RECURSIVE) for
+  hierarchical data like org charts or category trees.
+-->
+<pre><code>-- Scalar subquery: accounts with an above-average balance
+SELECT account_number, balance
+FROM accounts
+WHERE balance > (SELECT AVG(balance) FROM accounts);
+
+-- Subquery with IN: customers who have at least one loan
+SELECT full_name FROM customers
+WHERE id IN (SELECT customer_id FROM loans);
+
+-- Correlated subquery: each account's balance vs its OWN customer's average balance
+SELECT a.account_number, a.balance
+FROM accounts a
+WHERE a.balance > (
+  SELECT AVG(a2.balance) FROM accounts a2 WHERE a2.customer_id = a.customer_id
+);
+
+-- EXISTS: customers who have made at least one transaction (often faster than IN)
+SELECT c.full_name
+FROM customers c
+WHERE EXISTS (
+  SELECT 1 FROM accounts a
+  JOIN transactions t ON t.from_account_id = a.id
+  WHERE a.customer_id = c.id
+);
+
+-- CTE: break a multi-step calculation into named, readable pieces
+WITH account_totals AS (
+  SELECT customer_id, SUM(balance) AS total_balance
+  FROM accounts
+  GROUP BY customer_id
+),
+high_value_customers AS (
+  SELECT customer_id FROM account_totals WHERE total_balance > 20000
+)
+SELECT c.full_name, at.total_balance
+FROM customers c
+JOIN account_totals at ON at.customer_id = c.id
+JOIN high_value_customers hv ON hv.customer_id = c.id;
+</code></pre>
+
+<h2>Why prefer CTEs over deeply nested subqueries?</h2>
+<p>A query with three or four levels of nested subqueries becomes hard to read and debug. A CTE names
+each logical step, so the final query reads almost like a sentence: "start from account_totals, then
+find high_value_customers, then join back to customers."</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>Scalar subqueries return one value; row subqueries are used with <code>IN</code>/<code>EXISTS</code>.</li>
+  <li>A correlated subquery references the outer query's current row and is re-evaluated per row &mdash; can be slow on large tables.</li>
+  <li><code>EXISTS</code> often outperforms <code>IN</code> for large subquery results, since it can stop at the first match.</li>
+  <li><code>WITH</code> (CTEs) improves readability by naming intermediate steps; SQLite also supports <code>WITH RECURSIVE</code> for hierarchical data.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="sql_18_union.html">&larr; UNION &amp; UNION ALL</a><a href="sql_20_window_functions.html">Window Functions &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">SQL Learning Site &mdash; a self-contained course. All examples use SQLite syntax.</footer>
+<script src="main.js"></script>
+</body>
+</html>

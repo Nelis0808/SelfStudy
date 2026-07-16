@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Normalization (1NF, 2NF, 3NF) - SQL Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">SQL Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="section_schema_design.html">Schema Design</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Schema Design</h3>
+  <ul>
+    <li><a href="sql_21_create_table.html">CREATE TABLE</a></li><li><a href="sql_22_constraints.html">Constraints</a></li><li><a href="sql_23_alter_table.html">ALTER TABLE / DROP TABLE</a></li><li><a href="sql_24_indexes.html">Indexes</a></li><li><a href="sql_25_views.html">Views</a></li><li><a href="sql_26_normalization.html" class="active">Normalization (1NF, 2NF, 3NF)</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_schema_design.html">Section overview</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Normalization (1NF, 2NF, 3NF)</h1>
+
+<p class="intro">Normalization is the process of structuring tables to reduce data duplication and avoid
+update anomalies, by organizing data according to a series of "normal forms."</p>
+
+<!--
+CHEATSHEET: Normal forms
+  1NF (First Normal Form):
+    - Each column holds a single (atomic) value, no repeating groups or lists in a cell
+    - Each row is unique (has a primary key)
+
+  2NF (Second Normal Form):
+    - Must already be in 1NF
+    - Every non-key column depends on the ENTIRE primary key
+      (only relevant when the primary key has multiple columns)
+
+  3NF (Third Normal Form):
+    - Must already be in 2NF
+    - No non-key column depends on another non-key column
+      (no "transitive dependency")
+-->
+<pre><code>-- VIOLATES 1NF: multiple phone numbers crammed into one column
+-- customers(id, full_name, phone_numbers)
+--   1, 'Amara Osei', '+233111111,+233222222'
+
+-- FIXED for 1NF: one row per phone number, in its own table
+CREATE TABLE customer_phones (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER NOT NULL,
+    phone TEXT NOT NULL,
+    FOREIGN KEY (customer_id) REFERENCES customers(id)
+);
+
+-- VIOLATES 2NF example (composite key table):
+-- order_items(order_id, product_id, product_name, quantity)
+--   product_name depends only on product_id, NOT on the full (order_id, product_id) key
+
+-- FIXED for 2NF: move product_name to its own table, keyed by product_id alone
+CREATE TABLE products (
+    product_id INTEGER PRIMARY KEY,
+    product_name TEXT NOT NULL
+);
+CREATE TABLE order_items (
+    order_id INTEGER NOT NULL,
+    product_id INTEGER NOT NULL,
+    quantity INTEGER NOT NULL,
+    PRIMARY KEY (order_id, product_id),
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
+
+-- VIOLATES 3NF example: transitive dependency
+-- accounts(id, customer_id, customer_city, customer_country)
+--   customer_country depends on customer_city, not directly on the account's id
+
+-- FIXED for 3NF: city/country belong on the customer, not duplicated on every account
+-- accounts(id, customer_id)
+-- customers(id, city, country)
+</code></pre>
+
+<h2>Why normalize? And when not to?</h2>
+<p>Normalization prevents "update anomalies" &mdash; if a customer's city is stored redundantly on every
+one of their accounts, updating it means finding and changing every row, and a missed row leaves
+inconsistent data. Normalization fixes this by storing each fact in exactly one place. The tradeoff is
+that fully normalized schemas need more <code>JOIN</code>s to reconstruct a full picture, which can be
+slower for read-heavy reporting workloads. Real systems sometimes deliberately denormalize (duplicate
+some data) for read performance, accepting the added complexity of keeping copies in sync.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>1NF: atomic column values, no repeating groups, unique rows.</li>
+  <li>2NF: 1NF, plus every non-key column depends on the whole primary key (relevant for composite keys).</li>
+  <li>3NF: 2NF, plus no non-key column depends on another non-key column (no transitive dependencies).</li>
+  <li>Normalization reduces duplication and prevents update anomalies, at the cost of needing more JOINs to read data back.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="sql_25_views.html">&larr; Views</a><a href="section_advanced.html">Professional &amp; Real-World SQL &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">SQL Learning Site &mdash; a self-contained course. All examples use SQLite syntax.</footer>
+<script src="main.js"></script>
+</body>
+</html>

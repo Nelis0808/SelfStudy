@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Introduction to SQL - SQL Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">SQL Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="section_basics.html">SQL Basics</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>SQL Basics</h3>
+  <ul>
+    <li><a href="sql_01_introduction.html" class="active">Introduction to SQL</a></li><li><a href="sql_02_select.html">SELECT Statement</a></li><li><a href="sql_03_select_distinct.html">SELECT DISTINCT</a></li><li><a href="sql_04_where.html">WHERE Clause</a></li><li><a href="sql_05_order_by.html">ORDER BY</a></li><li><a href="sql_06_and_or_not.html">AND, OR, NOT</a></li><li><a href="sql_07_null_handling.html">NULL Handling</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_basics.html">Section overview</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Introduction to SQL</h1>
+
+<p class="intro">SQL (Structured Query Language) is the standard language for creating, reading, updating,
+and deleting data in a relational database. This entire site uses <strong>SQLite</strong> syntax, which you
+can run locally with the <code>sqlite3</code> command line tool.</p>
+
+<h2>What is a relational database?</h2>
+<p>Data is organized into <strong>tables</strong> (rows and columns). Tables can be related to each other
+through shared keys &mdash; for example, an <code>orders</code> table might reference a <code>customers</code>
+table via a <code>customer_id</code> column. SQL is the language you use to define those tables and query
+the data inside them.</p>
+
+<!--
+CHEATSHEET: Core SQL statement categories
+  DDL (Data Definition Language)   -> CREATE, ALTER, DROP
+  DML (Data Manipulation Language) -> SELECT, INSERT, UPDATE, DELETE
+  DCL (Data Control Language)      -> GRANT, REVOKE
+  TCL (Transaction Control)        -> BEGIN, COMMIT, ROLLBACK
+
+Getting started with SQLite from a terminal:
+  sqlite3 mydatabase.db      -- opens (or creates) a database file
+  .tables                    -- lists tables
+  .schema tablename          -- shows CREATE TABLE statement
+  .quit                      -- exit
+-->
+<pre><code>-- Create a database file and a first table
+-- Run: sqlite3 school.db
+CREATE TABLE students (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    grade INTEGER
+);
+
+INSERT INTO students (name, grade) VALUES ('Amara Osei', 9);
+INSERT INTO students (name, grade) VALUES ('Liam Chen', 10);
+
+SELECT * FROM students;
+</code></pre>
+
+<h2>Why SQLite for this course?</h2>
+<p>SQLite stores an entire database in a single file, needs no server setup, and is installed by default
+on most systems. Its SQL dialect is close enough to PostgreSQL/MySQL that the concepts transfer directly,
+though a few functions (like date handling) have SQLite-specific names.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>SQL is split into DDL (structure), DML (data), DCL (permissions), and TCL (transactions).</li>
+  <li>A relational database organizes data into related tables.</li>
+  <li>All examples on this site run with: <code>sqlite3 filename.db</code></li>
+  <li>Use <code>.tables</code> and <code>.schema</code> in the sqlite3 shell to inspect a database.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="section_basics.html">&larr; Section overview</a><a href="sql_02_select.html">SELECT Statement &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">SQL Learning Site &mdash; a self-contained course. All examples use SQLite syntax.</footer>
+<script src="main.js"></script>
+</body>
+</html>

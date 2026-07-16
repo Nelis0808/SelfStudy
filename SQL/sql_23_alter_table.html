@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALTER TABLE / DROP TABLE - SQL Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">SQL Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="section_schema_design.html">Schema Design</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Schema Design</h3>
+  <ul>
+    <li><a href="sql_21_create_table.html">CREATE TABLE</a></li><li><a href="sql_22_constraints.html">Constraints</a></li><li><a href="sql_23_alter_table.html" class="active">ALTER TABLE / DROP TABLE</a></li><li><a href="sql_24_indexes.html">Indexes</a></li><li><a href="sql_25_views.html">Views</a></li><li><a href="sql_26_normalization.html">Normalization (1NF, 2NF, 3NF)</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_schema_design.html">Section overview</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>ALTER TABLE / DROP TABLE</h1>
+
+<p class="intro"><code>ALTER TABLE</code> changes an existing table's structure. <code>DROP TABLE</code>
+removes a table entirely, including its data. SQLite supports a more limited set of ALTER operations than
+some other databases.</p>
+
+<!--
+CHEATSHEET: ALTER TABLE / DROP TABLE
+  ALTER TABLE table ADD COLUMN col TYPE [DEFAULT value];
+  ALTER TABLE table RENAME TO new_name;
+  ALTER TABLE table RENAME COLUMN old_col TO new_col;
+  ALTER TABLE table DROP COLUMN col;         -- SQLite 3.35+
+  DROP TABLE table;                          -- deletes table AND all its data, irreversibly
+  DROP TABLE IF EXISTS table;                -- safe to re-run
+-->
+<pre><code>-- Add a new column with a default value for existing rows
+ALTER TABLE customers ADD COLUMN preferred_language TEXT DEFAULT 'en';
+
+-- Rename a column
+ALTER TABLE customers RENAME COLUMN phone TO phone_number;
+
+-- Rename a table
+ALTER TABLE audit_log_staging RENAME TO audit_log_temp;
+
+-- Drop a column (SQLite 3.35+)
+ALTER TABLE customers DROP COLUMN preferred_language;
+
+-- Drop a table entirely - IRREVERSIBLE, deletes all rows too
+DROP TABLE IF EXISTS audit_log_temp;
+</code></pre>
+
+<h2>What SQLite's ALTER TABLE cannot do directly</h2>
+<p>Unlike some databases, SQLite cannot directly modify a column's type, add a CHECK constraint to an
+existing column, or add a new FOREIGN KEY to an existing table via simple ALTER statements. The common
+workaround is: create a new table with the desired structure, copy the data across with <code>INSERT
+INTO ... SELECT</code>, drop the old table, then rename the new one.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>ALTER TABLE</code> can add columns, rename columns, rename tables, and (in modern SQLite) drop columns.</li>
+  <li><code>DROP TABLE</code> permanently deletes the table and all its data &mdash; there is no undo outside of a backup or transaction.</li>
+  <li>Changing a column's type or adding constraints to an existing table in SQLite requires the "create new table, copy data, swap" pattern.</li>
+  <li>Always use <code>IF EXISTS</code> / <code>IF NOT EXISTS</code> in setup scripts meant to be re-run safely.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="sql_22_constraints.html">&larr; Constraints</a><a href="sql_24_indexes.html">Indexes &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">SQL Learning Site &mdash; a self-contained course. All examples use SQLite syntax.</footer>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indexes - SQL Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">SQL Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="section_schema_design.html">Schema Design</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Schema Design</h3>
+  <ul>
+    <li><a href="sql_21_create_table.html">CREATE TABLE</a></li><li><a href="sql_22_constraints.html">Constraints</a></li><li><a href="sql_23_alter_table.html">ALTER TABLE / DROP TABLE</a></li><li><a href="sql_24_indexes.html" class="active">Indexes</a></li><li><a href="sql_25_views.html">Views</a></li><li><a href="sql_26_normalization.html">Normalization (1NF, 2NF, 3NF)</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_schema_design.html">Section overview</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Indexes</h1>
+
+<p class="intro">An index is a separate data structure that lets the database find rows matching a
+condition without scanning the entire table &mdash; similar to an index at the back of a book.</p>
+
+<!--
+CHEATSHEET: Indexes
+  CREATE INDEX idx_name ON table (column);
+  CREATE UNIQUE INDEX idx_name ON table (column);   -- also enforces uniqueness
+  CREATE INDEX idx_name ON table (col1, col2);      -- composite index
+  DROP INDEX idx_name;
+  EXPLAIN QUERY PLAN SELECT ...;   -- shows whether SQLite is using an index
+
+WHEN to add an index: columns frequently used in WHERE, JOIN ON, or ORDER BY.
+WHEN NOT to: small tables, columns rarely queried, or tables with heavy write
+load where every index adds insert/update overhead.
+-->
+<pre><code>-- Index a foreign key column that is frequently joined/filtered on
+CREATE INDEX idx_accounts_customer_id ON accounts (customer_id);
+
+-- Index used for common filters (e.g. finding all active accounts fast)
+CREATE INDEX idx_accounts_status ON accounts (status);
+
+-- Composite index: useful when queries filter on BOTH columns together
+CREATE INDEX idx_transactions_account_date
+    ON transactions (from_account_id, created_at);
+
+-- A unique index also enforces uniqueness, like a UNIQUE constraint
+CREATE UNIQUE INDEX idx_customers_national_id ON customers (national_id);
+
+-- Check whether a query is actually using an index
+EXPLAIN QUERY PLAN
+SELECT * FROM accounts WHERE customer_id = 4;
+</code></pre>
+
+<h2>The tradeoff: reads vs writes</h2>
+<p>Indexes dramatically speed up reads (SELECT, JOIN, WHERE, ORDER BY on the indexed column) but slow
+down writes (INSERT, UPDATE, DELETE), because the index itself must be updated on every write. A table
+that is read constantly but rarely written to benefits from more indexes; a table with heavy write
+traffic and rare reads should have fewer.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>Indexes speed up lookups on the indexed column(s) at the cost of slightly slower writes.</li>
+  <li>Add indexes to columns used often in <code>WHERE</code>, <code>JOIN ON</code>, and <code>ORDER BY</code> &mdash; especially foreign keys.</li>
+  <li>A composite index on (col1, col2) helps queries that filter on both, and often on col1 alone, but generally not col2 alone.</li>
+  <li>Use <code>EXPLAIN QUERY PLAN</code> to verify SQLite is actually using the index you created.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="sql_23_alter_table.html">&larr; ALTER TABLE / DROP TABLE</a><a href="sql_25_views.html">Views &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">SQL Learning Site &mdash; a self-contained course. All examples use SQLite syntax.</footer>
+<script src="main.js"></script>
+</body>
+</html>

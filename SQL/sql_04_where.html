@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WHERE Clause - SQL Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">SQL Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="section_basics.html">SQL Basics</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>SQL Basics</h3>
+  <ul>
+    <li><a href="sql_01_introduction.html">Introduction to SQL</a></li><li><a href="sql_02_select.html">SELECT Statement</a></li><li><a href="sql_03_select_distinct.html">SELECT DISTINCT</a></li><li><a href="sql_04_where.html" class="active">WHERE Clause</a></li><li><a href="sql_05_order_by.html">ORDER BY</a></li><li><a href="sql_06_and_or_not.html">AND, OR, NOT</a></li><li><a href="sql_07_null_handling.html">NULL Handling</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_basics.html">Section overview</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>WHERE Clause</h1>
+
+<p class="intro">The <code>WHERE</code> clause filters rows before they are returned, based on a
+condition.</p>
+
+<!--
+CHEATSHEET: WHERE operators
+  =, !=, <>, >, <, >=, <=
+  BETWEEN low AND high
+  IN (val1, val2, ...)
+  LIKE 'pattern%'      -- % = any sequence, _ = single character
+  IS NULL / IS NOT NULL
+-->
+<pre><code>-- Basic comparison
+SELECT * FROM accounts WHERE balance > 1000;
+
+-- BETWEEN (inclusive range)
+SELECT * FROM transactions
+WHERE amount BETWEEN 100 AND 500;
+
+-- IN (matches any value in a list)
+SELECT * FROM accounts
+WHERE account_type IN ('checking', 'savings');
+
+-- LIKE (pattern match; % = wildcard, _ = single char)
+SELECT * FROM customers
+WHERE email LIKE '%@example.com';
+
+-- Combining conditions
+SELECT * FROM accounts
+WHERE status = 'active' AND balance >= 500;
+</code></pre>
+
+<h2>WHERE vs HAVING</h2>
+<p>WHERE filters individual rows before any grouping happens. Filtering on the result of an aggregate
+(like <code>SUM()</code> or <code>COUNT()</code>) requires <code>HAVING</code> instead, which runs after
+<code>GROUP BY</code>. That topic is covered on its own page later in this course.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>WHERE</code> filters rows before aggregation or grouping.</li>
+  <li>Use <code>BETWEEN</code>, <code>IN</code>, and <code>LIKE</code> to express ranges, lists, and patterns concisely.</li>
+  <li><code>WHERE column = NULL</code> never matches &mdash; use <code>IS NULL</code> instead (see the NULL Handling page).</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="sql_03_select_distinct.html">&larr; SELECT DISTINCT</a><a href="sql_05_order_by.html">ORDER BY &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">SQL Learning Site &mdash; a self-contained course. All examples use SQLite syntax.</footer>
+<script src="main.js"></script>
+</body>
+</html>

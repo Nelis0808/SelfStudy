@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transactions (BEGIN, COMMIT, ROLLBACK) - SQL Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">SQL Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="section_advanced.html">Professional &amp; Real-World SQL</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Professional &amp; Real-World SQL</h3>
+  <ul>
+    <li><a href="sql_27_transactions.html" class="active">Transactions (BEGIN, COMMIT, ROLLBACK)</a></li><li><a href="sql_28_stored_procedures_triggers.html">Stored Procedures &amp; Triggers</a></li><li><a href="sql_29_roles_permissions.html">Roles &amp; Permissions (GRANT/REVOKE)</a></li><li><a href="sql_30_sql_injection.html">SQL Injection</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_advanced.html">Section overview</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Transactions (BEGIN, COMMIT, ROLLBACK)</h1>
+
+<p class="intro">A transaction groups multiple statements into one all-or-nothing unit: either every
+statement succeeds and is saved (<code>COMMIT</code>), or something goes wrong and everything is undone
+(<code>ROLLBACK</code>).</p>
+
+<!--
+CHEATSHEET: Transactions
+  BEGIN;                -- (or BEGIN TRANSACTION) starts a transaction
+  ... statements ...
+  COMMIT;               -- saves all changes permanently
+  ROLLBACK;             -- undoes all changes since BEGIN
+
+  SAVEPOINT name;              -- a nested checkpoint within a transaction
+  ROLLBACK TO SAVEPOINT name;  -- undo back to that checkpoint only
+
+ACID properties transactions guarantee:
+  Atomicity   - all statements succeed, or none do
+  Consistency - the database moves from one valid state to another
+  Isolation   - concurrent transactions don't see each other's uncommitted changes
+  Durability  - once committed, changes survive even a crash
+-->
+<pre><code>-- Classic example: transferring money between two accounts must be atomic
+BEGIN;
+
+UPDATE accounts SET balance = balance - 200 WHERE id = 1;
+UPDATE accounts SET balance = balance + 200 WHERE id = 2;
+
+-- If both updates look correct:
+COMMIT;
+
+-- If something looks wrong (e.g. balance went negative, or an error occurred):
+-- ROLLBACK;
+</code></pre>
+
+<h2>Why this matters: the transfer problem</h2>
+<p>If the first <code>UPDATE</code> succeeds (money leaves account 1) but the second fails (money never
+reaches account 2) &mdash; due to a crash, a constraint violation, or an application bug &mdash; the bank
+has silently destroyed money. Wrapping both statements in a transaction guarantees that if either fails,
+neither is saved: the database is exactly as if nothing happened.</p>
+
+<pre><code>-- Using a SAVEPOINT for partial rollback within a larger transaction
+BEGIN;
+
+UPDATE accounts SET balance = balance - 200 WHERE id = 1;
+
+SAVEPOINT before_second_leg;
+UPDATE accounts SET balance = balance + 200 WHERE id = 2;
+
+-- Suppose a business rule check fails only for the second leg:
+ROLLBACK TO SAVEPOINT before_second_leg;
+-- the first UPDATE is still pending in the transaction; only the second leg was undone
+
+COMMIT; -- or ROLLBACK; to abandon the whole transaction
+</code></pre>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>BEGIN</code> starts a transaction; <code>COMMIT</code> saves it; <code>ROLLBACK</code> undoes it entirely.</li>
+  <li>Transactions guarantee ACID properties: Atomicity, Consistency, Isolation, Durability.</li>
+  <li>Any operation that must succeed or fail as a whole &mdash; like a money transfer between two accounts &mdash; belongs in a transaction.</li>
+  <li><code>SAVEPOINT</code> allows partial rollback to a checkpoint without abandoning the entire transaction.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="section_advanced.html">&larr; Section overview</a><a href="sql_28_stored_procedures_triggers.html">Stored Procedures &amp; Triggers &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">SQL Learning Site &mdash; a self-contained course. All examples use SQLite syntax.</footer>
+<script src="main.js"></script>
+</body>
+</html>

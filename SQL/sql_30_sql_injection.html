@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Injection - SQL Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">SQL Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="section_advanced.html">Professional &amp; Real-World SQL</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Professional &amp; Real-World SQL</h3>
+  <ul>
+    <li><a href="sql_27_transactions.html">Transactions (BEGIN, COMMIT, ROLLBACK)</a></li><li><a href="sql_28_stored_procedures_triggers.html">Stored Procedures &amp; Triggers</a></li><li><a href="sql_29_roles_permissions.html">Roles &amp; Permissions (GRANT/REVOKE)</a></li><li><a href="sql_30_sql_injection.html" class="active">SQL Injection</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_advanced.html">Section overview</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>SQL Injection</h1>
+
+<p class="intro">SQL injection is a vulnerability where untrusted input is inserted directly into a SQL
+query string, allowing an attacker to alter the query's meaning &mdash; potentially reading, modifying,
+or deleting data they should never have access to.</p>
+
+<!--
+CHEATSHEET: SQL injection
+  VULNERABLE pattern (string concatenation of user input into SQL):
+    query = "SELECT * FROM users WHERE email = '" + userInput + "'"
+
+  SAFE pattern (parameterized query / prepared statement):
+    query = "SELECT * FROM users WHERE email = ?"
+    execute(query, [userInput])   -- the driver handles escaping, input is never "SQL"
+
+  Defense in depth:
+    1. Parameterized queries / prepared statements (the real fix)
+    2. Least-privilege database accounts (limit the blast radius)
+    3. Input validation (a helpful extra layer, not a substitute for #1)
+    4. ORM / query builder libraries (usually parameterize automatically)
+-->
+<pre><code>-- Imagine a login check built by concatenating raw user input into SQL text:
+--   email = "anything' OR '1'='1"
+--   password = "whatever"
+--
+-- The naive, VULNERABLE query becomes:
+SELECT * FROM employees
+WHERE email = 'anything' OR '1'='1' AND hashed_password = 'whatever';
+
+-- Because '1'='1' is always true, this can return every row in the table,
+-- potentially logging the attacker in as the first employee found -
+-- without knowing any real password.
+
+-- A more destructive injection example (if multiple statements are allowed):
+--   email = "x'; DROP TABLE employees; --"
+-- becomes:
+SELECT * FROM employees WHERE email = 'x'; DROP TABLE employees; --';
+-- The comment (--) hides the rest of the original query, and the
+-- injected DROP TABLE statement deletes the entire table.
+</code></pre>
+
+<h2>The fix: parameterized queries</h2>
+<p>The vulnerability exists because user input is treated as part of the SQL <em>code</em> rather than as
+<em>data</em>. Parameterized queries (also called prepared statements) fix this by sending the SQL
+structure and the user-supplied values to the database separately &mdash; the database never interprets
+the values as SQL syntax, no matter what characters they contain.</p>
+
+<pre><code>-- Conceptual example in Python's sqlite3 module (NOT raw SQL, but illustrates the fix):
+-- cursor.execute(
+--     "SELECT * FROM employees WHERE email = ? AND hashed_password = ?",
+--     (user_email, user_password_hash)
+-- )
+--
+-- Here, "?" is a placeholder. The database driver sends user_email and
+-- user_password_hash as pure data values, never as part of the SQL text itself -
+-- so a value like "x'; DROP TABLE employees; --" is treated as a literal
+-- string to search for, not as executable SQL.
+</code></pre>
+
+<h2>Why input validation alone is not enough</h2>
+<p>Blocklisting characters like quotes or semicolons is fragile &mdash; attackers find encoding tricks
+and edge cases that slip past filters, and legitimate data (like a name containing an apostrophe, e.g.
+"O'Brien") gets wrongly rejected. Parameterized queries solve the problem structurally, so no amount of
+creative input can change the query's meaning. Input validation is still worth doing for data quality and
+as one additional layer, but it is not a substitute for parameterization.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>SQL injection happens when untrusted input is concatenated directly into a SQL query string.</li>
+  <li>The real fix is parameterized queries / prepared statements, where user data is never interpreted as SQL syntax.</li>
+  <li>Least-privilege database accounts limit the damage even if an injection succeeds.</li>
+  <li>Input validation and ORMs help, but are not substitutes for parameterized queries.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="sql_29_roles_permissions.html">&larr; Roles &amp; Permissions (GRANT/REVOKE)</a><a href="homepage.html">Back to home &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">SQL Learning Site &mdash; a self-contained course. All examples use SQLite syntax.</footer>
+<script src="main.js"></script>
+</body>
+</html>

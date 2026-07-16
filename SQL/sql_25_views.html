@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Views - SQL Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">SQL Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="section_schema_design.html">Schema Design</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Schema Design</h3>
+  <ul>
+    <li><a href="sql_21_create_table.html">CREATE TABLE</a></li><li><a href="sql_22_constraints.html">Constraints</a></li><li><a href="sql_23_alter_table.html">ALTER TABLE / DROP TABLE</a></li><li><a href="sql_24_indexes.html">Indexes</a></li><li><a href="sql_25_views.html" class="active">Views</a></li><li><a href="sql_26_normalization.html">Normalization (1NF, 2NF, 3NF)</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_schema_design.html">Section overview</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Views</h1>
+
+<p class="intro">A view is a saved, named query that behaves like a virtual table. It doesn't store data
+itself &mdash; every time you query the view, its underlying SQL runs fresh against the real tables.</p>
+
+<!--
+CHEATSHEET: Views
+  CREATE VIEW view_name AS SELECT ...;
+  SELECT * FROM view_name;             -- query a view exactly like a table
+  DROP VIEW view_name;
+  CREATE VIEW IF NOT EXISTS view_name AS SELECT ...;
+
+Views are commonly used to:
+  - Hide sensitive columns from certain roles (e.g. exclude password hashes)
+  - Simplify a complex join so consumers don't repeat it everywhere
+  - Provide a stable "interface" even if underlying tables change shape later
+-->
+<pre><code>-- A view that hides sensitive columns, safe for a teller-level role to query
+CREATE VIEW customer_summary AS
+SELECT c.id, c.full_name, c.email, c.is_active,
+       COUNT(a.id) AS number_of_accounts,
+       COALESCE(SUM(a.balance), 0) AS total_balance
+FROM customers c
+LEFT JOIN accounts a ON a.customer_id = c.id
+GROUP BY c.id;
+
+-- Query the view exactly like a table
+SELECT * FROM customer_summary WHERE total_balance > 5000;
+
+-- A view that pre-joins transaction details for audit reporting
+CREATE VIEW transaction_report AS
+SELECT t.id, t.amount, t.transaction_type, t.status, t.created_at,
+       fa.account_number AS from_account, ta.account_number AS to_account
+FROM transactions t
+LEFT JOIN accounts fa ON fa.id = t.from_account_id
+LEFT JOIN accounts ta ON ta.id = t.to_account_id;
+</code></pre>
+
+<h2>Views and security</h2>
+<p>A key real-world use of views is restricting what a role can see. Instead of granting a teller direct
+access to the full <code>customers</code> table (which might contain a national ID or other sensitive
+fields), you grant access only to a view like <code>customer_summary</code> that exposes just the
+columns that role needs. This is used in the banking schema on this site.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>A view is a saved query, not a copy of data &mdash; it always reflects the current state of the underlying tables.</li>
+  <li>Views simplify repeated complex joins and can present a stable interface even as base tables evolve.</li>
+  <li>Views are a common security tool: grant roles access to a restrictive view instead of the raw table.</li>
+  <li>Most views are read-only in practice, though some simple views can support INSERT/UPDATE depending on the database.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="sql_24_indexes.html">&larr; Indexes</a><a href="sql_26_normalization.html">Normalization (1NF, 2NF, 3NF) &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">SQL Learning Site &mdash; a self-contained course. All examples use SQLite syntax.</footer>
+<script src="main.js"></script>
+</body>
+</html>

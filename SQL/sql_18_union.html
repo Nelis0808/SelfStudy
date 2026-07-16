@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNION &amp; UNION ALL - SQL Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">SQL Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="section_joins_grouping.html">Joins, Grouping &amp; Advanced Queries</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Joins, Grouping &amp; Advanced Queries</h3>
+  <ul>
+    <li><a href="sql_16_joins.html">JOINs</a></li><li><a href="sql_17_group_by_having.html">GROUP BY &amp; HAVING</a></li><li><a href="sql_18_union.html" class="active">UNION &amp; UNION ALL</a></li><li><a href="sql_19_subqueries_cte.html">Subqueries &amp; CTEs (WITH)</a></li><li><a href="sql_20_window_functions.html">Window Functions</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_joins_grouping.html">Section overview</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>UNION &amp; UNION ALL</h1>
+
+<p class="intro"><code>UNION</code> and <code>UNION ALL</code> combine the result sets of two or more
+<code>SELECT</code> statements vertically (stacking rows), as long as they have the same number of
+columns with compatible types.</p>
+
+<!--
+CHEATSHEET: UNION
+  SELECT ... UNION SELECT ...       -- combines results, removes duplicate rows
+  SELECT ... UNION ALL SELECT ...   -- combines results, KEEPS duplicates (faster)
+  Both queries must return the same number of columns, in compatible types.
+  Column names in the output come from the FIRST SELECT statement.
+-->
+<pre><code>-- Combine two categories of "money leaving the account" into one list, deduplicated
+SELECT reference_code, amount FROM transactions WHERE transaction_type = 'withdrawal'
+UNION
+SELECT reference_code, amount FROM transactions WHERE transaction_type = 'fee';
+
+-- UNION ALL keeps duplicates and is faster since no de-duplication scan is needed
+SELECT full_name, 'customer' AS source FROM customers
+UNION ALL
+SELECT full_name, 'employee' AS source FROM employees;
+
+-- Build a single unified "all named people" report
+SELECT full_name AS name, email FROM customers
+UNION ALL
+SELECT full_name AS name, email FROM employees
+ORDER BY name;
+</code></pre>
+
+<h2>UNION vs UNION ALL: pick deliberately</h2>
+<p>Use <code>UNION</code> only when you actually expect (and want to remove) duplicate rows across the
+combined sets. If you know the sets are already disjoint&mdash;or duplicates are fine&mdash;use
+<code>UNION ALL</code>, since it skips the deduplication step and is meaningfully faster on large result
+sets.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>UNION</code> removes duplicate rows across combined result sets; <code>UNION ALL</code> keeps everything.</li>
+  <li>Both SELECTs must return the same number of columns with compatible data types.</li>
+  <li>Output column names come from the first SELECT statement.</li>
+  <li>Prefer <code>UNION ALL</code> for performance unless you specifically need de-duplication.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="sql_17_group_by_having.html">&larr; GROUP BY &amp; HAVING</a><a href="sql_19_subqueries_cte.html">Subqueries &amp; CTEs (WITH) &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">SQL Learning Site &mdash; a self-contained course. All examples use SQLite syntax.</footer>
+<script src="main.js"></script>
+</body>
+</html>

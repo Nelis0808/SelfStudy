@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INSERT INTO - SQL Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">SQL Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="section_data_modification.html">Modifying Data</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Modifying Data</h3>
+  <ul>
+    <li><a href="sql_08_insert_into.html" class="active">INSERT INTO</a></li><li><a href="sql_09_update.html">UPDATE</a></li><li><a href="sql_10_delete.html">DELETE</a></li><li><a href="sql_11_select_top_limit.html">LIMIT / TOP / FETCH FIRST</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_data_modification.html">Section overview</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>INSERT INTO</h1>
+
+<p class="intro"><code>INSERT INTO</code> adds new rows to a table.</p>
+
+<!--
+CHEATSHEET: INSERT INTO
+  INSERT INTO table (col1, col2) VALUES (val1, val2);
+  INSERT INTO table (col1, col2) VALUES (v1,v2), (v3,v4);  -- multi-row insert
+  INSERT INTO table SELECT ... FROM other_table;            -- insert from a query
+  Always name the columns explicitly - never rely on column order.
+-->
+<pre><code>-- Insert a single row (always name columns explicitly)
+INSERT INTO customers (full_name, email, phone, date_of_birth, national_id, address, is_active)
+VALUES ('Sofia Rinaldi', 'sofia.rinaldi@example.com', '+39-345-1234567',
+        '1990-04-12', 'ID-88213', 'Via Roma 12, Milan', 1);
+
+-- Insert multiple rows in one statement
+INSERT INTO accounts (customer_id, account_number, account_type, balance, currency, status)
+VALUES
+  (1, 'ACC-10001', 'checking', 2500.00, 'EUR', 'active'),
+  (1, 'ACC-10002', 'savings',  8000.00, 'EUR', 'active');
+
+-- Insert rows selected from another table (e.g. archiving)
+INSERT INTO closed_accounts_archive (id, customer_id, account_number)
+SELECT id, customer_id, account_number
+FROM accounts
+WHERE status = 'closed';
+</code></pre>
+
+<h2>Defaults and omitted columns</h2>
+<p>Any column you don't list in the <code>INSERT</code> either takes its <code>DEFAULT</code> value (if
+one is defined) or becomes NULL (if the column allows it). If a column is both <code>NOT NULL</code> and
+has no default, the insert fails unless you supply a value.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>Always specify column names explicitly &mdash; relying on positional order breaks silently when the schema changes.</li>
+  <li>Multiple rows can be inserted in a single statement, which is far faster than one INSERT per row.</li>
+  <li><code>INSERT INTO ... SELECT</code> copies data from a query result directly into a table.</li>
+  <li>Omitted columns get their DEFAULT or NULL; NOT NULL columns without a default require an explicit value.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="section_data_modification.html">&larr; Section overview</a><a href="sql_09_update.html">UPDATE &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">SQL Learning Site &mdash; a self-contained course. All examples use SQLite syntax.</footer>
+<script src="main.js"></script>
+</body>
+</html>

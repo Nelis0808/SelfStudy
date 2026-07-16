@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CASE Expressions - SQL Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">SQL Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="section_functions.html">Functions</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Functions</h3>
+  <ul>
+    <li><a href="sql_12_aggregate_functions.html">Aggregate Functions</a></li><li><a href="sql_13_string_functions.html">String Functions</a></li><li><a href="sql_14_datetime_functions.html">Date &amp; Time Functions</a></li><li><a href="sql_15_case_expressions.html" class="active">CASE Expressions</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_functions.html">Section overview</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>CASE Expressions</h1>
+
+<p class="intro">The <code>CASE</code> expression adds conditional logic directly inside a query &mdash;
+similar to if/else, but returning a value rather than executing a branch of code.</p>
+
+<!--
+CHEATSHEET: CASE expression
+  Simple form:
+    CASE column
+      WHEN value1 THEN result1
+      WHEN value2 THEN result2
+      ELSE default_result
+    END
+
+  Searched form (more flexible - can use any condition per branch):
+    CASE
+      WHEN condition1 THEN result1
+      WHEN condition2 THEN result2
+      ELSE default_result
+    END
+-->
+<pre><code>-- Searched CASE: bucket accounts by balance tier
+SELECT account_number, balance,
+  CASE
+    WHEN balance >= 10000 THEN 'high value'
+    WHEN balance >= 1000  THEN 'standard'
+    ELSE 'low balance'
+  END AS balance_tier
+FROM accounts;
+
+-- Simple CASE: translate a status code into a friendly label
+SELECT reference_code,
+  CASE status
+    WHEN 'completed' THEN 'Done'
+    WHEN 'pending'   THEN 'In progress'
+    WHEN 'failed'    THEN 'Error'
+    WHEN 'reversed'  THEN 'Reversed'
+    ELSE 'Unknown'
+  END AS friendly_status
+FROM transactions;
+
+-- CASE inside an aggregate: conditional counting ("pivot"-style summary)
+SELECT
+  COUNT(CASE WHEN transaction_type = 'deposit' THEN 1 END)    AS deposits,
+  COUNT(CASE WHEN transaction_type = 'withdrawal' THEN 1 END) AS withdrawals
+FROM transactions;
+</code></pre>
+
+<h2>CASE inside ORDER BY</h2>
+<p>CASE expressions can also drive custom sort orders &mdash; for example, sorting statuses in a specific
+business-meaningful order rather than alphabetically.</p>
+
+<pre><code>SELECT reference_code, status FROM transactions
+ORDER BY
+  CASE status
+    WHEN 'failed'    THEN 1
+    WHEN 'pending'   THEN 2
+    WHEN 'completed' THEN 3
+    WHEN 'reversed'  THEN 4
+  END;
+</code></pre>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>CASE returns a value, making it usable anywhere an expression is valid: SELECT, WHERE, ORDER BY, even inside aggregates.</li>
+  <li>The simple form matches a single column against fixed values; the searched form supports arbitrary conditions per branch.</li>
+  <li>Always include an <code>ELSE</code> unless you deliberately want NULL for unmatched rows.</li>
+  <li><code>COUNT(CASE WHEN ... THEN 1 END)</code> is a common pattern for conditional counting ("pivot" summaries).</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="sql_14_datetime_functions.html">&larr; Date &amp; Time Functions</a><a href="section_joins_grouping.html">Joins, Grouping &amp; Advanced Queries &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">SQL Learning Site &mdash; a self-contained course. All examples use SQLite syntax.</footer>
+<script src="main.js"></script>
+</body>
+</html>

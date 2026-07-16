@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIMIT / TOP / FETCH FIRST - SQL Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">SQL Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="section_data_modification.html">Modifying Data</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Modifying Data</h3>
+  <ul>
+    <li><a href="sql_08_insert_into.html">INSERT INTO</a></li><li><a href="sql_09_update.html">UPDATE</a></li><li><a href="sql_10_delete.html">DELETE</a></li><li><a href="sql_11_select_top_limit.html" class="active">LIMIT / TOP / FETCH FIRST</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_data_modification.html">Section overview</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>LIMIT / TOP / FETCH FIRST</h1>
+
+<p class="intro">Limiting the number of rows returned is useful for previews, pagination, and "top N"
+queries. SQLite uses <code>LIMIT</code> (and optionally <code>OFFSET</code>); other databases use
+different keywords for the same idea.</p>
+
+<!--
+CHEATSHEET: Row limiting across databases
+  SQLite / MySQL / PostgreSQL: SELECT ... LIMIT n;
+  SQLite / MySQL / PostgreSQL: SELECT ... LIMIT n OFFSET m;   -- skip m rows, then take n
+  SQL Server:                  SELECT TOP n ...
+  Standard SQL (ANSI):         SELECT ... FETCH FIRST n ROWS ONLY;
+-->
+<pre><code>-- Return only the first 5 rows
+SELECT * FROM customers LIMIT 5;
+
+-- Pagination: skip the first 10, then take the next 10 (page 2 of 10-per-page)
+SELECT * FROM transactions
+ORDER BY created_at DESC
+LIMIT 10 OFFSET 10;
+
+-- Top 3 highest-balance accounts
+SELECT account_number, balance
+FROM accounts
+ORDER BY balance DESC
+LIMIT 3;
+</code></pre>
+
+<h2>LIMIT without ORDER BY is unpredictable</h2>
+<p>If you use <code>LIMIT</code> without an <code>ORDER BY</code>, you get "some" rows in whatever order
+the database happens to store or retrieve them &mdash; which is not guaranteed to be stable across
+queries. Always pair <code>LIMIT</code> with <code>ORDER BY</code> when the specific rows returned
+matter.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>SQLite uses <code>LIMIT n</code> and <code>OFFSET m</code>; SQL Server uses <code>TOP n</code>; ANSI standard SQL uses <code>FETCH FIRST n ROWS ONLY</code>.</li>
+  <li><code>OFFSET</code> skips rows &mdash; useful for pagination, though it gets slower on very large offsets.</li>
+  <li>Always combine <code>LIMIT</code> with <code>ORDER BY</code> for predictable results.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="sql_10_delete.html">&larr; DELETE</a><a href="section_functions.html">Functions &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">SQL Learning Site &mdash; a self-contained course. All examples use SQLite syntax.</footer>
+<script src="main.js"></script>
+</body>
+</html>

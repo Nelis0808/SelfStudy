@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CREATE TABLE - SQL Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">SQL Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="section_schema_design.html">Schema Design</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Schema Design</h3>
+  <ul>
+    <li><a href="sql_21_create_table.html" class="active">CREATE TABLE</a></li><li><a href="sql_22_constraints.html">Constraints</a></li><li><a href="sql_23_alter_table.html">ALTER TABLE / DROP TABLE</a></li><li><a href="sql_24_indexes.html">Indexes</a></li><li><a href="sql_25_views.html">Views</a></li><li><a href="sql_26_normalization.html">Normalization (1NF, 2NF, 3NF)</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_schema_design.html">Section overview</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>CREATE TABLE</h1>
+
+<p class="intro"><code>CREATE TABLE</code> defines a new table's structure: its columns, their types,
+and any constraints. This is the foundation everything else in this course builds on.</p>
+
+<!--
+CHEATSHEET: CREATE TABLE
+  CREATE TABLE name (
+    column_name TYPE [constraints],
+    ...
+    PRIMARY KEY (column),
+    FOREIGN KEY (column) REFERENCES other_table(column)
+  );
+
+SQLite storage classes: INTEGER, TEXT, REAL, BLOB, NUMERIC
+SQLite uses "type affinity" - it is more flexible about types than most databases,
+but you should still declare types accurately for clarity and portability.
+-->
+<pre><code>-- A simple table with a primary key and a few typed columns
+CREATE TABLE employees (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    full_name TEXT NOT NULL,
+    role TEXT NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL DEFAULT (DATETIME('now'))
+);
+
+-- A table referencing another via FOREIGN KEY
+CREATE TABLE accounts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER NOT NULL,
+    account_number TEXT UNIQUE NOT NULL,
+    balance REAL NOT NULL DEFAULT 0,
+    FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE RESTRICT
+);
+
+-- Create only if it doesn't already exist (safe to re-run)
+CREATE TABLE IF NOT EXISTS audit_log_staging (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    note TEXT
+);
+</code></pre>
+
+<h2>INTEGER PRIMARY KEY in SQLite</h2>
+<p>In SQLite, a column declared exactly as <code>INTEGER PRIMARY KEY</code> becomes an alias for the
+table's hidden rowid, giving you fast auto-incrementing IDs without needing a separate sequence object.
+Adding <code>AUTOINCREMENT</code> guarantees IDs are never reused even after deletes, at a small
+performance cost &mdash; use it when that guarantee matters (e.g. audit trails).</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>CREATE TABLE</code> defines column names, types, and constraints together.</li>
+  <li><code>INTEGER PRIMARY KEY</code> in SQLite is a fast, built-in auto-incrementing identifier.</li>
+  <li><code>FOREIGN KEY</code> links a column to another table's primary key, enforcing referential integrity.</li>
+  <li><code>CREATE TABLE IF NOT EXISTS</code> avoids errors when re-running setup scripts.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="section_schema_design.html">&larr; Section overview</a><a href="sql_22_constraints.html">Constraints &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">SQL Learning Site &mdash; a self-contained course. All examples use SQLite syntax.</footer>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Learning Site - Home</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">SQL Learning Site</span>
+  <a href="homepage.html">Home</a>
+</header>
+
+<div class="hero">
+  <h1>Learn SQL, from first query to production patterns</h1>
+  <p>Every major topic from W3Schools' SQL tutorial, plus real-world professional practices:
+     transactions, indexes, views, triggers, normalization, SQL injection, roles &amp; permissions,
+     window functions, and more. All examples use <strong>SQLite</strong> syntax and run with
+     <code>sqlite3 filename.db</code>.</p>
+</div>
+
+<div class="section-grid">
+
+  <div class="section-card">
+    <h2>1. SQL Basics</h2>
+    <p>Core querying: SELECT, WHERE, ORDER BY, logical operators, and NULLs.</p>
+    <ul>
+      <li><a href="sql_01_introduction.html">Introduction to SQL</a></li>
+      <li><a href="sql_02_select.html">SELECT Statement</a></li>
+      <li><a href="sql_03_select_distinct.html">SELECT DISTINCT</a></li>
+      <li><a href="sql_04_where.html">WHERE Clause</a></li>
+      <li><a href="sql_05_order_by.html">ORDER BY</a></li>
+      <li><a href="sql_06_and_or_not.html">AND, OR, NOT</a></li>
+      <li><a href="sql_07_null_handling.html">NULL Handling</a></li>
+    </ul>
+    <p><a href="section_basics.html">&rarr; Section overview</a></p>
+  </div>
+
+  <div class="section-card">
+    <h2>2. Modifying Data</h2>
+    <p>Inserting, updating, deleting rows, and limiting result sets.</p>
+    <ul>
+      <li><a href="sql_08_insert_into.html">INSERT INTO</a></li>
+      <li><a href="sql_09_update.html">UPDATE</a></li>
+      <li><a href="sql_10_delete.html">DELETE</a></li>
+      <li><a href="sql_11_select_top_limit.html">LIMIT / TOP / FETCH FIRST</a></li>
+    </ul>
+    <p><a href="section_data_modification.html">&rarr; Section overview</a></p>
+  </div>
+
+  <div class="section-card">
+    <h2>3. Functions</h2>
+    <p>Aggregate, string, date/time functions, and CASE expressions.</p>
+    <ul>
+      <li><a href="sql_12_aggregate_functions.html">Aggregate Functions</a></li>
+      <li><a href="sql_13_string_functions.html">String Functions</a></li>
+      <li><a href="sql_14_datetime_functions.html">Date &amp; Time Functions</a></li>
+      <li><a href="sql_15_case_expressions.html">CASE Expressions</a></li>
+    </ul>
+    <p><a href="section_functions.html">&rarr; Section overview</a></p>
+  </div>
+
+  <div class="section-card">
+    <h2>4. Joins, Grouping &amp; Advanced Queries</h2>
+    <p>Combining tables, grouping, set operations, subqueries, CTEs, window functions.</p>
+    <ul>
+      <li><a href="sql_16_joins.html">JOINs</a></li>
+      <li><a href="sql_17_group_by_having.html">GROUP BY &amp; HAVING</a></li>
+      <li><a href="sql_18_union.html">UNION &amp; UNION ALL</a></li>
+      <li><a href="sql_19_subqueries_cte.html">Subqueries &amp; CTEs (WITH)</a></li>
+      <li><a href="sql_20_window_functions.html">Window Functions</a></li>
+    </ul>
+    <p><a href="section_joins_grouping.html">&rarr; Section overview</a></p>
+  </div>
+
+  <div class="section-card">
+    <h2>5. Schema Design</h2>
+    <p>Creating and shaping tables: constraints, indexes, views, and normalization.</p>
+    <ul>
+      <li><a href="sql_21_create_table.html">CREATE TABLE</a></li>
+      <li><a href="sql_22_constraints.html">Constraints</a></li>
+      <li><a href="sql_23_alter_table.html">ALTER TABLE / DROP TABLE</a></li>
+      <li><a href="sql_24_indexes.html">Indexes</a></li>
+      <li><a href="sql_25_views.html">Views</a></li>
+      <li><a href="sql_26_normalization.html">Normalization (1NF, 2NF, 3NF)</a></li>
+    </ul>
+    <p><a href="section_schema_design.html">&rarr; Section overview</a></p>
+  </div>
+
+  <div class="section-card">
+    <h2>6. Professional &amp; Real-World SQL</h2>
+    <p>Transactions, stored procedures/triggers, roles &amp; permissions, SQL injection.</p>
+    <ul>
+      <li><a href="sql_27_transactions.html">Transactions (BEGIN, COMMIT, ROLLBACK)</a></li>
+      <li><a href="sql_28_stored_procedures_triggers.html">Stored Procedures &amp; Triggers</a></li>
+      <li><a href="sql_29_roles_permissions.html">Roles &amp; Permissions (GRANT/REVOKE)</a></li>
+      <li><a href="sql_30_sql_injection.html">SQL Injection</a></li>
+    </ul>
+    <p><a href="section_advanced.html">&rarr; Section overview</a></p>
+  </div>
+
+</div>
+
+<div class="banking-box">
+  <div class="inner">
+    <h2>Practice with a realistic bank database</h2>
+    <p>This site includes a complete, realistic SQLite banking schema with customers, accounts,
+       transactions, cards, loans, employees, and an audit log &mdash; including triggers, views,
+       CHECK constraints, and GRANT/REVOKE role comments.</p>
+    <ul>
+      <li><code>banking_schema.sql</code> &mdash; full schema, sample data, triggers, views, and security notes</li>
+      <li><code>banking_queries.sql</code> &mdash; 20 example queries, beginner to advanced (joins, aggregates, window functions, subqueries, CTEs)</li>
+    </ul>
+    <p>Load it yourself:</p>
+    <pre><code>sqlite3 bank.db
+.read banking_schema.sql
+.read banking_queries.sql</code></pre>
+  </div>
+</div>
+
+<footer class="site-footer">SQL Learning Site &mdash; a self-contained course. All examples use SQLite syntax.</footer>
+<script src="main.js"></script>
+</body>
+</html>
