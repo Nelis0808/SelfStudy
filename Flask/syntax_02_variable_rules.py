@@ -21,7 +21,7 @@ app = Flask(__name__)
 # langspec_01_html_escaping.py for more detail on why).
 @app.route("/user/<username>")
 def show_user_profile(username):
-    return f"User {escape(username)}"
+    return f"Hello, user named {escape(username)}"
 
 
 # You can restrict what a variable is allowed to match, and convert its

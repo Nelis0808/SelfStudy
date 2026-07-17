@@ -41,7 +41,7 @@ def greet():
 #     $ flask --app syntax_01_routing run
 #
 # See also:
-#   syntax_02_variable_rules.py         - dynamic URL segments
+#   syntax_02_variable_rules.py          - dynamic URL segments
 #   syntax_03_unique_urls_redirection.py - trailing slash behavior
-#   syntax_04_url_building.py           - generating URLs with url_for()
-#   syntax_05_http_methods.py           - GET/POST/etc. per route
+#   syntax_04_url_building.py            - generating URLs with url_for()
+#   syntax_05_http_methods.py            - GET/POST/etc. per route

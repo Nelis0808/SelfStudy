@@ -1,0 +1,19 @@
+/*
+  TOPIC: Static Files (companion asset)
+  GROUP: Basics
+  REFERENCE: https://flask.palletsprojects.com/en/stable/quickstart/#static-files
+
+  This is the CSS file referenced in comments inside basics_03_static_files.py.
+*/
+
+body {
+    font-family: sans-serif;
+    background-color: #f7f7f7;
+    color: #222;
+    background-color:  #f12fff;
+    margin: 2rem;
+}
+
+h1 {
+    color: #2b6cb0;
+}

@@ -37,11 +37,18 @@ def index():
     # can see the generated URL in your browser.
     css_url = url_for("static", filename="style.css")
     return (
+        "<!doctype html>"
+        "<html>"
+        "<head>"
+        # Deze regel vertelt de browser dat hij je CSS-bestand moet inladen:
+        f'<link rel="stylesheet" href="{css_url}">'
+        "</head>"
+        "<body>"
         "<h1>Static files demo</h1>"
         f"<p>url_for('static', filename='style.css') produced: {css_url}</p>"
-        "<p>In this flat bundle the actual stylesheet content lives in "
-        "basics_03_static_files_style.css so you can inspect it, since "
-        "there is no real static/ folder here.</p>"
+        "<p>De browser laadt nu het echte bestand in uit de map: static/style.css</p>"
+        "</body>"
+        "</html>"
     )
 
 
