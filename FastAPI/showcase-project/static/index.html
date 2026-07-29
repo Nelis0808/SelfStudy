@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fleet &mdash; FastAPI Showcase</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #11151f;
+    --panel-border: #1e2430;
+    --text: #dbe2ef;
+    --text-dim: #6b7688;
+    --async: #2dd4bf;
+    --async-dim: #0f3d38;
+    --sync: #f5a524;
+    --sync-dim: #4a3410;
+    --error: #f6584f;
+    --mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    margin: 0;
+    padding: 2.5rem 1.5rem 5rem;
+    min-height: 100vh;
+  }
+
+  .wrap { max-width: 920px; margin: 0 auto; }
+
+  header {
+    margin-bottom: 3rem;
+    border-bottom: 1px solid var(--panel-border);
+    padding-bottom: 1.5rem;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--async);
+    margin: 0 0 0.6rem;
+  }
+
+  h1 {
+    font-size: 1.9rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    margin: 0 0 0.5rem;
+  }
+
+  .sub {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    max-width: 60ch;
+    line-height: 1.5;
+  }
+
+  section {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 1.75rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 0 0 0.4rem;
+  }
+
+  .section-title .tag {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    border: 1px solid var(--panel-border);
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+  }
+
+  .section-title h2 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .desc {
+    color: var(--text-dim);
+    font-size: 0.88rem;
+    line-height: 1.55;
+    margin: 0.4rem 0 1.4rem;
+    max-width: 68ch;
+  }
+
+  .desc code {
+    font-family: var(--mono);
+    background: #0d1119;
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    font-size: 0.82em;
+  }
+
+  /* ---- Race track ---- */
+  .race {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .lane {
+    display: grid;
+    grid-template-columns: 90px 1fr 70px;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .lane-label {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .lane-label.sync-label { color: var(--sync); }
+  .lane-label.async-label { color: var(--async); }
+
+  .track {
+    background: #0d1119;
+    border-radius: 6px;
+    height: 26px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--panel-border);
+  }
+
+  .bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 5px;
+    transition: width 0.08s linear;
+  }
+  .bar.sync-bar { background: linear-gradient(90deg, var(--sync-dim), var(--sync)); }
+  .bar.async-bar { background: linear-gradient(90deg, var(--async-dim), var(--async)); }
+
+  .lane-time {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    text-align: right;
+    color: var(--text-dim);
+  }
+
+  .race-controls {
+    margin-top: 1.3rem;
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+  }
+
+  button {
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.55rem 1.1rem;
+    border-radius: 7px;
+    border: 1px solid var(--panel-border);
+    background: #171d29;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover { background: #1c2330; border-color: #2a3242; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  button.primary {
+    background: var(--async);
+    color: #052623;
+    border-color: var(--async);
+  }
+  button.primary:hover { background: #45e3ce; }
+
+  .race-note {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+
+  /* ---- Validation demo ---- */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem;
+    margin-bottom: 1rem;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+
+  .field label {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .field input {
+    background: #0d1119;
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    padding: 0.55rem 0.7rem;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.88rem;
+  }
+  .field input:focus {
+    outline: none;
+    border-color: var(--async);
+  }
+  .field input.invalid { border-color: var(--error); }
+
+  .field-error {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--error);
+    min-height: 1em;
+  }
+
+  .validation-result {
+    margin-top: 1rem;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    background: #0d1119;
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    padding: 0.9rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    min-height: 3em;
+    color: var(--text-dim);
+  }
+  .validation-result.ok { color: var(--async); }
+  .validation-result.err { color: var(--error); }
+
+  /* ---- WebSocket live grid ---- */
+  .station-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.7rem;
+  }
+
+  .station-card {
+    background: #0d1119;
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 0.8rem;
+    opacity: 0.35;
+    transform: translateY(4px);
+    transition: opacity 0.4s ease, transform 0.4s ease, border-color 0.4s ease;
+  }
+
+  .station-card.arrived {
+    opacity: 1;
+    transform: translateY(0);
+    border-color: var(--async);
+  }
+
+  .station-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+  }
+
+  .station-temp {
+    font-family: var(--mono);
+    font-size: 1.2rem;
+    color: var(--async);
+  }
+
+  .station-condition {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .ws-status {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-top: 1rem;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    margin-top: 3rem;
+  }
+  footer a { color: var(--async); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">FastAPI Showcase</p>
+    <h1>Fleet &mdash; a live weather station dashboard</h1>
+    <p class="sub">
+      Three demos, one page: async concurrency you can time with your own eyes,
+      validation that rejects bad input before your code runs, and a WebSocket
+      feed that streams results the instant they're ready.
+    </p>
+  </header>
+
+  <!-- DEMO 1: Async vs Sync race -->
+  <section>
+    <div class="section-title">
+      <span class="tag">01</span>
+      <h2>Async vs. sync &mdash; the same 8 requests, two ways</h2>
+    </div>
+    <p class="desc">
+      Both routes fetch the same 8 simulated weather stations, each taking
+      ~0.5s. <code>/fetch-sync</code> handles them one at a time (blocking).
+      <code>/fetch-async</code> handles them all at once using
+      <code>async</code>/<code>await</code>. Press start and watch the gap.
+    </p>
+
+    <div class="race">
+      <div class="lane">
+        <span class="lane-label sync-label">SYNC</span>
+        <div class="track"><div class="bar sync-bar" id="sync-bar"></div></div>
+        <span class="lane-time" id="sync-time">&mdash;</span>
+      </div>
+      <div class="lane">
+        <span class="lane-label async-label">ASYNC</span>
+        <div class="track"><div class="bar async-bar" id="async-bar"></div></div>
+        <span class="lane-time" id="async-time">&mdash;</span>
+      </div>
+    </div>
+
+    <div class="race-controls">
+      <button class="primary" id="race-btn">Run the race</button>
+      <span class="race-note" id="race-note">8 stations × ~0.5s each</span>
+    </div>
+  </section>
+
+  <!-- DEMO 2: Validation -->
+  <section>
+    <div class="section-title">
+      <span class="tag">02</span>
+      <h2>Validation &mdash; try to submit something invalid</h2>
+    </div>
+    <p class="desc">
+      This form posts to <code>POST /stations</code>, guarded by a Pydantic
+      model with real constraints (latitude −90 to 90, longitude −180 to 180).
+      Break the rules on purpose &mdash; no validation code was written by hand for
+      any of this.
+    </p>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>Name</label>
+        <input id="f-name" value="Toronto" />
+        <span class="field-error" id="e-name"></span>
+      </div>
+      <div class="field">
+        <label>Altitude (m)</label>
+        <input id="f-alt" value="76" />
+        <span class="field-error" id="e-alt"></span>
+      </div>
+      <div class="field">
+        <label>Latitude (try 999)</label>
+        <input id="f-lat" value="43.65" />
+        <span class="field-error" id="e-lat"></span>
+      </div>
+      <div class="field">
+        <label>Longitude (try -400)</label>
+        <input id="f-lon" value="-79.38" />
+        <span class="field-error" id="e-lon"></span>
+      </div>
+    </div>
+
+    <button class="primary" id="validate-btn">Submit station</button>
+    <div class="validation-result" id="validation-result">Response will appear here.</div>
+  </section>
+
+  <!-- DEMO 3: WebSocket live feed -->
+  <section>
+    <div class="section-title">
+      <span class="tag">03</span>
+      <h2>Live feed &mdash; results streamed as they arrive</h2>
+    </div>
+    <p class="desc">
+      Connects to <code>/ws/live</code>. Each station reports back after a
+      random delay, and its card lights up the instant its result lands over
+      the WebSocket &mdash; no polling, no waiting for the full batch.
+    </p>
+
+    <button class="primary" id="ws-btn">Start live feed</button>
+    <p class="ws-status" id="ws-status">Not connected.</p>
+    <div class="station-grid" id="station-grid"></div>
+  </section>
+
+  <footer>
+    Built with FastAPI · view interactive docs at <a href="/docs">/docs</a>
+  </footer>
+</div>
+
+<script>
+// ---------------- Demo 1: Async vs Sync race ----------------
+const raceBtn = document.getElementById('race-btn');
+const syncBar = document.getElementById('sync-bar');
+const asyncBar = document.getElementById('async-bar');
+const syncTime = document.getElementById('sync-time');
+const asyncTime = document.getElementById('async-time');
+const raceNote = document.getElementById('race-note');
+
+function animateBar(bar, timeLabel, durationEstimateMs, startTs) {
+  let raf;
+  function tick() {
+    const elapsed = performance.now() - startTs;
+    const pct = Math.min(96, (elapsed / durationEstimateMs) * 100);
+    bar.style.width = pct + '%';
+    timeLabel.textContent = (elapsed / 1000).toFixed(1) + 's';
+    raf = requestAnimationFrame(tick);
+  }
+  raf = requestAnimationFrame(tick);
+  return () => cancelAnimationFrame(raf);
+}
+
+raceBtn.addEventListener('click', async () => {
+  raceBtn.disabled = true;
+  raceNote.textContent = 'Running both requests…';
+  syncBar.style.width = '0%';
+  asyncBar.style.width = '0%';
+  syncTime.textContent = '&mdash;';
+  asyncTime.textContent = '&mdash;';
+
+  const syncStart = performance.now();
+  const stopSync = animateBar(syncBar, syncTime, 4200, syncStart);
+  const syncPromise = fetch('/fetch-sync').then(r => r.json());
+
+  const asyncStart = performance.now();
+  const stopAsync = animateBar(asyncBar, asyncTime, 4200, asyncStart);
+  const asyncPromise = fetch('/fetch-async').then(r => r.json());
+
+  const [syncResult, asyncResult] = await Promise.all([syncPromise, asyncPromise]);
+
+  stopSync();
+  stopAsync();
+  syncBar.style.width = '100%';
+  asyncBar.style.width = '100%';
+  syncTime.textContent = syncResult.elapsed_seconds.toFixed(2) + 's';
+  asyncTime.textContent = asyncResult.elapsed_seconds.toFixed(2) + 's';
+
+  const speedup = (syncResult.elapsed_seconds / asyncResult.elapsed_seconds).toFixed(1);
+  raceNote.textContent = `Async finished ${speedup}× faster &mdash; same 8 requests, same server.`;
+  raceBtn.disabled = false;
+});
+
+// ---------------- Demo 2: Validation ----------------
+const validateBtn = document.getElementById('validate-btn');
+const resultBox = document.getElementById('validation-result');
+
+validateBtn.addEventListener('click', async () => {
+  ['name', 'alt', 'lat', 'lon'].forEach(id => {
+    document.getElementById(`f-${id}`).classList.remove('invalid');
+    document.getElementById(`e-${id}`).textContent = '';
+  });
+
+  const payload = {
+    name: document.getElementById('f-name').value,
+    altitude_m: Number(document.getElementById('f-alt').value),
+    latitude: Number(document.getElementById('f-lat').value),
+    longitude: Number(document.getElementById('f-lon').value),
+  };
+
+  const res = await fetch('/stations', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+
+  if (res.ok) {
+    resultBox.className = 'validation-result ok';
+    resultBox.textContent = `✓ 201 Created\n${JSON.stringify(data, null, 2)}`;
+  } else {
+    resultBox.className = 'validation-result err';
+    const fieldMap = { name: 'name', altitude_m: 'alt', latitude: 'lat', longitude: 'lon' };
+    let lines = [`✗ ${res.status} Validation Error`];
+    (data.detail || []).forEach(err => {
+      const field = err.loc[err.loc.length - 1];
+      lines.push(`  ${field}: ${err.msg}`);
+      const inputId = fieldMap[field];
+      if (inputId) {
+        document.getElementById(`f-${inputId}`).classList.add('invalid');
+        document.getElementById(`e-${inputId}`).textContent = err.msg;
+      }
+    });
+    resultBox.textContent = lines.join('\n');
+  }
+});
+
+// ---------------- Demo 3: WebSocket live feed ----------------
+const wsBtn = document.getElementById('ws-btn');
+const wsStatus = document.getElementById('ws-status');
+const grid = document.getElementById('station-grid');
+
+wsBtn.addEventListener('click', () => {
+  grid.innerHTML = '';
+  wsBtn.disabled = true;
+  wsStatus.textContent = 'Connecting…';
+
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  const socket = new WebSocket(`${proto}://${location.host}/ws/live`);
+
+  socket.onopen = () => { wsStatus.textContent = 'Connected &mdash; waiting for stations…'; };
+
+  socket.onmessage = (event) => {
+    const data = JSON.parse(event.data);
+    if (data.done) {
+      wsStatus.textContent = 'All stations reported in.';
+      wsBtn.disabled = false;
+      socket.close();
+      return;
+    }
+    const card = document.createElement('div');
+    card.className = 'station-card';
+    card.innerHTML = `
+      <div class="station-name">${data.name}</div>
+      <div class="station-temp">${data.temperature_c}°C</div>
+      <div class="station-condition">${data.condition}</div>
+    `;
+    grid.appendChild(card);
+    requestAnimationFrame(() => card.classList.add('arrived'));
+    wsStatus.textContent = `${grid.children.length} / 8 stations reported…`;
+  };
+
+  socket.onerror = () => { wsStatus.textContent = 'Connection error.'; wsBtn.disabled = false; };
+});
+</script>
+</body>
+</html>

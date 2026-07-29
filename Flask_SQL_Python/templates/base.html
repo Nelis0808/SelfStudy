@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Meridian Trust{% endblock %} — Meridian Trust</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="{{ url_for('index') }}" class="brand">
+      <span class="brand-mark">MT</span> Meridian Trust
+      <span class="brand-sub">internal banking system — demo</span>
+    </a>
+
+    {% if current_employee %}
+    <nav class="mainnav">
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('customers') }}" class="{{ 'active' if request.endpoint in ['customers','customer_detail'] }}">Customers</a>
+      <a href="{{ url_for('accounts') }}" class="{{ 'active' if request.endpoint in ['accounts','account_detail'] }}">Accounts</a>
+      <a href="{{ url_for('transactions') }}" class="{{ 'active' if request.endpoint in ['transactions','transaction_new'] }}">Transactions</a>
+      {% if has_permission(session.role, 'loan.view') %}
+      <a href="{{ url_for('loans') }}" class="{{ 'active' if request.endpoint == 'loans' }}">Loans</a>
+      {% endif %}
+      {% if has_permission(session.role, 'audit.view') %}
+      <a href="{{ url_for('audit_log_view') }}" class="{{ 'active' if request.endpoint == 'audit_log_view' }}">Audit Log</a>
+      {% endif %}
+      {% if has_permission(session.role, 'employee.manage') %}
+      <a href="{{ url_for('employees') }}" class="{{ 'active' if request.endpoint == 'employees' }}">Employees</a>
+      {% endif %}
+      <a href="{{ url_for('security') }}" class="{{ 'active' if request.endpoint == 'security' }}">Security</a>
+    </nav>
+
+    <div class="account-box">
+      <span class="role-badge role-{{ current_employee.role }}">{{ current_employee.role }}</span>
+      <span class="who">{{ current_employee.full_name }}</span>
+      <a href="{{ url_for('logout') }}" class="logout-link">Log out</a>
+    </div>
+    {% endif %}
+  </div>
+</header>
+
+<div class="page-wrap">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<footer class="footer">
+  Meridian Trust is a fictional bank built for learning SQL + Flask integration. No real money, customers, or accounts exist here.
+</footer>
+
+</body>
+</html>

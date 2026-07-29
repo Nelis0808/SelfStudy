@@ -22,7 +22,7 @@ def hello():
     # langspec_05_the_request_object.py for more on "args"). The
     # user fully controls this value, so it must be escaped before
     # being placed inside an HTML string.
-    name = request.args.get("name", "Flask")
+    name = request.args.get("name", "no name given...")
 
     # escape() converts dangerous characters into their safe HTML
     # entity equivalents. For example "<" becomes "&lt;" so the

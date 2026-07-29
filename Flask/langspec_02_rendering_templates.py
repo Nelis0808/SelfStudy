@@ -31,7 +31,7 @@ app = Flask(__name__)
 @app.route("/hello/")
 @app.route("/hello/<name>")
 def hello(name=None):
-    return render_template("hello.html", person=name)
+    return render_template("langspec_02_rendering_templates_hello.html", person=name)
 
 
 # -------------------------------------------------------------------------

@@ -1,0 +1,286 @@
+/* ============================================================
+   Meridian Trust — internal banking system
+   Design direction: a private bank's paper ledger, not a fintech
+   app. Deep ink header, warm paper body, brass accents for
+   action, a vault-green secondary accent. Serif for headings
+   (institutional, established), sans for body copy, monospace
+   for anything that identifies a record: account numbers,
+   reference codes, hashes, timestamps.
+   ============================================================ */
+
+:root {
+  --ink:        #10192b;
+  --ink-soft:   #1b2740;
+  --paper:      #f7f5ef;
+  --paper-alt:  #eeebe0;
+  --line:       #dbd5c3;
+  --text:       #1c2230;
+  --muted:      #5c6472;
+  --brass:      #a4772f;
+  --brass-dark: #7e5c22;
+  --vault:      #1f5c53;
+  --vault-dark: #163f39;
+  --danger:     #9c2f28;
+  --danger-bg:  #f7e6e4;
+  --success:    #2e6e4d;
+  --success-bg: #e5f0e8;
+  --warning:    #93650b;
+  --warning-bg: #faf0dc;
+  --neutral-bg: #e7e5db;
+  --radius: 3px;
+  --maxw: 1180px;
+  --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  color: var(--text);
+  background: var(--paper);
+  line-height: 1.55;
+  font-size: 15.5px;
+}
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; color: var(--ink); margin: 0 0 0.5rem; }
+h1 { font-size: 1.9rem; letter-spacing: 0.2px; }
+h2 { font-size: 1.25rem; border-bottom: 1px solid var(--line); padding-bottom: 0.5rem; margin-bottom: 1rem; }
+h3 { font-size: 1.02rem; margin-top: 1.25rem; }
+
+code { font-family: var(--mono); font-size: 0.92em; background: var(--paper-alt); padding: 0.1em 0.35em; border-radius: 2px; }
+pre { background: var(--ink); color: #e8e6db; padding: 1rem 1.1rem; border-radius: var(--radius); overflow-x: auto; font-size: 0.85rem; }
+pre code { background: none; color: inherit; padding: 0; }
+
+a { color: var(--vault); }
+a:hover { color: var(--vault-dark); }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  background: var(--ink);
+  border-bottom: 3px solid var(--brass);
+}
+.topbar-inner {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0.7rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  flex-wrap: wrap;
+  color: #ece9dd;
+}
+.brand {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #f4f1e6;
+  text-decoration: none;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.brand:hover { color: #fff; }
+.brand-mark {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.5px;
+  background: var(--brass);
+  color: var(--ink);
+  border-radius: 50%;
+  width: 1.9rem;
+  height: 1.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.brand-sub {
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.72rem;
+  color: #9aa3b5;
+  align-self: center;
+}
+
+.mainnav { display: flex; gap: 1.15rem; flex-wrap: wrap; flex: 1; }
+.mainnav a {
+  color: #c7cbd8;
+  text-decoration: none;
+  font-size: 0.88rem;
+  padding: 0.3rem 0.1rem;
+  border-bottom: 2px solid transparent;
+}
+.mainnav a:hover { color: #fff; }
+.mainnav a.active { color: #fff; border-bottom-color: var(--brass); }
+
+.account-box { display: flex; align-items: center; gap: 0.6rem; font-size: 0.85rem; }
+.account-box .who { color: #d8dbe4; }
+.logout-link { color: #d9a25a !important; font-size: 0.82rem; }
+
+/* ---------- Role & status badges ---------- */
+.role-badge, .status-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 0.15rem 0.5rem;
+  border-radius: 2px;
+}
+.role-teller  { background: #dde6f2; color: #2a4a70; }
+.role-manager { background: #e9dcf2; color: #5b2f80; }
+.role-admin   { background: #f2ded3; color: #8a4a1c; }
+.role-auditor { background: #dcefe4; color: #1f6b42; }
+
+.status-active, .status-completed, .status-approved { background: var(--success-bg); color: var(--success); }
+.status-frozen, .status-pending, .status-rejected { background: var(--warning-bg); color: var(--warning); }
+.status-closed, .status-failed, .status-defaulted { background: var(--danger-bg); color: var(--danger); }
+.status-reversed, .status-neutral { background: var(--neutral-bg); color: #4a4f42; }
+
+/* ---------- Layout ---------- */
+.page-wrap { max-width: var(--maxw); margin: 0 auto; padding: 1.75rem 1.5rem 3rem; }
+.footer {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+  padding: 1.5rem;
+  border-top: 1px solid var(--line);
+  margin-top: 2rem;
+}
+
+.page-header { margin-bottom: 1.4rem; }
+.page-header-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.4rem; flex-wrap: wrap; gap: 1rem; }
+.page-sub { color: var(--muted); margin: 0; font-size: 0.92rem; }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+@media (max-width: 880px) { .two-col { grid-template-columns: 1fr; } }
+
+.panel {
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.4rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* ---------- Flash messages ---------- */
+.flash-stack { margin-bottom: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.flash { padding: 0.65rem 1rem; border-radius: var(--radius); font-size: 0.9rem; border-left: 3px solid; }
+.flash-success { background: var(--success-bg); color: var(--success); border-color: var(--success); }
+.flash-danger  { background: var(--danger-bg);  color: var(--danger);  border-color: var(--danger); }
+.flash-warning { background: var(--warning-bg); color: var(--warning); border-color: var(--warning); }
+
+/* ---------- Stat cards ---------- */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin-bottom: 1.75rem; }
+.stat-card { background: #fffdf8; border: 1px solid var(--line); border-left: 4px solid var(--vault); border-radius: var(--radius); padding: 1rem 1.2rem; }
+.stat-card.stat-alert { border-left-color: var(--brass); }
+.stat-value { font-family: var(--serif); font-size: 1.7rem; font-weight: 700; color: var(--ink); }
+.stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+
+/* ---------- Tables ---------- */
+.data-table, .kv-table, .mini-table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+.data-table th, .data-table td { padding: 0.55rem 0.65rem; border-bottom: 1px solid var(--line); text-align: left; font-size: 0.88rem; }
+.data-table th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.3px; }
+.data-table tr:hover td { background: var(--paper-alt); }
+.empty { color: var(--muted); font-style: italic; text-align: center; padding: 1.2rem !important; }
+
+.kv-table th { text-align: left; color: var(--muted); font-weight: 600; padding: 0.4rem 0.8rem 0.4rem 0; vertical-align: top; width: 35%; font-size: 0.85rem; }
+.kv-table td { padding: 0.4rem 0; font-size: 0.9rem; }
+
+.mini-table { margin: 0.6rem 0; font-size: 0.78rem; }
+.mini-table th, .mini-table td { padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--line); text-align: left; }
+
+.mono-small { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); word-break: break-all; }
+
+/* ---------- Forms ---------- */
+.stacked-form { display: flex; flex-direction: column; gap: 0.3rem; max-width: 480px; }
+.stacked-form label { font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-top: 0.6rem; }
+.stacked-form input, .stacked-form select {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 0.92rem;
+  font-family: var(--sans);
+  background: #fff;
+}
+.stacked-form button { margin-top: 1rem; align-self: flex-start; }
+.btn-block { align-self: stretch !important; text-align: center; }
+
+.inline-form { display: flex; gap: 0.5rem; align-items: center; margin: 0.6rem 0; flex-wrap: wrap; }
+.inline-form input[type=text], .inline-form select {
+  padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: var(--radius); font-size: 0.88rem;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-family: var(--sans);
+}
+.btn-sm { padding: 0.3rem 0.65rem; font-size: 0.78rem; }
+.btn-primary { background: var(--vault); color: #fff; }
+.btn-primary:hover { background: var(--vault-dark); color: #fff; }
+.btn-secondary { background: var(--ink); color: #fff; }
+.btn-secondary:hover { background: var(--ink-soft); color: #fff; }
+.btn-ghost { background: transparent; color: var(--muted); border-color: var(--line); }
+.btn-success { background: var(--success); color: #fff; }
+.btn-danger { background: var(--danger); color: #fff; }
+
+/* ---------- Chips / filters ---------- */
+.filter-bar { display: flex; gap: 0.5rem; margin-bottom: 1.1rem; flex-wrap: wrap; }
+.chip {
+  font-size: 0.8rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  text-decoration: none;
+  background: #fff;
+}
+.chip:hover { border-color: var(--vault); color: var(--vault); }
+.chip-active { background: var(--ink); color: #fff !important; border-color: var(--ink); }
+
+/* ---------- Login page ---------- */
+.login-shell { display: flex; justify-content: center; padding-top: 2rem; }
+.login-card { background: #fffdf8; border: 1px solid var(--line); border-top: 4px solid var(--brass); border-radius: var(--radius); padding: 2rem 2.2rem; max-width: 440px; width: 100%; }
+.login-title { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.2rem; }
+.login-sub { color: var(--muted); margin-top: 0; margin-bottom: 1.2rem; font-size: 0.88rem; }
+.demo-creds { margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px dashed var(--line); font-size: 0.82rem; color: var(--muted); }
+.fine-print { font-size: 0.8rem; color: var(--muted); font-style: italic; }
+
+/* ---------- Account / balance ---------- */
+.big-balance { font-family: var(--serif); font-size: 2.2rem; color: var(--ink); margin: 0.2rem 0; }
+.currency { font-size: 1rem; color: var(--muted); }
+.masked { color: var(--muted); font-style: italic; letter-spacing: 1px; }
+.link-more { display: inline-block; margin-top: 0.8rem; font-size: 0.85rem; }
+
+/* ---------- Security page demo boxes ---------- */
+.demo-box { border-radius: var(--radius); padding: 1.1rem 1.2rem; border: 1px solid var(--line); }
+.demo-vulnerable { border-left: 4px solid var(--danger); background: #fffaf9; }
+.demo-safe { border-left: 4px solid var(--success); background: #f9fdfa; }
+.demo-results { margin-top: 1.5rem; padding: 1.1rem 1.2rem; border-radius: var(--radius); border: 1px solid var(--line); }
+.demo-results-vulnerable { border-left: 4px solid var(--danger); background: #fffaf9; }
+.demo-results-safe { border-left: 4px solid var(--success); background: #f9fdfa; }
+
+.bullet-list { padding-left: 1.2rem; }
+.bullet-list li { margin-bottom: 0.6rem; }
+
+/* ---------- Error pages ---------- */
+.error-page { text-align: center; padding: 3rem 1rem; }
+.error-page h1 { font-size: 2.2rem; }
+
+@media (max-width: 700px) {
+  .topbar-inner { flex-direction: column; align-items: flex-start; }
+  .mainnav { gap: 0.8rem; }
+}

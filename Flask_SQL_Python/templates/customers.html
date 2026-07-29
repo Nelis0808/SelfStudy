@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Customers</h1>
+  <p class="page-sub">{{ customers|length }} result(s)</p>
+</div>
+
+<form method="get" action="{{ url_for('customers') }}" class="inline-form">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search by name or email…">
+  <button type="submit" class="btn btn-secondary">Search</button>
+  {% if q %}<a href="{{ url_for('customers') }}" class="btn btn-ghost">Clear</a>{% endif %}
+</form>
+
+<table class="data-table">
+  <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for c in customers %}
+    <tr>
+      <td>{{ c.full_name }}</td>
+      <td>{{ c.email }}</td>
+      <td>{{ c.phone or '—' }}</td>
+      <td>
+        {% if c.is_active %}<span class="status-badge status-active">active</span>
+        {% else %}<span class="status-badge status-closed">inactive</span>{% endif %}
+      </td>
+      <td><a href="{{ url_for('customer_detail', customer_id=c.id) }}" class="link-more">View →</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">No customers found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

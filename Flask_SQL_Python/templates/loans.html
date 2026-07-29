@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Loans{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Loans</h1>
+  <p class="page-sub">{{ loans|length }} loan(s) — pending applications listed first.</p>
+</div>
+
+<table class="data-table">
+  <thead><tr><th>Customer</th><th>Account</th><th>Principal</th><th>Rate</th><th>Term</th><th>Status</th><th>Decided by</th>{% if has_permission(session.role, 'loan.decide') %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for l in loans %}
+    <tr>
+      <td>{{ l.customer_name }}</td>
+      <td>{{ l.account_number }}</td>
+      <td>{{ "%.2f"|format(l.principal_amount) }}</td>
+      <td>{{ l.interest_rate }}%</td>
+      <td>{{ l.term_months }} mo</td>
+      <td><span class="status-badge status-{{ l.status }}">{{ l.status }}</span></td>
+      <td>{{ l.approved_by_name or '—' }}</td>
+      {% if has_permission(session.role, 'loan.decide') %}
+      <td>
+        {% if l.status == 'pending' %}
+        <form method="post" action="{{ url_for('loan_decide', loan_id=l.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" name="decision" value="approved" class="btn btn-success btn-sm">Approve</button>
+          <button type="submit" name="decision" value="rejected" class="btn btn-danger btn-sm">Reject</button>
+        </form>
+        {% endif %}
+      </td>
+      {% endif %}
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="empty">No loans found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Security{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Security</h1>
+  <p class="page-sub">Why this app is built the way it is, and what happens when it isn't.</p>
+</div>
+
+<section class="panel">
+  <h2>Security measures actually running on this site</h2>
+  <table class="kv-table">
+    <tr><th>Password storage</th><td>pbkdf2:sha256 salted hashes via <code>werkzeug.security</code>. No plaintext or reversibly-encrypted password is ever stored (<code>employees.hashed_password</code>).</td></tr>
+    <tr><th>Parameterized queries</th><td>Every query in <code>app.py</code>/<code>db.py</code> uses <code>?</code> placeholders. User input is passed as data, never concatenated into SQL text — see the live demo below for what happens if you skip this.</td></tr>
+    <tr><th>Role-based access control</th><td>Each route checks a permission (e.g. <code>account.manage</code>), not a role name directly, against the matrix in <code>auth.py</code>. Denied attempts are written to <code>audit_log</code> as <code>ACCESS_DENIED</code>.</td></tr>
+    <tr><th>Session security</th><td>Session cookie is signed, <code>HttpOnly</code> (JavaScript can't read it), and <code>SameSite=Lax</code> (mitigates CSRF via cross-site requests).</td></tr>
+    <tr><th>CSRF tokens</th><td>Every state-changing form embeds a per-session token; POST routes reject requests where it's missing or wrong.</td></tr>
+    <tr><th>Brute-force lockout</th><td>5 failed logins for the same email within 15 minutes blocks further attempts, checked with a <code>COUNT(*) ... WHERE timestamp >= DATETIME('now','-15 minutes')</code> query against <code>audit_log</code>.</td></tr>
+    <tr><th>Audit trail</th><td>Logins, logouts, denied access, transactions, status changes, and loan decisions are all logged with employee id, action, old/new value, and IP address.</td></tr>
+    <tr><th>PII masking</th><td>National ID numbers are hidden from tellers on the customer detail page and only shown to manager/admin roles.</td></tr>
+    <tr><th>Least-privilege DB connections</th><td>The vulnerable demo below runs on a connection opened in SQLite read-only URI mode — even a successful injection can't modify data through it.</td></tr>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>Live demo: SQL injection</h2>
+  <p>
+    Both boxes below search the same <code>customers</code> table by name and actually run against
+    <code>data/bank.db</code>. The only difference is how the SQL query string is built.
+    Try a normal name first (e.g. <code>Liam</code>), then try this in each box and compare what
+    comes back:
+  </p>
+  <pre><code>' OR 1=1 -- </code></pre>
+  <p class="fine-print">
+    (The trailing <code>-- </code> comments out the rest of the query — including the closing
+    <code>%'</code> the app wraps around your input — which is why the payload needs it here.)
+  </p>
+
+  <div class="two-col">
+    <div class="demo-box demo-vulnerable">
+      <h3>Vulnerable — string-built query</h3>
+      <pre><code>query = ("SELECT id, full_name, email, national_id FROM customers "
+         f"WHERE full_name LIKE '%{search_term}%'")
+cursor.execute(query)   # &lt;-- input is now part of the SQL text</code></pre>
+      <form method="post" action="{{ url_for('injection_demo') }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="mode" value="vulnerable">
+        <input type="text" name="term" placeholder="search term…" value="{{ search_term if mode == 'vulnerable' else '' }}">
+        <button type="submit" class="btn btn-danger btn-sm">Run vulnerable query</button>
+      </form>
+    </div>
+
+    <div class="demo-box demo-safe">
+      <h3>Safe — parameterized query</h3>
+      <pre><code>query = "SELECT id, full_name, email, national_id FROM customers WHERE full_name LIKE ?"
+cursor.execute(query, (f"%{search_term}%",))   # input stays data</code></pre>
+      <form method="post" action="{{ url_for('injection_demo') }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="mode" value="safe">
+        <input type="text" name="term" placeholder="search term…" value="{{ search_term if mode == 'safe' else '' }}">
+        <button type="submit" class="btn btn-success btn-sm">Run safe query</button>
+      </form>
+    </div>
+  </div>
+
+  {% if results is not none %}
+  <div class="demo-results {{ 'demo-results-vulnerable' if mode == 'vulnerable' else 'demo-results-safe' }}">
+    <h3>Result of {{ 'the VULNERABLE' if mode == 'vulnerable' else 'the SAFE' }} query for <code>{{ search_term }}</code></h3>
+    <p class="mono-small">Query executed: <code>{{ query_shown }}</code></p>
+    {% if error %}
+      <p class="flash flash-danger">Query failed: {{ error }}</p>
+      {% if mode == 'vulnerable' %}
+      <p class="fine-print">Notice it failed rather than doing damage — this connection was opened read-only on purpose (defense in depth), so even a working injection can't modify data here.</p>
+      {% endif %}
+    {% elif results %}
+      <table class="data-table">
+        <thead><tr><th>ID</th><th>Full name</th><th>Email</th><th>National ID</th></tr></thead>
+        <tbody>
+        {% for r in results %}
+          <tr><td>{{ r.id }}</td><td>{{ r.full_name }}</td><td>{{ r.email }}</td><td>{{ r.national_id }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if mode == 'vulnerable' and results|length > 1 %}
+      <p class="flash flash-danger">
+        This returned {{ results|length }} customers, including their National ID numbers, from a search box
+        that was only supposed to filter by name. That's the injection working: <code>OR '1'='1'</code> made
+        the WHERE clause true for every row, regardless of the name typed in.
+      </p>
+      {% endif %}
+    {% else %}
+      <p class="empty">No rows matched.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Why this matters in a real bank</h2>
+  <ul class="bullet-list">
+    <li><strong>Data exposure.</strong> The demo above shows National ID numbers leaking from a name search box — in a real breach this is exactly how attackers dump customer PII.</li>
+    <li><strong>Authentication bypass.</strong> A login query built the same vulnerable way (<code>WHERE email = '&lt;input&gt;' AND password = '&lt;input&gt;'</code>) can be defeated with <code>' OR '1'='1</code> as the email, logging the attacker in as whichever employee row the database returns first.</li>
+    <li><strong>Destructive attacks.</strong> If a driver allows multiple statements per call, <code>x'; DROP TABLE customers; --</code> can delete an entire table. Python's <code>sqlite3</code> module blocks stacked statements by default, but not every driver/DB does.</li>
+    <li><strong>Defense in depth.</strong> Parameterized queries are the real fix, but least-privilege database accounts, input validation, and ORMs that parameterize automatically all reduce the blast radius if one layer fails.</li>
+  </ul>
+  <p class="fine-print">This lines up with what's covered in <code>sql_30_sql_injection.html</code> and <code>sql_29_roles_permissions.html</code> from the SQL learning materials this app was built alongside.</p>
+</section>
+
+{% endblock %}

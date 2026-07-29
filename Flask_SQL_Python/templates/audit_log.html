@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Audit Log{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Audit Log</h1>
+  <p class="page-sub">
+    Every login, logout, denied access attempt, and data change is recorded here.
+    Rows for <code>accounts</code>/<code>transactions</code> UPDATE and DELETE are written
+    automatically by SQL triggers (<code>trg_accounts_audit_update</code>, etc. — see
+    <code>data/banking_schema.sql</code>); everything else is written explicitly by the
+    Flask route that performed the action.
+  </p>
+</div>
+
+<div class="filter-bar wrap">
+  <a href="{{ url_for('audit_log_view') }}" class="chip {{ 'chip-active' if not action_filter }}">All</a>
+  {% for a in distinct_actions %}
+    <a href="{{ url_for('audit_log_view', action=a.action) }}" class="chip {{ 'chip-active' if action_filter == a.action }}">{{ a.action }}</a>
+  {% endfor %}
+</div>
+
+<table class="data-table">
+  <thead><tr><th>When</th><th>Action</th><th>Employee</th><th>Role</th><th>Target</th><th>Old → New</th><th>IP</th></tr></thead>
+  <tbody>
+  {% for l in logs %}
+    <tr>
+      <td>{{ l.timestamp }}</td>
+      <td><span class="status-badge status-neutral">{{ l.action }}</span></td>
+      <td>{{ l.employee_name or 'system / anonymous' }}</td>
+      <td>{% if l.employee_role %}<span class="role-badge role-{{ l.employee_role }}">{{ l.employee_role }}</span>{% else %}—{% endif %}</td>
+      <td>{{ l.target_table }}#{{ l.target_id }}</td>
+      <td class="mono-small">
+        {% if l.old_value %}{{ l.old_value }} →{% endif %} {{ l.new_value or '' }}
+      </td>
+      <td>{{ l.ip_address or '—' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="empty">No log entries.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

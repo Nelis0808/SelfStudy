@@ -31,7 +31,7 @@ def login():
     this_is_never_executed()  # unreachable on purpose, mirrors the docs
 
 
-NOT_FOUND_TEMPLATE = "<h1>404 - Page not found</h1><p>Sorry about that.</p>"
+NOT_FOUND_TEMPLATE = "<h1>404 - Page not found</h1><p>Sorry about that, not really but who cares!</p>"
 
 
 # @app.errorhandler(404) registers a function to run whenever Flask

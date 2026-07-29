@@ -21,7 +21,7 @@ def index():
     # unexpected-but-recoverable situations, .error()/.critical() for
     # serious problems.
     app.logger.debug("A value for debugging")
-    app.logger.warning("A warning occurred (%d apples)", 42)
+    app.logger.warning(f"A warning occurred ({42} apples)")
     app.logger.error("An error occurred")
     return "Check your terminal - three log lines were just written."
 

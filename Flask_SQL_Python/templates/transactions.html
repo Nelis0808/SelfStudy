@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Transactions{% endblock %}
+{% block content %}
+
+<div class="page-header-row">
+  <div>
+    <h1>Transactions</h1>
+    <p class="page-sub">Most recent 200 shown.</p>
+  </div>
+  {% if has_permission(session.role, 'transaction.create') %}
+  <a href="{{ url_for('transaction_new') }}" class="btn btn-primary">+ New transaction</a>
+  {% endif %}
+</div>
+
+<div class="filter-bar">
+  <a href="{{ url_for('transactions') }}" class="chip {{ 'chip-active' if not type_filter }}">All</a>
+  <a href="{{ url_for('transactions', type='deposit') }}" class="chip {{ 'chip-active' if type_filter == 'deposit' }}">Deposits</a>
+  <a href="{{ url_for('transactions', type='withdrawal') }}" class="chip {{ 'chip-active' if type_filter == 'withdrawal' }}">Withdrawals</a>
+  <a href="{{ url_for('transactions', type='transfer') }}" class="chip {{ 'chip-active' if type_filter == 'transfer' }}">Transfers</a>
+  <a href="{{ url_for('transactions', type='fee') }}" class="chip {{ 'chip-active' if type_filter == 'fee' }}">Fees</a>
+</div>
+
+<table class="data-table">
+  <thead><tr><th>Ref</th><th>Type</th><th>From</th><th>To</th><th>Amount</th><th>Status</th><th>When</th></tr></thead>
+  <tbody>
+  {% for t in transactions %}
+    <tr>
+      <td><code>{{ t.reference_code }}</code></td>
+      <td>{{ t.transaction_type }}</td>
+      <td>{{ t.from_acc or 'external' }}</td>
+      <td>{{ t.to_acc or 'external' }}</td>
+      <td>{{ "%.2f"|format(t.amount) }} {{ t.currency }}</td>
+      <td><span class="status-badge status-{{ t.status }}">{{ t.status }}</span></td>
+      <td>{{ t.created_at }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="empty">No transactions found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

@@ -19,8 +19,7 @@ app = Flask(__name__)
 @app.route("/hello", methods=["GET", "POST"])
 def hello():
     return f"path={request.path} method={request.method}"
-
-
+    
 # -------------------------------------------------------------------------
 # WHY THIS MATTERS FOR TESTING / SCRIPTS
 # -------------------------------------------------------------------------
@@ -31,12 +30,12 @@ def hello():
 # The fix is to create a fake request context yourself with
 # test_request_context(), used as a "with" block. Everything inside
 # that block behaves as though a real request came in.
-with app.test_request_context("/hello", method="POST"):
-    # Now we can safely inspect "request" even though nothing is
-    # actually running a web server right now.
-    assert request.path == "/hello"
-    assert request.method == "POST"
-    print("Inside test_request_context: it behaved like a real request!")
+# with app.test_request_context("/hello", method="POST"):
+#     # Now we can safely inspect "request" even though nothing is
+#     # actually running a web server right now.
+#     assert request.path == "/hello"
+#     assert request.method == "POST"
+#     print("Inside test_request_context: it behaved like a real request!")
 
 # There is also a lower-level option, request_context(), which accepts
 # a full raw WSGI environment dict if you need to simulate something

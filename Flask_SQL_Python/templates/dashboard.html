@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Dashboard</h1>
+  <p class="page-sub">Signed in as <strong>{{ current_employee.full_name }}</strong> — role: <span class="role-badge role-{{ current_employee.role }}">{{ current_employee.role }}</span></p>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-value">{{ stats.total_customers }}</div>
+    <div class="stat-label">Active customers</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ stats.total_accounts }}</div>
+    <div class="stat-label">Accounts</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ "%.2f"|format(stats.total_balance) }}</div>
+    <div class="stat-label">Total balance (active accounts, mixed currency)</div>
+  </div>
+  <div class="stat-card {{ 'stat-alert' if stats.pending_transactions else '' }}">
+    <div class="stat-value">{{ stats.pending_transactions }}</div>
+    <div class="stat-label">Pending transactions</div>
+  </div>
+  <div class="stat-card {{ 'stat-alert' if stats.pending_loans else '' }}">
+    <div class="stat-value">{{ stats.pending_loans }}</div>
+    <div class="stat-label">Pending loan applications</div>
+  </div>
+</div>
+
+<div class="two-col">
+  <section class="panel">
+    <h2>Recent transactions</h2>
+    <table class="data-table">
+      <thead><tr><th>Ref</th><th>Type</th><th>Amount</th><th>Status</th><th>When</th></tr></thead>
+      <tbody>
+      {% for t in recent_transactions %}
+        <tr>
+          <td><code>{{ t.reference_code }}</code></td>
+          <td>{{ t.transaction_type }}</td>
+          <td>{{ "%.2f"|format(t.amount) }} {{ t.currency }}</td>
+          <td><span class="status-badge status-{{ t.status }}">{{ t.status }}</span></td>
+          <td>{{ t.created_at }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty">No transactions yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <a href="{{ url_for('transactions') }}" class="link-more">View all transactions →</a>
+  </section>
+
+  {% if recent_activity %}
+  <section class="panel">
+    <h2>Recent system activity</h2>
+    <table class="data-table">
+      <thead><tr><th>Action</th><th>Employee</th><th>Target</th><th>When</th></tr></thead>
+      <tbody>
+      {% for a in recent_activity %}
+        <tr>
+          <td><span class="status-badge status-neutral">{{ a.action }}</span></td>
+          <td>{{ a.employee_name or 'system' }}</td>
+          <td>{{ a.target_table }}#{{ a.target_id }}</td>
+          <td>{{ a.timestamp }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <a href="{{ url_for('audit_log_view') }}" class="link-more">View full audit log →</a>
+  </section>
+  {% endif %}
+</div>
+
+{% endblock %}

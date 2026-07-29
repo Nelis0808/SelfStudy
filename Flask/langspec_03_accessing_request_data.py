@@ -35,7 +35,7 @@ def whoami():
 # request data change (method, path) as it reflects THIS request.
 #
 # Continue to:
-#   langspec_04_context_locals.py   - how "request" can safely be global
+#   langspec_04_context_locals.py     - how "request" can safely be global
 #   langspec_05_the_request_object.py - request.method, .form, .args
-#   langspec_06_file_uploads.py     - request.files
-#   langspec_07_cookies.py          - request.cookies
+#   langspec_06_file_uploads.py       - request.files
+#   langspec_07_cookies.py            - request.cookies

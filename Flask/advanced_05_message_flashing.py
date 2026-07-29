@@ -9,8 +9,8 @@
 # =========================================================================
 
 from flask import (
-    Flask, flash, get_flashed_messages, redirect, url_for,
-    render_template_string,
+    Flask, flash, redirect, url_for,
+    render_template_string, get_flashed_messages # not used/needed, only in PAGE_TEMPLATE
 )
 
 app = Flask(__name__)

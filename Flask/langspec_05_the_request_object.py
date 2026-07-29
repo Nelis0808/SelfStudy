@@ -58,7 +58,7 @@ def search():
     # (?key=value&key2=value2), i.e. GET parameters. Prefer .get() with
     # a default over request.args['key'] so a missing/renamed
     # parameter shows a friendly result instead of a raw 400 error.
-    searchword = request.args.get("key", "")
+    searchword = request.args.get("key", "a")
     return f"You searched for: {searchword!r}"
 
 

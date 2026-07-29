@@ -16,8 +16,8 @@ app = Flask(__name__)
 def get_current_user():
     class User:
         username = "ada"
-        theme = "dark"
-        image = "ada.png"
+        theme    = "dark"
+        image    = "ada.png"
     return User()
 
 

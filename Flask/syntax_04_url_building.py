@@ -51,7 +51,16 @@ with app.test_request_context():
     print(url_for("login"))
     # Extra keyword arguments that do NOT correspond to a variable part
     # of the rule are appended as a query string instead.
-    print(url_for("login", next="/"))
+    # next is unknown so it is a query parameter.
+    """ @app.route("/search")
+        def search():
+            q    = request.args.get("q")
+            page = request.args.get("page")
+            sort = request.args.get("sort")
+
+            return f"{q}, {page}, {sort}"
+    """
+    print(url_for("login", next="unknown"))
     # Keyword arguments that DO match a <variable> in the rule fill in
     # that part of the URL, safely escaped.
     print(url_for("profile", username="John Doe"))
@@ -61,5 +70,5 @@ with app.test_request_context():
 #
 #     /
 #     /login
-#     /login?next=/
+#     /login?next=unknown
 #     /user/John%20Doe

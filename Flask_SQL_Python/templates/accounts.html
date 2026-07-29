@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Accounts{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Accounts</h1>
+  <p class="page-sub">{{ accounts|length }} account(s)</p>
+</div>
+
+<div class="filter-bar">
+  <a href="{{ url_for('accounts') }}" class="chip {{ 'chip-active' if not status_filter }}">All</a>
+  <a href="{{ url_for('accounts', status='active') }}" class="chip {{ 'chip-active' if status_filter == 'active' }}">Active</a>
+  <a href="{{ url_for('accounts', status='frozen') }}" class="chip {{ 'chip-active' if status_filter == 'frozen' }}">Frozen</a>
+  <a href="{{ url_for('accounts', status='closed') }}" class="chip {{ 'chip-active' if status_filter == 'closed' }}">Closed</a>
+</div>
+
+<table class="data-table">
+  <thead><tr><th>Account #</th><th>Customer</th><th>Type</th><th>Balance</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for a in accounts %}
+    <tr>
+      <td>{{ a.account_number }}</td>
+      <td>{{ a.customer_name }}</td>
+      <td>{{ a.account_type }}</td>
+      <td>{{ "%.2f"|format(a.balance) }} {{ a.currency }}</td>
+      <td><span class="status-badge status-{{ a.status }}">{{ a.status }}</span></td>
+      <td><a href="{{ url_for('account_detail', account_id=a.id) }}" class="link-more">View →</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="empty">No accounts found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}
