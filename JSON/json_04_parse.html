@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JSON Parse - JSON Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#c9862a; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#c9862a; border-bottom: 3px solid #c9862a; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #c9862a; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#fbf1e3; border-left:4px solid #c9862a; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #c9862a; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#c9862a; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+    .json-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#c9862a; color:#fff; }
+    pre.json-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #c9862a; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>JSON Parse</h1>
+<p class="intro">JSON.parse() converts a JSON-formatted string into a real, usable JavaScript value. It's how you turn data received from a server (or a file, or storage) into something your code can actually work with.</p>
+<!-- JSON.parse(): text to real JavaScript: Takes a JSON string and returns a real JavaScript value &mdash; usually an object or array &mdash; that you can use normally. -->
+<h2>JSON.parse(): text to real JavaScript</h2>
+<p class="explain">Takes a JSON string and returns a real JavaScript value &mdash; usually an object or array &mdash; that you can use normally.</p>
+<pre><code>let text = '{"make":"Toyota","model":"Corolla","year":2022}';
+let car = JSON.parse(text);
+document.getElementById("OUT_ID").innerHTML =
+  car.make + " " + car.model + " (" + car.year + ") - now a real object, car.year + 1 = " + (car.year + 1);</code></pre>
+<div id="out_parse_1" class="output"></div>
+<script>
+let text1 = '{"make":"Toyota","model":"Corolla","year":2022}';
+let car = JSON.parse(text1);
+document.getElementById("out_parse_1").innerHTML =
+  car.make + " " + car.model + " (" + car.year + ") - now a real object, car.year + 1 = " + (car.year + 1);
+</script>
+<!-- Parsing an array of objects: JSON.parse works the same way for arrays &mdash; you get back a real JS array you can loop over, map, filter, etc. -->
+<h2>Parsing an array of objects</h2>
+<p class="explain">JSON.parse works the same way for arrays &mdash; you get back a real JS array you can loop over, map, filter, etc.</p>
+<pre><code>let text = '[{"name":"Ada"},{"name":"Grace"},{"name":"Linus"}]';
+let people = JSON.parse(text);
+document.getElementById("OUT_ID").innerHTML =
+  people.map(p =&gt; p.name).join(", ") + " (" + people.length + " people)";</code></pre>
+<div id="out_parse_2" class="output"></div>
+<script>
+let text2 = '[{"name":"Ada"},{"name":"Grace"},{"name":"Linus"}]';
+let people = JSON.parse(text2);
+document.getElementById("out_parse_2").innerHTML =
+  people.map(p => p.name).join(", ") + " (" + people.length + " people)";
+</script>
+<!-- Invalid JSON throws a SyntaxError: Always expect JSON.parse to be able to fail, especially with data from outside your program (a server, a file, user input) - wrap it in try/catch. -->
+<h2>Invalid JSON throws a SyntaxError</h2>
+<p class="explain">Always expect JSON.parse to be able to fail, especially with data from outside your program (a server, a file, user input) - wrap it in try/catch.</p>
+<pre><code>let text = "{not valid json}";
+try {
+  JSON.parse(text);
+} catch (e) {
+  document.getElementById("OUT_ID").innerHTML = "Caught: " + e.name + " - " + e.message;
+}</code></pre>
+<div id="out_parse_3" class="output"></div>
+<script>
+let text = "{not valid json}";
+try {
+  JSON.parse(text);
+} catch (e) {
+  document.getElementById("out_parse_3").innerHTML = "Caught: " + e.name + " - " + e.message;
+}
+</script>
+<footer>
+  Part of the flat-file JSON learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/js/js_json_intro.asp" target="_blank" rel="noopener">w3schools.com/js/js_json_intro.asp</a>.<br>
+  <a href="homepage.html">Back to Homepage</a>
+</footer>
+</body>
+</html>

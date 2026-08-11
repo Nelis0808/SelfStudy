@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pandas Read JSON - Pandas Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#150458; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#150458; border-bottom: 3px solid #e70488; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #150458; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#f1eefc; border-left:4px solid #150458; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #e70488; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 13px; min-height: 20px; overflow-x:auto; }
+    .output:before { content: "Expected output (from running this in a real Python + pandas environment):"; display:block; font-family:Arial; font-weight:bold; color:#e70488; margin-bottom:6px; white-space:normal; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+    .py-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#150458; color:#fff; }
+    pre.py-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #150458; }
+    .toprule { background:#fff3f8; border-left:4px solid #e70488; padding:10px 14px; margin-bottom:20px; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>Pandas Read JSON</h1>
+<p class="intro">JSON is another very common data format, and pandas can move data in and out of it just as easily as CSV, with read_json() and to_json().</p>
+<!-- Reading JSON into a DataFrame: read_json() accepts a JSON string or a file path, and works especially well when the JSON is already shaped like columns of equal-length lists. -->
+<h2>Reading JSON into a DataFrame</h2>
+<p class="explain">read_json() accepts a JSON string or a file path, and works especially well when the JSON is already shaped like columns of equal-length lists.</p>
+<div class="note"><b>Note:</b> io.StringIO wraps the text so pandas treats it as file-like data for this in-memory demo. With a real file, pd.read_json('data.json') alone is enough.</div>
+<span class="py-label">Python</span>
+<pre class="py-code"><code>import pandas as pd
+import io
+
+json_text = '''
+{
+  "name": ["Ada", "Grace", "Linus"],
+  "age": [36, 85, 55]
+}
+'''
+df = pd.read_json(io.StringIO(json_text))
+print(df)</code></pre>
+<div class="output">     name  age
+0    Ada   36
+1  Grace   85
+2  Linus   55</div>
+<!-- Going the other way: DataFrame to JSON: to_json() is the reverse of read_json() - handy for saving processed data or sending it to a web API. -->
+<h2>Going the other way: DataFrame to JSON</h2>
+<p class="explain">to_json() is the reverse of read_json() - handy for saving processed data or sending it to a web API.</p>
+<span class="py-label">Python</span>
+<pre class="py-code"><code>import pandas as pd
+
+data = {
+    "name": ["Ada", "Grace", "Linus"],
+    "age": [36, 85, 55]
+}
+df = pd.DataFrame(data)
+print(df.to_json())</code></pre>
+<div class="output">{"name":{"0":"Ada","1":"Grace","2":"Linus"},"age":{"0":36,"1":85,"2":55}}</div>
+<footer>
+  Part of the flat-file pandas learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/python/pandas/default.asp" target="_blank" rel="noopener">w3schools.com/python/pandas</a>.<br>
+  <a href="homepage.html">Back to Homepage</a>
+</footer>
+</body>
+</html>

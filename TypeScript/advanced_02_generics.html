@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TS Basic Generics - TypeScript Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#3178c6; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#3178c6; border-bottom: 3px solid #3178c6; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #3178c6; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eaf1fb; border-left:4px solid #3178c6; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #3178c6; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#3178c6; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+
+    /* TS-specific additions */
+    .ts-label, .js-label, .err-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; }
+    .ts-label { background:#3178c6; color:#fff; }
+    .js-label { background:#f7df1e; color:#222; }
+    .err-label { background:#d13438; color:#fff; }
+    pre.ts-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #3178c6; }
+    pre.js-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #f7df1e; background:#1e1e1e; font-size:13px; }
+    .compiled-toggle { cursor:pointer; color:#3178c6; font-size:13px; text-decoration:underline; display:inline-block; margin:4px 0 8px 0; background:none; border:none; font-family:Arial; }
+    .errors { background:#fdecea; border:2px dashed #d13438; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 13px; color:#611a15; }
+    .errors:before { content: "TypeScript compiler errors:"; display:block; font-family:Arial; font-weight:bold; color:#d13438; margin-bottom:6px; }
+    .ts-vs-js { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:6px; }
+    .ts-vs-js > div { flex:1; min-width:260px; }
+    .diff-callout { background:#f0fff4; border-left:4px solid #2e7d32; padding:8px 12px; margin:10px 0; }
+    .diff-callout b { color:#2e7d32; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+  <a href="section_advanced.html">&#8593; Advanced Section</a>
+</header>
+
+<h1>TS Basic Generics</h1>
+<p class="intro">Generics let a function, class, or type work with 'a type to be decided later' while still keeping full type checking, instead of giving up and using 'any'. They're the mechanism behind almost every reusable TypeScript utility.</p>
+<!-- The problem generics solve: Without generics, a reusable helper function is stuck choosing between one specific type (too narrow) or 'any' (no safety at all). -->
+<h2>The problem generics solve</h2>
+<p class="explain">Without generics, a reusable helper function is stuck choosing between one specific type (too narrow) or 'any' (no safety at all).</p>
+<div class="note"><b>Note:</b> This compiles fine, but TypeScript has lost track of what type x actually is - it's typed as 'any'. Compare with the generic version below.</div>
+<span class="ts-label">TypeScript source</span>
+<pre class="ts-code"><code>function firstElementAny(arr: any[]) {
+  return arr[0];
+}
+
+let x = firstElementAny([1, 2, 3]);
+console.log(x, typeof x); // TS has no idea x is really a number here</code></pre>
+<script type="text/ts-runner" data-out="out_generics_b1" data-jsout="js_generics_b1" data-err="err_generics_b1">
+function firstElementAny(arr: any[]) {
+  return arr[0];
+}
+
+let x = firstElementAny([1, 2, 3]);
+console.log(x, typeof x); // TS has no idea x is really a number here
+</script>
+<div id="err_generics_b1" class="errors" style="display:none;"></div>
+<div id="out_generics_b1" class="output"></div>
+<button class="compiled-toggle" onclick="toggleJs('js_generics_b1', this)">Show compiled JavaScript &#9660;</button>
+<pre class="js-code" id="js_generics_b1" style="display:none;"><span class="js-label">Compiled JS</span><br></pre>
+<!-- A generic function keeps the connection between input and output types: &lt;T&gt; is a placeholder type, filled in with the real type each time the function is called. -->
+<h2>A generic function keeps the connection between input and output types</h2>
+<p class="explain">&lt;T&gt; is a placeholder type, filled in with the real type each time the function is called.</p>
+<div class="diff-callout"><b>JS vs TS:</b> firstElementAny loses all type information and returns 'any'. firstElement&lt;T&gt; keeps full type safety no matter what type of array you pass in - the return type always matches the input's element type.</div>
+<span class="ts-label">TypeScript source</span>
+<pre class="ts-code"><code>function firstElement&lt;T&gt;(arr: T[]): T {
+  return arr[0];
+}
+
+let n = firstElement([1, 2, 3]);       // T becomes number
+let s = firstElement(["a", "b", "c"]); // T becomes string
+console.log(n, typeof n);
+console.log(s, typeof s);</code></pre>
+<script type="text/ts-runner" data-out="out_generics_b2" data-jsout="js_generics_b2" data-err="err_generics_b2">
+function firstElement<T>(arr: T[]): T {
+  return arr[0];
+}
+
+let n = firstElement([1, 2, 3]);       // T becomes number
+let s = firstElement(["a", "b", "c"]); // T becomes string
+console.log(n, typeof n);
+console.log(s, typeof s);
+</script>
+<div id="err_generics_b2" class="errors" style="display:none;"></div>
+<div id="out_generics_b2" class="output"></div>
+<button class="compiled-toggle" onclick="toggleJs('js_generics_b2', this)">Show compiled JavaScript &#9660;</button>
+<pre class="js-code" id="js_generics_b2" style="display:none;"><span class="js-label">Compiled JS</span><br></pre>
+<!-- Generic classes and generic constraints: Generics work on classes too, and can be constrained with 'extends' to require the type has certain properties. -->
+<h2>Generic classes and generic constraints</h2>
+<p class="explain">Generics work on classes too, and can be constrained with 'extends' to require the type has certain properties.</p>
+<span class="ts-label">TypeScript source</span>
+<pre class="ts-code"><code>interface HasLength {
+  length: number;
+}
+
+function logLength&lt;T extends HasLength&gt;(item: T): T {
+  console.log("Length:", item.length);
+  return item;
+}
+
+logLength("hello");        // strings have .length
+logLength([1, 2, 3, 4]);   // arrays have .length
+// logLength(42); // Error: number does not have a .length property</code></pre>
+<script type="text/ts-runner" data-out="out_generics_b3" data-jsout="js_generics_b3" data-err="err_generics_b3">
+interface HasLength {
+  length: number;
+}
+
+function logLength<T extends HasLength>(item: T): T {
+  console.log("Length:", item.length);
+  return item;
+}
+
+logLength("hello");        // strings have .length
+logLength([1, 2, 3, 4]);   // arrays have .length
+// logLength(42); // Error: number does not have a .length property
+</script>
+<div id="err_generics_b3" class="errors" style="display:none;"></div>
+<div id="out_generics_b3" class="output"></div>
+<button class="compiled-toggle" onclick="toggleJs('js_generics_b3', this)">Show compiled JavaScript &#9660;</button>
+<pre class="js-code" id="js_generics_b3" style="display:none;"><span class="js-label">Compiled JS</span><br></pre>
+<footer>
+  Part of the flat-file TypeScript learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/typescript/" target="_blank" rel="noopener">w3schools.com/typescript</a>.<br>
+  <a href="homepage.html">Back to Homepage</a> &nbsp;|&nbsp; <a href="section_advanced.html">Back to Advanced Section</a>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/typescript/5.4.5/typescript.min.js"></script>
+<script>
+// Embedded minimal lib.d.ts (see /* comment */ inside for why this is hand-written and not the full
+// TypeScript lib.es5.d.ts). Covers exactly the built-ins this guide's examples use, so every page
+// gets REAL semantic type-checking (not just syntax checking) with a tiny, dependency-free payload.
+var __TS_MINIMAL_LIB__ = "/* Minimal hand-written lib.d.ts substitute for the in-browser TypeScript playground used by this guide.\n   Real projects use the full lib.es5.d.ts / lib.dom.d.ts shipped with TypeScript (hundreds of KB).\n   This guide ships a small, self-contained subset covering the built-ins its examples actually use,\n   so every page works offline-of-npm and loads fast, while still getting REAL semantic type errors. */\n\ninterface Boolean { valueOf(): boolean; toString(): string; }\ninterface Function {\n  call(thisArg: any, ...argArray: any[]): any;\n  apply(thisArg: any, argArray?: any[]): any;\n  bind(thisArg: any, ...argArray: any[]): any;\n  readonly name: string;\n  readonly length: number;\n}\ninterface CallableFunction extends Function {}\ninterface NewableFunction extends Function {}\ninterface IArguments { [index: number]: any; length: number; }\ninterface Object {\n  toString(): string;\n  valueOf(): Object;\n  hasOwnProperty(v: PropertyKey): boolean;\n}\ninterface ObjectConstructor {\n  new(value?: any): Object;\n  (value?: any): any;\n  keys(o: object): string[];\n  values(o: any): any[];\n  entries(o: any): [string, any][];\n  assign<T, U>(target: T, source: U): T & U;\n  freeze<T>(obj: T): T;\n  create(o: object | null): any;\n}\ndeclare var Object: ObjectConstructor;\n\ninterface Symbol { toString(): string; readonly description: string | undefined; }\ntype PropertyKey = string | number | symbol;\n\ninterface String {\n  readonly length: number;\n  charAt(pos: number): string;\n  charCodeAt(index: number): number;\n  indexOf(searchString: string, position?: number): number;\n  lastIndexOf(searchString: string, position?: number): number;\n  includes(searchString: string, position?: number): boolean;\n  startsWith(searchString: string, position?: number): boolean;\n  endsWith(searchString: string, endPosition?: number): boolean;\n  slice(start?: number, end?: number): string;\n  substring(start: number, end?: number): string;\n  split(separator: string | RegExp, limit?: number): string[];\n  trim(): string;\n  trimStart(): string;\n  trimEnd(): string;\n  toUpperCase(): string;\n  toLowerCase(): string;\n  padStart(targetLength: number, padString?: string): string;\n  padEnd(targetLength: number, padString?: string): string;\n  repeat(count: number): string;\n  replace(searchValue: string | RegExp, replaceValue: string): string;\n  replaceAll(searchValue: string | RegExp, replaceValue: string): string;\n  concat(...strings: string[]): string;\n  toString(): string;\n  valueOf(): string;\n  [index: number]: string;\n}\ninterface StringConstructor { new(value?: any): String; (value?: any): string; }\ndeclare var String: StringConstructor;\n\ninterface Number {\n  toFixed(fractionDigits?: number): string;\n  toPrecision(precision?: number): string;\n  toString(radix?: number): string;\n  valueOf(): number;\n}\ninterface NumberConstructor {\n  new(value?: any): Number;\n  (value?: any): number;\n  readonly MAX_SAFE_INTEGER: number;\n  readonly MIN_SAFE_INTEGER: number;\n  readonly POSITIVE_INFINITY: number;\n  readonly NEGATIVE_INFINITY: number;\n  readonly NaN: number;\n  isInteger(value: unknown): boolean;\n  isFinite(value: unknown): boolean;\n  isNaN(value: unknown): boolean;\n  parseFloat(s: string): number;\n  parseInt(s: string, radix?: number): number;\n}\ndeclare var Number: NumberConstructor;\n\ninterface RegExp {\n  test(s: string): boolean;\n  exec(s: string): RegExpExecArray | null;\n  readonly source: string;\n  readonly flags: string;\n}\ninterface RegExpExecArray extends Array<string> { index: number; input: string; }\ninterface RegExpConstructor { new(pattern: string, flags?: string): RegExp; (pattern: string, flags?: string): RegExp; }\ndeclare var RegExp: RegExpConstructor;\n\ninterface Array<T> {\n  readonly length: number;\n  [index: number]: T;\n  push(...items: T[]): number;\n  pop(): T | undefined;\n  shift(): T | undefined;\n  unshift(...items: T[]): number;\n  slice(start?: number, end?: number): T[];\n  splice(start: number, deleteCount?: number, ...items: T[]): T[];\n  concat(...items: (T | T[])[]): T[];\n  join(separator?: string): string;\n  reverse(): T[];\n  sort(compareFn?: (a: T, b: T) => number): T[];\n  indexOf(searchElement: T, fromIndex?: number): number;\n  lastIndexOf(searchElement: T, fromIndex?: number): number;\n  includes(searchElement: T, fromIndex?: number): boolean;\n  find(predicate: (value: T, index: number, obj: T[]) => boolean): T | undefined;\n  findIndex(predicate: (value: T, index: number, obj: T[]) => boolean): number;\n  filter(predicate: (value: T, index: number, array: T[]) => boolean): T[];\n  map<U>(callbackfn: (value: T, index: number, array: T[]) => U): U[];\n  forEach(callbackfn: (value: T, index: number, array: T[]) => void): void;\n  reduce(callbackfn: (previousValue: T, currentValue: T, currentIndex: number, array: T[]) => T): T;\n  reduce<U>(callbackfn: (previousValue: U, currentValue: T, currentIndex: number, array: T[]) => U, initialValue: U): U;\n  some(predicate: (value: T, index: number, array: T[]) => boolean): boolean;\n  every(predicate: (value: T, index: number, array: T[]) => boolean): boolean;\n  fill(value: T, start?: number, end?: number): T[];\n  flat<U>(depth?: number): U[];\n  flatMap<U>(callbackfn: (value: T, index: number, array: T[]) => U | U[]): U[];\n  keys(): IterableIterator<number>;\n  values(): IterableIterator<T>;\n  entries(): IterableIterator<[number, T]>;\n  [Symbol.iterator](): IterableIterator<T>;\n}\ninterface ArrayConstructor {\n  new <T>(arrayLength?: number): T[];\n  new <T>(...items: T[]): T[];\n  <T>(arrayLength?: number): T[];\n  <T>(...items: T[]): T[];\n  isArray(arg: any): arg is any[];\n  from<T>(arrayLike: ArrayLike<T> | Iterable<T>): T[];\n  of<T>(...items: T[]): T[];\n}\ndeclare var Array: ArrayConstructor;\ninterface ArrayLike<T> { readonly length: number; readonly [n: number]: T; }\n\ninterface ReadonlyArray<T> {\n  readonly length: number;\n  readonly [index: number]: T;\n  join(separator?: string): string;\n  map<U>(callbackfn: (value: T, index: number, array: readonly T[]) => U): U[];\n  forEach(callbackfn: (value: T, index: number, array: readonly T[]) => void): void;\n  filter(predicate: (value: T, index: number, array: readonly T[]) => boolean): T[];\n  includes(searchElement: T): boolean;\n  slice(start?: number, end?: number): T[];\n}\n\ninterface IteratorYieldResult<T> { done?: false; value: T; }\ninterface IteratorReturnResult { done: true; value: any; }\ntype IteratorResult<T> = IteratorYieldResult<T> | IteratorReturnResult;\ninterface Iterator<T> { next(...args: [] | [any]): IteratorResult<T>; }\ninterface Iterable<T> { [Symbol.iterator](): Iterator<T>; }\ninterface IterableIterator<T> extends Iterator<T> { [Symbol.iterator](): IterableIterator<T>; }\n\ninterface SymbolConstructor { readonly iterator: unique symbol; }\ndeclare var Symbol: SymbolConstructor;\n\ninterface Map<K, V> {\n  readonly size: number;\n  get(key: K): V | undefined;\n  set(key: K, value: V): this;\n  has(key: K): boolean;\n  delete(key: K): boolean;\n  clear(): void;\n  forEach(callbackfn: (value: V, key: K, map: Map<K, V>) => void): void;\n  keys(): IterableIterator<K>;\n  values(): IterableIterator<V>;\n  entries(): IterableIterator<[K, V]>;\n  [Symbol.iterator](): IterableIterator<[K, V]>;\n}\ninterface MapConstructor { new <K, V>(entries?: readonly (readonly [K, V])[]): Map<K, V>; }\ndeclare var Map: MapConstructor;\n\ninterface Set<T> {\n  readonly size: number;\n  add(value: T): this;\n  has(value: T): boolean;\n  delete(value: T): boolean;\n  clear(): void;\n  forEach(callbackfn: (value: T, value2: T, set: Set<T>) => void): void;\n  values(): IterableIterator<T>;\n  [Symbol.iterator](): IterableIterator<T>;\n}\ninterface SetConstructor { new <T>(values?: readonly T[]): Set<T>; }\ndeclare var Set: SetConstructor;\n\ninterface PromiseLike<T> { then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): PromiseLike<TResult1 | TResult2>; }\ninterface Promise<T> {\n  then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): Promise<TResult1 | TResult2>;\n  catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): Promise<T | TResult>;\n  finally(onfinally?: (() => void) | undefined | null): Promise<T>;\n}\ninterface PromiseConstructor {\n  new <T>(executor: (resolve: (value: T | PromiseLike<T>) => void, reject: (reason?: any) => void) => void): Promise<T>;\n  resolve<T>(value: T | PromiseLike<T>): Promise<T>;\n  resolve(): Promise<void>;\n  reject<T = never>(reason?: any): Promise<T>;\n  all<T>(values: readonly (T | PromiseLike<T>)[]): Promise<T[]>;\n}\ndeclare var Promise: PromiseConstructor;\n\ninterface Math {\n  readonly PI: number;\n  readonly E: number;\n  abs(x: number): number;\n  ceil(x: number): number;\n  floor(x: number): number;\n  round(x: number): number;\n  trunc(x: number): number;\n  max(...values: number[]): number;\n  min(...values: number[]): number;\n  pow(x: number, y: number): number;\n  sqrt(x: number): number;\n  random(): number;\n  sign(x: number): number;\n  log(x: number): number;\n  log2(x: number): number;\n}\ndeclare var Math: Math;\n\ninterface JSON {\n  parse(text: string): any;\n  stringify(value: any, replacer?: (key: string, value: any) => any, space?: string | number): string;\n}\ndeclare var JSON: JSON;\n\ninterface ErrorConstructor { new(message?: string): Error; (message?: string): Error; }\ninterface Error { name: string; message: string; stack?: string; }\ndeclare var Error: ErrorConstructor;\ninterface TypeErrorConstructor extends ErrorConstructor { new(message?: string): TypeError; }\ninterface TypeError extends Error {}\ndeclare var TypeError: TypeErrorConstructor;\ninterface RangeErrorConstructor extends ErrorConstructor { new(message?: string): RangeError; }\ninterface RangeError extends Error {}\ndeclare var RangeError: RangeErrorConstructor;\n\ninterface Date {\n  getTime(): number;\n  getFullYear(): number;\n  getMonth(): number;\n  getDate(): number;\n  getDay(): number;\n  getHours(): number;\n  getMinutes(): number;\n  getSeconds(): number;\n  toISOString(): string;\n  toString(): string;\n}\ninterface DateConstructor { new(): Date; new(value: number | string): Date; now(): number; }\ndeclare var Date: DateConstructor;\n\ninterface Console {\n  log(...data: any[]): void;\n  error(...data: any[]): void;\n  warn(...data: any[]): void;\n  info(...data: any[]): void;\n}\ndeclare var console: Console;\n\n/* No real DOM lib is loaded (keeps this guide small and dependency-free), so a\n   couple of examples that touch the DOM/browser globals for illustration use\n   'window: any' as an intentional, clearly-commented escape hatch. */\ndeclare var window: any;\ndeclare var document: any;\n\ndeclare function setTimeout(handler: (...args: any[]) => void, timeout?: number, ...args: any[]): number;\ndeclare function clearTimeout(id?: number): void;\ndeclare function setInterval(handler: (...args: any[]) => void, timeout?: number, ...args: any[]): number;\ndeclare function clearInterval(id?: number): void;\n\ndeclare namespace globalThis {}\n\n/* Minimal decorator context types (TypeScript 5.0+ standard decorators) */\ninterface ClassDecoratorContext<Class extends abstract new (...args: any) => any = abstract new (...args: any) => any> {\n  readonly kind: \"class\";\n  readonly name: string | undefined;\n  addInitializer(initializer: (this: Class) => void): void;\n}\ninterface ClassMethodDecoratorContext<This = unknown, Value extends (this: This, ...args: any) => any = (this: This, ...args: any) => any> {\n  readonly kind: \"method\";\n  readonly name: string | symbol;\n  readonly static: boolean;\n  readonly private: boolean;\n  addInitializer(initializer: (this: This) => void): void;\n}\n\n/* Built-in utility types (normally shipped as part of lib.es5.d.ts) */\ntype Partial<T> = { [P in keyof T]?: T[P] };\ntype Required<T> = { [P in keyof T]-?: T[P] };\ntype Readonly<T> = { readonly [P in keyof T]: T[P] };\ntype Pick<T, K extends keyof T> = { [P in K]: T[P] };\ntype Omit<T, K extends keyof any> = Pick<T, Exclude<keyof T, K>>;\ntype Record<K extends keyof any, T> = { [P in K]: T };\ntype Exclude<T, U> = T extends U ? never : T;\ntype Extract<T, U> = T extends U ? T : never;\ntype NonNullable<T> = T extends null | undefined ? never : T;\ntype ReturnType<T extends (...args: any) => any> = T extends (...args: any) => infer R ? R : any;\ntype Parameters<T extends (...args: any) => any> = T extends (...args: infer P) => any ? P : never;\n";
+
+var __tsLibSourceFile = null;
+var __tsCompilerOptions = {
+  target: 9 /* ES2017, avoids relying on the ts global being loaded yet */,
+  module: 0 /* None */,
+  strict: true,
+  noImplicitAny: true,
+  skipLibCheck: true,
+  experimentalDecorators: false
+};
+
+function __getTsLibSourceFile() {
+  if (!__tsLibSourceFile) {
+    __tsLibSourceFile = ts.createSourceFile("minimal_lib.d.ts", __TS_MINIMAL_LIB__, ts.ScriptTarget.ES2017, true);
+  }
+  return __tsLibSourceFile;
+}
+
+function compileAndCheck(source) {
+  var fileName = "snippet.ts";
+  var libFileName = "minimal_lib.d.ts";
+  var snippetSourceFile = ts.createSourceFile(fileName, source, ts.ScriptTarget.ES2017, true);
+  var libSourceFile = __getTsLibSourceFile();
+
+  var options = {
+    target: ts.ScriptTarget.ES2017,
+    module: ts.ModuleKind.None,
+    strict: true,
+    noImplicitAny: true,
+    skipLibCheck: true
+  };
+
+  // Build the compiler host entirely from scratch - do NOT start from ts.createCompilerHost(),
+  // because that function internally defaults to TypeScript's Node.js "sys" object (for
+  // fs/path/os access) when none is supplied. In a real browser there is no "sys" at all,
+  // so ts.createCompilerHost() throws immediately ("Cannot read properties of undefined
+  // (reading 'useCaseSensitiveFileNames')") before anything is compiled or written out -
+  // which is why output and the compiled-JS box were showing up empty.
+  var output = '';
+  var host = {
+    getSourceFile: function (name) {
+      if (name === fileName) return snippetSourceFile;
+      if (name === libFileName) return libSourceFile;
+      return undefined;
+    },
+    getDefaultLibFileName: function () { return libFileName; },
+    writeFile: function (name, text) { output += text; },
+    getCurrentDirectory: function () { return ""; },
+    getCanonicalFileName: function (name) { return name; },
+    useCaseSensitiveFileNames: function () { return true; },
+    getNewLine: function () { return "\n"; },
+    fileExists: function (name) { return name === fileName || name === libFileName; },
+    readFile: function (name) {
+      if (name === fileName) return source;
+      if (name === libFileName) return __TS_MINIMAL_LIB__;
+      return undefined;
+    },
+    directoryExists: function () { return true; },
+    getDirectories: function () { return []; }
+  };
+
+  var diagnostics = [];
+  try {
+    var program = ts.createProgram([fileName, libFileName], options, host);
+    var emitResult = program.emit(program.getSourceFile(fileName));
+    diagnostics = ts.getPreEmitDiagnostics(program)
+      .concat(emitResult.diagnostics)
+      .filter(function (d) { return d.file && d.file.fileName === fileName; });
+  } catch (e) {
+    return { output: '', diagnostics: [], crash: e.message };
+  }
+
+  return { output: output, diagnostics: diagnostics };
+}
+
+function runAllTsBlocks() {
+  var blocks = document.querySelectorAll('script[type="text/ts-runner"]');
+  blocks.forEach(function (block) {
+    var outId = block.getAttribute('data-out');
+    var jsPreId = block.getAttribute('data-jsout');
+    var errId = block.getAttribute('data-err');
+    var source = block.textContent;
+    var outputDiv = outId ? document.getElementById(outId) : null;
+    var errDiv = errId ? document.getElementById(errId) : null;
+    var jsPre = jsPreId ? document.getElementById(jsPreId) : null;
+
+    if (errDiv) errDiv.style.display = 'none';
+
+    var result = compileAndCheck(source);
+    var diagnosticsText = '';
+
+    if (result.crash) {
+      diagnosticsText = 'Compiler crashed: ' + result.crash;
+    } else if (result.diagnostics && result.diagnostics.length > 0) {
+      diagnosticsText = result.diagnostics.map(function (d) {
+        var msg = ts.flattenDiagnosticMessageText(d.messageText, '\n');
+        if (d.file && d.start !== undefined) {
+          var pos = d.file.getLineAndCharacterOfPosition(d.start);
+          return 'Line ' + (pos.line + 1) + ', Col ' + (pos.character + 1) + ': ' + msg;
+        }
+        return msg;
+      }).join('\n');
+    }
+
+    if (jsPre) {
+      jsPre.textContent = (result.output || '').trim();
+    }
+
+    if (diagnosticsText && errDiv) {
+      errDiv.style.display = 'block';
+      errDiv.textContent = diagnosticsText;
+    }
+
+    if (outputDiv) {
+      if (diagnosticsText) {
+        outputDiv.textContent = '(compiler error above - not run)';
+      } else if (result.output) {
+        // Write output live as each console.log/error/warn call happens, instead of buffering
+        // into an array and flushing once - examples using setTimeout/Promises/async-await log
+        // AFTER this function call already returns, so a one-time flush would leave the box
+        // permanently empty for any asynchronous example.
+        outputDiv.textContent = '';
+        var appendLine = function (prefix, args) {
+          var line = prefix + Array.prototype.slice.call(args).map(String).join(' ');
+          outputDiv.textContent += (outputDiv.textContent ? '\n' : '') + line;
+        };
+        var fakeConsole = {
+          log: function () { appendLine('', arguments); },
+          error: function () { appendLine('Error: ', arguments); },
+          warn: function () { appendLine('Warning: ', arguments); }
+        };
+        try {
+          var runner = new Function('console', 'window', 'document', result.output + '\n//# sourceURL=snippet.js');
+          runner(fakeConsole, window, document);
+        } catch (e) {
+          appendLine('Runtime error: ', [e.message]);
+        }
+      }
+    }
+  });
+}
+
+function toggleJs(id, btn) {
+  var el = document.getElementById(id);
+  if (el.style.display === 'none' || !el.style.display) {
+    el.style.display = 'block';
+    btn.textContent = 'Hide compiled JavaScript \u25B2';
+  } else {
+    el.style.display = 'none';
+    btn.textContent = 'Show compiled JavaScript \u25BC';
+  }
+}
+
+if (window.ts) {
+  runAllTsBlocks();
+} else {
+  window.addEventListener('load', function () {
+    setTimeout(runAllTsBlocks, 50);
+  });
+}
+</script>
+
+</body>
+</html>

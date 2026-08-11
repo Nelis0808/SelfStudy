@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pandas Learning Guide - Homepage</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#150458; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#150458; border-bottom: 3px solid #e70488; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #150458; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#f1eefc; border-left:4px solid #150458; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #e70488; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 13px; min-height: 20px; overflow-x:auto; }
+    .output:before { content: "Expected output (from running this in a real Python + pandas environment):"; display:block; font-family:Arial; font-weight:bold; color:#e70488; margin-bottom:6px; white-space:normal; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+    .py-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#150458; color:#fff; }
+    pre.py-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #150458; }
+    .toprule { background:#fff3f8; border-left:4px solid #e70488; padding:10px 14px; margin-bottom:20px; }
+
+    ul { font-size:16px; }
+    li { margin-bottom:6px; }
+</style>
+</head>
+<body>
+<h1>Pandas Learning Guide</h1>
+<p class="intro">A short, simple, comment-heavy pandas reference &mdash; one topic per file, based on the topic list at
+  <a href="https://www.w3schools.com/python/pandas/default.asp" target="_blank" rel="noopener">w3schools.com/python/pandas</a>.</p>
+
+<div class="toprule">
+  <b>How this guide is different from the JavaScript/TypeScript/JSON guides:</b> pandas is a Python library, and Python can't run
+  natively inside a static HTML file the way JavaScript can (running it live in-browser would require a very large WebAssembly Python
+  distribution, which isn't a good fit for a simple, self-contained guide). So instead, every example below shows real Python + pandas
+  code, and the output shown underneath it is the <b>genuine, actually-verified result</b> &mdash; each snippet was really run in a real
+  Python + pandas environment while this guide was built, not guessed or hand-written. Copy any example into your own Python environment
+  (with <code class="inline">pip install pandas</code>) and it will produce exactly the output shown.
+</div>
+
+<h2>All Topics</h2>
+<ul>
+    <li><a href="pandas_01_introduction.html">Pandas Introduction</a></li>
+    <li><a href="pandas_02_getting_started.html">Pandas Getting Started</a></li>
+    <li><a href="pandas_03_series.html">Pandas Series</a></li>
+    <li><a href="pandas_04_dataframes.html">Pandas DataFrames</a></li>
+    <li><a href="pandas_05_read_csv.html">Pandas Read CSV</a></li>
+    <li><a href="pandas_06_read_json.html">Pandas Read JSON</a></li>
+    <li><a href="pandas_07_analyzing_data.html">Pandas Analyzing Data</a></li>
+    <li><a href="pandas_08_cleaning_empty_cells.html">Cleaning: Empty Cells</a></li>
+    <li><a href="pandas_09_cleaning_wrong_format.html">Cleaning: Wrong Format</a></li>
+    <li><a href="pandas_10_cleaning_wrong_data.html">Cleaning: Wrong Data</a></li>
+    <li><a href="pandas_11_removing_duplicates.html">Removing Duplicates</a></li>
+    <li><a href="pandas_12_correlations.html">Pandas Correlations</a></li>
+    <li><a href="pandas_13_plotting.html">Pandas Plotting</a></li>
+</ul>
+
+<footer>
+  Total files: 13 topic pages + homepage.<br>
+  Based on the topic list at <a href="https://www.w3schools.com/python/pandas/default.asp" target="_blank" rel="noopener">w3schools.com/python/pandas</a>.
+</footer>
+</body>
+</html>

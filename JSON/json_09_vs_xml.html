@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JSON vs XML - JSON Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#c9862a; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#c9862a; border-bottom: 3px solid #c9862a; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #c9862a; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#fbf1e3; border-left:4px solid #c9862a; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #c9862a; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+    .output:before { content: "Page output:"; display:block; font-family:Arial; font-weight:bold; color:#c9862a; margin-bottom:6px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+    .json-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#c9862a; color:#fff; }
+    pre.json-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #c9862a; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>JSON vs XML</h1>
+<p class="intro">XML was the previous standard for exchanging structured data on the web. JSON is now far more common, mainly because it's more compact and parses directly into native JavaScript objects and arrays with a single function call.</p>
+<!-- The same data, JSON vs XML: XML was the older standard for the same job. JSON is shorter, maps directly onto JS objects/arrays, and needs no extra library to parse - which is why it largely replaced XML for web APIs. -->
+<h2>The same data, JSON vs XML</h2>
+<p class="explain">XML was the older standard for the same job. JSON is shorter, maps directly onto JS objects/arrays, and needs no extra library to parse - which is why it largely replaced XML for web APIs.</p>
+<div class="note"><b>Note:</b> Both describe the same data. JSON.parse() is a single built-in function call; parsing XML needs a separate parser (like DOMParser) and generally more code to read the result.</div>
+<pre><code>let jsonVersion = '{"employee":{"name":"Ada","age":36}}';
+
+let xmlVersionAsText =
+  "&lt;employee&gt;&lt;name&gt;Ada&lt;/name&gt;&lt;age&gt;36&lt;/age&gt;&lt;/employee&gt;";
+
+document.getElementById("OUT_ID").innerHTML =
+  "JSON (" + jsonVersion.length + " chars): " + jsonVersion + "&lt;br&gt;&lt;br&gt;" +
+  "XML (" + xmlVersionAsText.length + " chars): " + xmlVersionAsText;</code></pre>
+<div id="out_vsxml_1" class="output"></div>
+<script>
+let jsonVersion = '{"employee":{"name":"Ada","age":36}}';
+
+let xmlVersionAsText =
+  "<employee><name>Ada</name><age>36</age></employee>";
+
+document.getElementById("out_vsxml_1").innerHTML =
+  "JSON (" + jsonVersion.length + " chars): " + jsonVersion + "<br><br>" +
+  "XML (" + xmlVersionAsText.length + " chars): " + xmlVersionAsText;
+</script>
+<footer>
+  Part of the flat-file JSON learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/js/js_json_intro.asp" target="_blank" rel="noopener">w3schools.com/js/js_json_intro.asp</a>.<br>
+  <a href="homepage.html">Back to Homepage</a>
+</footer>
+</body>
+</html>
