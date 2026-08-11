@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Node.js Get Started - Node.js Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#2e6e42; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#2e6e42; border-bottom: 3px solid #83cd29; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #2e6e42; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef7ea; border-left:4px solid #2e6e42; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #83cd29; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 13px; min-height: 20px; overflow-x:auto; }
+    .output:before { content: "Actual output (this exact code was really run in a Node.js process to produce this):"; display:block; font-family:Arial; font-weight:bold; color:#2e6e42; margin-bottom:6px; white-space:normal; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+    .js-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#2e6e42; color:#fff; }
+    pre.js-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #2e6e42; }
+    .filename { display:inline-block; font-family: Consolas, monospace; font-size:12px; color:#555; margin-bottom:4px; }
+    .toprule { background:#eef7ea; border-left:4px solid #83cd29; padding:10px 14px; margin-bottom:20px; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>Node.js Get Started</h1>
+<p class="intro">Getting started with Node.js means installing it once from nodejs.org, then running .js files directly from a terminal with the node command &mdash; no browser, no HTML page, no build step required for simple scripts.</p>
+<!-- Your first Node.js file: Save this in a file, then run it from a terminal with node myfirst.js. There's no browser, no HTML page needed - Node.js executes the file directly. -->
+<h2>Your first Node.js file</h2>
+<p class="explain">Save this in a file, then run it from a terminal with node myfirst.js. There's no browser, no HTML page needed - Node.js executes the file directly.</p>
+<div class="note"><b>Note:</b> To actually try this yourself: install Node.js from nodejs.org, save the code above as myfirst.js, then run `node myfirst.js` in a terminal.</div>
+<span class="js-label">JavaScript (Node.js)</span>
+<div class="filename">myfirst.js</div>
+<pre class="js-code"><code>// myfirst.js
+console.log("Hello World!");</code></pre>
+<div class="output">Hello World!</div>
+<!-- Checking your Node.js version: process.version tells you which Node.js version is running - useful for confirming your install worked, and for troubleshooting version-specific behaviour. -->
+<h2>Checking your Node.js version</h2>
+<p class="explain">process.version tells you which Node.js version is running - useful for confirming your install worked, and for troubleshooting version-specific behaviour.</p>
+<div class="note"><b>Note:</b> From a terminal, you can also just run `node --version` directly, without writing a script file at all.</div>
+<span class="js-label">JavaScript (Node.js)</span>
+<pre class="js-code"><code>console.log("Node.js version:", process.version);
+console.log("Node.js is running the JavaScript language, plus extra built-in modules");
+console.log("that only make sense outside a browser - like 'fs' for files and 'http' for servers.");</code></pre>
+<div class="output">Node.js version: v22.22.2
+Node.js is running the JavaScript language, plus extra built-in modules
+that only make sense outside a browser - like 'fs' for files and 'http' for servers.</div>
+<footer>
+  Part of the flat-file Node.js learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/nodejs/" target="_blank" rel="noopener">w3schools.com/nodejs</a>.<br>
+  <a href="homepage.html">Back to Homepage</a>
+</footer>
+</body>
+</html>

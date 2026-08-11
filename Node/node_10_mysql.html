@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Node.js MySQL - Node.js Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#2e6e42; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#2e6e42; border-bottom: 3px solid #83cd29; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #2e6e42; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef7ea; border-left:4px solid #2e6e42; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #83cd29; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 13px; min-height: 20px; overflow-x:auto; }
+    .output:before { content: "Actual output (this exact code was really run in a Node.js process to produce this):"; display:block; font-family:Arial; font-weight:bold; color:#2e6e42; margin-bottom:6px; white-space:normal; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+    .js-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#2e6e42; color:#fff; }
+    pre.js-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #2e6e42; }
+    .filename { display:inline-block; font-family: Consolas, monospace; font-size:12px; color:#555; margin-bottom:4px; }
+    .toprule { background:#eef7ea; border-left:4px solid #83cd29; padding:10px 14px; margin-bottom:20px; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>Node.js MySQL</h1>
+<p class="intro">Most real backends need to talk to a database. This page shows the standard shape of that code as reference, since it needs a real, running MySQL server to actually connect to.</p>
+<!-- Querying a MySQL database: Node.js talks to MySQL (and most other databases) through an npm package - mysql2 is the standard choice today. The pattern is always the same: connect, then run queries with a callback (or Promises/async-await with mysql2's promise API). -->
+<h2>Querying a MySQL database</h2>
+<p class="explain">Node.js talks to MySQL (and most other databases) through an npm package - mysql2 is the standard choice today. The pattern is always the same: connect, then run queries with a callback (or Promises/async-await with mysql2's promise API).</p>
+<div class="refnote">This example needs a real running MySQL server with a database and table already created, which this self-contained guide can't provide. It is shown as realistic reference code, commented in detail, so you can see exactly how it fits together - but there is no live output to show without that infrastructure.</div>
+<div class="note"><b>Note:</b> Install with: npm install mysql2. The same overall pattern (connect, then query) is used for other databases too, like PostgreSQL or MongoDB, just with a different npm package.</div>
+<span class="js-label">JavaScript (Node.js)</span>
+<pre class="js-code"><code>// Needs a real MySQL server running somewhere, plus the mysql2 package installed from npm.
+
+const mysql = require("mysql2");
+
+const con = mysql.createConnection({
+  host: "localhost",
+  user: "root",
+  password: "yourpassword",
+  database: "mydb"
+});
+
+con.connect((err) =&gt; {
+  if (err) throw err;
+  console.log("Connected to MySQL!");
+
+  con.query("SELECT * FROM customers", (err, result) =&gt; {
+    if (err) throw err;
+    console.log(result);
+  });
+});</code></pre>
+<footer>
+  Part of the flat-file Node.js learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/nodejs/" target="_blank" rel="noopener">w3schools.com/nodejs</a>.<br>
+  <a href="homepage.html">Back to Homepage</a>
+</footer>
+</body>
+</html>

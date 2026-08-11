@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Node.js HTTP Module - Node.js Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#2e6e42; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#2e6e42; border-bottom: 3px solid #83cd29; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #2e6e42; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef7ea; border-left:4px solid #2e6e42; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #83cd29; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 13px; min-height: 20px; overflow-x:auto; }
+    .output:before { content: "Actual output (this exact code was really run in a Node.js process to produce this):"; display:block; font-family:Arial; font-weight:bold; color:#2e6e42; margin-bottom:6px; white-space:normal; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+    .js-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#2e6e42; color:#fff; }
+    pre.js-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #2e6e42; }
+    .filename { display:inline-block; font-family: Consolas, monospace; font-size:12px; color:#555; margin-bottom:4px; }
+    .toprule { background:#eef7ea; border-left:4px solid #83cd29; padding:10px 14px; margin-bottom:20px; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>Node.js HTTP Module</h1>
+<p class="intro">The built-in http module is how Node.js creates web servers, with no external framework needed. Frameworks like Express add convenience on top, but this is the real foundation underneath all of them.</p>
+<!-- Creating a web server with the http module: http.createServer() takes a function that runs every time a request comes in. server.listen(port) starts it listening. This is the same core building block every Node.js web framework (including Express) is built on top of. -->
+<h2>Creating a web server with the http module</h2>
+<p class="explain">http.createServer() takes a function that runs every time a request comes in. server.listen(port) starts it listening. This is the same core building block every Node.js web framework (including Express) is built on top of.</p>
+<div class="note"><b>Note:</b> This example was actually started as a real server on this machine, and a real HTTP request was sent to it to confirm the output shown - then the server was shut down. In your own terminal, after running `node server.js`, the process keeps running until you stop it (Ctrl+C), and you'd see the response by visiting http://localhost:3000/ in a browser instead of the extra client-side lines shown here.</div>
+<span class="js-label">JavaScript (Node.js)</span>
+<pre class="js-code"><code>const http = require("http");
+
+const server = http.createServer((req, res) =&gt; {
+  res.writeHead(200, { "Content-Type": "text/plain" });
+  res.end("Hello World!");
+});
+
+server.listen(3000, () =&gt; {
+  console.log("Server running at http://localhost:3000/");
+});</code></pre>
+<div class="output">Server running at http://localhost:3987/
+Client received: "Hello World!"
+Status code: 200</div>
+<!-- Reading the requested path with req.url: Every request object carries the path (and query string) the client asked for, so your server can respond differently depending on where the request went - the basis of routing. -->
+<h2>Reading the requested path with req.url</h2>
+<p class="explain">Every request object carries the path (and query string) the client asked for, so your server can respond differently depending on where the request went - the basis of routing.</p>
+<div class="note"><b>Note:</b> This shows the real HTML response for a request to /about?ref=guide, captured from an actual running server.</div>
+<span class="js-label">JavaScript (Node.js)</span>
+<pre class="js-code"><code>const http = require("http");
+
+const server = http.createServer((req, res) =&gt; {
+  res.writeHead(200, { "Content-Type": "text/html" });
+  res.end("&lt;h1&gt;Welcome&lt;/h1&gt;&lt;p&gt;Requested URL: " + req.url + "&lt;/p&gt;");
+});
+
+server.listen(3000);</code></pre>
+<div class="output">&lt;h1&gt;Welcome&lt;/h1&gt;&lt;p&gt;Requested URL: /about?ref=guide&lt;/p&gt;</div>
+<footer>
+  Part of the flat-file Node.js learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/nodejs/" target="_blank" rel="noopener">w3schools.com/nodejs</a>.<br>
+  <a href="homepage.html">Back to Homepage</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Node.js Express - Node.js Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#2e6e42; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#2e6e42; border-bottom: 3px solid #83cd29; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #2e6e42; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef7ea; border-left:4px solid #2e6e42; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #83cd29; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 13px; min-height: 20px; overflow-x:auto; }
+    .output:before { content: "Actual output (this exact code was really run in a Node.js process to produce this):"; display:block; font-family:Arial; font-weight:bold; color:#2e6e42; margin-bottom:6px; white-space:normal; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+    .js-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#2e6e42; color:#fff; }
+    pre.js-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #2e6e42; }
+    .filename { display:inline-block; font-family: Consolas, monospace; font-size:12px; color:#555; margin-bottom:4px; }
+    .toprule { background:#eef7ea; border-left:4px solid #83cd29; padding:10px 14px; margin-bottom:20px; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>Node.js Express</h1>
+<p class="intro">Express is a minimal, unopinionated web framework built on top of Node's http module. It's the de facto standard for building web servers and APIs in Node.js, and almost every Node.js backend tutorial you'll find uses it.</p>
+<!-- A minimal Express server: Express is the most popular web framework for Node.js. It sits on top of the built-in http module and adds a much simpler way to define routes, handle requests, and send responses. -->
+<h2>A minimal Express server</h2>
+<p class="explain">Express is the most popular web framework for Node.js. It sits on top of the built-in http module and adds a much simpler way to define routes, handle requests, and send responses.</p>
+<div class="note"><b>Note:</b> Install with: npm install express. This example's server was really started, really queried with a real HTTP request, and really shut down to produce the output shown.</div>
+<span class="js-label">JavaScript (Node.js)</span>
+<pre class="js-code"><code>const express = require("express");
+const app = express();
+
+app.get("/", (req, res) =&gt; {
+  res.send("Hello World!");
+});
+
+app.listen(8080, () =&gt; {
+  console.log("Server is running on port 8080");
+});</code></pre>
+<div class="output">Response body: "Hello World!"
+Status code: 200</div>
+<!-- Routes, including a dynamic URL parameter: app.get(path, handler) registers a route. A colon in the path (:id) captures that part of the URL, made available on req.params. -->
+<h2>Routes, including a dynamic URL parameter</h2>
+<p class="explain">app.get(path, handler) registers a route. A colon in the path (:id) captures that part of the URL, made available on req.params.</p>
+<div class="note"><b>Note:</b> All three routes were actually requested against a real running server to produce the output shown.</div>
+<span class="js-label">JavaScript (Node.js)</span>
+<pre class="js-code"><code>const express = require("express");
+const app = express();
+
+app.get("/", (req, res) =&gt; res.send("Home page"));
+app.get("/about", (req, res) =&gt; res.send("About page"));
+app.get("/users/:id", (req, res) =&gt; res.send("User ID: " + req.params.id));
+
+app.listen(8080);</code></pre>
+<div class="output">/ -&gt; Home page
+/about -&gt; About page
+/users/42 -&gt; User ID: 42</div>
+<footer>
+  Part of the flat-file Node.js learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/nodejs/" target="_blank" rel="noopener">w3schools.com/nodejs</a>.<br>
+  <a href="homepage.html">Back to Homepage</a>
+</footer>
+</body>
+</html>

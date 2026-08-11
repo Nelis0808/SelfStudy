@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Node.js File System - Node.js Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#2e6e42; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#2e6e42; border-bottom: 3px solid #83cd29; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #2e6e42; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef7ea; border-left:4px solid #2e6e42; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #83cd29; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 13px; min-height: 20px; overflow-x:auto; }
+    .output:before { content: "Actual output (this exact code was really run in a Node.js process to produce this):"; display:block; font-family:Arial; font-weight:bold; color:#2e6e42; margin-bottom:6px; white-space:normal; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+    .js-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#2e6e42; color:#fff; }
+    pre.js-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #2e6e42; }
+    .filename { display:inline-block; font-family: Consolas, monospace; font-size:12px; color:#555; margin-bottom:4px; }
+    .toprule { background:#eef7ea; border-left:4px solid #83cd29; padding:10px 14px; margin-bottom:20px; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>Node.js File System</h1>
+<p class="intro">The fs module gives Node.js direct read/write access to the file system &mdash; one of the clearest examples of something JavaScript can do outside a browser that it fundamentally cannot do inside one.</p>
+<!-- Writing and reading a file: The built-in fs (File System) module can create, read, update, and delete files directly from your code - something a browser page is never allowed to do for security reasons. -->
+<h2>Writing and reading a file</h2>
+<p class="explain">The built-in fs (File System) module can create, read, update, and delete files directly from your code - something a browser page is never allowed to do for security reasons.</p>
+<span class="js-label">JavaScript (Node.js)</span>
+<pre class="js-code"><code>const fs = require("fs");
+
+fs.writeFileSync("greeting.txt", "Hello Node.js!");
+const contents = fs.readFileSync("greeting.txt", "utf8");
+console.log(contents);</code></pre>
+<div class="output">Hello Node.js!</div>
+<!-- The asynchronous version: Most fs methods come in two forms: a synchronous one (readFileSync, ending in Sync) that blocks until done, and an asynchronous one (readFile) that takes a callback and lets other code keep running in the meantime. Real applications almost always prefer the async form. -->
+<h2>The asynchronous version</h2>
+<p class="explain">Most fs methods come in two forms: a synchronous one (readFileSync, ending in Sync) that blocks until done, and an asynchronous one (readFile) that takes a callback and lets other code keep running in the meantime. Real applications almost always prefer the async form.</p>
+<div class="note"><b>Note:</b> fs.appendFile is asynchronous - notice the console.log with the final file contents happens inside its callback, only once the append has actually finished.</div>
+<span class="js-label">JavaScript (Node.js)</span>
+<pre class="js-code"><code>const fs = require("fs");
+
+fs.writeFileSync("greeting.txt", "Hello Node.js!");
+
+fs.appendFile("greeting.txt", "\nAppended a second line.", (err) =&gt; {
+  if (err) throw err;
+  console.log(fs.readFileSync("greeting.txt", "utf8"));
+});</code></pre>
+<div class="output">Hello Node.js!
+Appended a second line.</div>
+<!-- Deleting a file: fs.unlinkSync() (or the async fs.unlink()) removes a file. existsSync() is a quick way to check whether a file is there before trying to work with it. -->
+<h2>Deleting a file</h2>
+<p class="explain">fs.unlinkSync() (or the async fs.unlink()) removes a file. existsSync() is a quick way to check whether a file is there before trying to work with it.</p>
+<span class="js-label">JavaScript (Node.js)</span>
+<pre class="js-code"><code>const fs = require("fs");
+
+fs.writeFileSync("greeting.txt", "temporary file");
+console.log("Exists before delete:", fs.existsSync("greeting.txt"));
+
+fs.unlinkSync("greeting.txt");
+console.log("Exists after delete:", fs.existsSync("greeting.txt"));</code></pre>
+<div class="output">Exists before delete: true
+Exists after delete: false</div>
+<footer>
+  Part of the flat-file Node.js learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/nodejs/" target="_blank" rel="noopener">w3schools.com/nodejs</a>.<br>
+  <a href="homepage.html">Back to Homepage</a>
+</footer>
+</body>
+</html>

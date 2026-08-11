@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Node.js Events - Node.js Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#2e6e42; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#2e6e42; border-bottom: 3px solid #83cd29; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #2e6e42; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef7ea; border-left:4px solid #2e6e42; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #83cd29; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 13px; min-height: 20px; overflow-x:auto; }
+    .output:before { content: "Actual output (this exact code was really run in a Node.js process to produce this):"; display:block; font-family:Arial; font-weight:bold; color:#2e6e42; margin-bottom:6px; white-space:normal; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+    .js-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#2e6e42; color:#fff; }
+    pre.js-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #2e6e42; }
+    .filename { display:inline-block; font-family: Consolas, monospace; font-size:12px; color:#555; margin-bottom:4px; }
+    .toprule { background:#eef7ea; border-left:4px solid #83cd29; padding:10px 14px; margin-bottom:20px; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>Node.js Events</h1>
+<p class="intro">A lot of Node.js's built-in modules communicate through events rather than direct function calls. Understanding the events module makes it much easier to understand how http, streams, and many npm packages actually behave under the hood.</p>
+<!-- Listening for and emitting custom events: Node.js is built around events: the http module emits a 'request' event for every incoming request, fs can emit events while reading a stream, and you can define your own with the built-in events module. -->
+<h2>Listening for and emitting custom events</h2>
+<p class="explain">Node.js is built around events: the http module emits a 'request' event for every incoming request, fs can emit events while reading a stream, and you can define your own with the built-in events module.</p>
+<span class="js-label">JavaScript (Node.js)</span>
+<pre class="js-code"><code>const EventEmitter = require("events");
+const emitter = new EventEmitter();
+
+emitter.on("greet", (name) =&gt; {
+  console.log("Hello, " + name + "!");
+});
+
+emitter.emit("greet", "Ada");
+emitter.emit("greet", "Grace");</code></pre>
+<div class="output">Hello, Ada!
+Hello, Grace!</div>
+<!-- Multiple listeners on the same event: You can attach more than one listener to the same event name - every one of them runs, in the order they were registered, whenever that event fires. -->
+<h2>Multiple listeners on the same event</h2>
+<p class="explain">You can attach more than one listener to the same event name - every one of them runs, in the order they were registered, whenever that event fires.</p>
+<span class="js-label">JavaScript (Node.js)</span>
+<pre class="js-code"><code>const EventEmitter = require("events");
+const emitter = new EventEmitter();
+
+emitter.on("order", (item, quantity) =&gt; {
+  console.log("Order received: " + quantity + "x " + item);
+});
+emitter.on("order", (item, quantity) =&gt; {
+  console.log("Sending confirmation email for " + item);
+});
+
+emitter.emit("order", "Coffee Mug", 2);</code></pre>
+<div class="output">Order received: 2x Coffee Mug
+Sending confirmation email for Coffee Mug</div>
+<footer>
+  Part of the flat-file Node.js learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/nodejs/" target="_blank" rel="noopener">w3schools.com/nodejs</a>.<br>
+  <a href="homepage.html">Back to Homepage</a>
+</footer>
+</body>
+</html>

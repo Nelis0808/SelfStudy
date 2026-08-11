@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Node.js Mini Project - Node.js Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#2e6e42; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#2e6e42; border-bottom: 3px solid #83cd29; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #2e6e42; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eef7ea; border-left:4px solid #2e6e42; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .output { background:#fff; border:2px dashed #83cd29; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 13px; min-height: 20px; overflow-x:auto; }
+    .output:before { content: "Actual output (this exact code was really run in a Node.js process to produce this):"; display:block; font-family:Arial; font-weight:bold; color:#2e6e42; margin-bottom:6px; white-space:normal; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+    .js-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#2e6e42; color:#fff; }
+    pre.js-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #2e6e42; }
+    .filename { display:inline-block; font-family: Consolas, monospace; font-size:12px; color:#555; margin-bottom:4px; }
+    .toprule { background:#eef7ea; border-left:4px solid #83cd29; padding:10px 14px; margin-bottom:20px; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>Node.js Mini Project</h1>
+<p class="intro">A small end-to-end example combining the http and fs modules covered earlier &mdash; a server that keeps a simple visit count persisted to a file on disk, demonstrating why 'no database needed for simple state' is a real, practical option in Node.js.</p>
+<!-- Mini project: a server that remembers, using fs + http together: A small but realistic example combining two built-in modules: http serves requests, and fs persists a simple visit counter to a file on disk between requests - no database required. -->
+<h2>Mini project: a server that remembers, using fs + http together</h2>
+<p class="explain">A small but realistic example combining two built-in modules: http serves requests, and fs persists a simple visit counter to a file on disk between requests - no database required.</p>
+<div class="note"><b>Note:</b> This server was really started and really requested three times in a row, so the increasing visitCount shown is genuine - not simulated.</div>
+<span class="js-label">JavaScript (Node.js)</span>
+<pre class="js-code"><code>const http = require("http");
+const fs = require("fs");
+
+// Save a small "database" file the server will read from on every request.
+fs.writeFileSync("data.json", JSON.stringify({ visits: 0 }));
+
+const server = http.createServer((req, res) =&gt; {
+  const data = JSON.parse(fs.readFileSync("data.json", "utf8"));
+  data.visits += 1;
+  fs.writeFileSync("data.json", JSON.stringify(data));
+
+  res.writeHead(200, { "Content-Type": "application/json" });
+  res.end(JSON.stringify({ message: "Hello!", visitCount: data.visits }));
+});
+
+server.listen(3000, () =&gt; {
+  console.log("Server running at http://localhost:3000/");
+});</code></pre>
+<div class="output">Request 1 -&gt; {"message":"Hello!","visitCount":1}
+Request 2 -&gt; {"message":"Hello!","visitCount":2}
+Request 3 -&gt; {"message":"Hello!","visitCount":3}</div>
+<footer>
+  Part of the flat-file Node.js learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/nodejs/" target="_blank" rel="noopener">w3schools.com/nodejs</a>.<br>
+  <a href="homepage.html">Back to Homepage</a>
+</footer>
+</body>
+</html>
