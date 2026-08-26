@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<title>Lists, Dicts &amp; Sets - Python Basics Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#306998; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#306998; border-bottom: 3px solid #e0a800; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #306998; padding-left:10px; }
+    h3 { color:#2c3e50; margin-top:22px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eaf1f7; border-left:4px solid #306998; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; line-height:1.5; }
+    pre code { white-space:pre; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; color:#111; }
+    .output { background:#fff; border:2px dashed #e0a800; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 13px; min-height: 20px; overflow-x:auto; }
+    .output:before { content: "Verwachte output (echt uitgevoerd in een Python-omgeving):"; display:block; font-family:Arial; font-weight:bold; color:#8a6d00; margin-bottom:6px; white-space:normal; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .py-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#306998; color:#fff; }
+    .bash-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#444; color:#fff; }
+    .file-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#555; color:#fff; }
+    pre.py-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #306998; }
+    pre.bash-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #444; }
+    pre.file-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #555; background:#1f2329; }
+    .toprule { background:#fff8e6; border-left:4px solid #e0a800; padding:10px 14px; margin-bottom:20px; }
+    .important { background:#fdeaea; border-left:5px solid #d9534f; padding:10px 14px; margin:14px 0; }
+    ul { font-size:16px; }
+    li { margin-bottom:6px; }
+    .compare { display:flex; gap:14px; margin:14px 0; flex-wrap:wrap; }
+    .compare-box { flex:1; min-width:260px; border-radius:6px; padding:12px 14px; border:2px solid; }
+    .compare-box.a { border-color:#306998; background:#eaf1f7; }
+    .compare-box.b { border-color:#e0a800; background:#fff8e6; }
+    .compare-box h4 { margin-top:0; margin-bottom:8px; }
+    .compare-box ul { margin:0; padding-left:18px; font-size:14px; }
+    .compare-box li { margin-bottom:4px; }
+    table.diff { width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; }
+    table.diff th, table.diff td { border:1px solid #ccc; padding:8px 10px; text-align:left; }
+    table.diff th { background:#306998; color:#fff; }
+    table.diff tr:nth-child(even) { background:#f1f5f9; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>Lists, Dicts &amp; Sets</h1>
+<p class="intro">De drie meest gebruikte ingebouwde containers &mdash; elk geoptimaliseerd voor een ander doel, en elk met hun eigen veelgebruikte operaties.</p>
+<!--  -->
+<h2>List vs Dict vs Set</h2>
+<table class="diff">
+<tr><th>Type</th><th>Volgorde?</th><th>Duplicaten?</th><th>Toegang via</th><th>Beste voor</th></tr>
+<tr><td><code class="inline">list</code></td><td>Ja</td><td>Ja</td><td>Index (0, 1, 2&hellip;)</td><td>Een geordende reeks items</td></tr>
+<tr><td><code class="inline">dict</code></td><td>Ja (invoegvolgorde)</td><td>Keys moeten uniek zijn</td><td>Key</td><td>Waarden opzoeken via een naam/key</td></tr>
+<tr><td><code class="inline">set</code></td><td>Nee</td><td>Nee (verwijdert ze automatisch)</td><td>Alleen membership-check</td><td>Uniciteit &amp; snelle "zit X hierin?"-checks</td></tr>
+</table>
+<!-- List operators -->
+<h2>List: append, extend en meer</h2>
+<p class="explain"><code class="inline">append()</code> voegt precies 1 item toe. <code class="inline">extend()</code> voegt de items van een andere lijst toe (niet de lijst zelf als 1 item). <code class="inline">remove()</code> verwijdert op waarde, <code class="inline">pop()</code> haalt een item eruit én geeft het terug.</p>
+<span class="py-label">Python</span>
+<pre class="py-code"><code>fruits = ["apple", "banana"]
+
+fruits.append("cherry")       # voegt 1 item toe aan het einde
+fruits.extend(["date", "fig"]) # voegt meerdere items toe aan het einde
+print(fruits)
+
+fruits.remove("banana")       # verwijdert de eerste match
+last = fruits.pop()           # haalt het laatste item eruit en geeft het terug
+print(fruits, "| popped:", last)</code></pre>
+<div class="output">['apple', 'banana', 'cherry', 'date', 'fig']
+['apple', 'cherry', 'date'] | popped: fig</div>
+
+<!-- Dict operators -->
+<h2>Dict: [key], .get() en meer</h2>
+<p class="explain"><code class="inline">dict[key]</code> geeft een <code class="inline">KeyError</code> als de key niet bestaat. <code class="inline">dict.get(key, backup)</code> is veiliger: geen error, gewoon een terugval-waarde. <code class="inline">update()</code> voegt keys toe of overschrijft bestaande.</p>
+<span class="py-label">Python</span>
+<pre class="py-code"><code>prices = {"apple": 1.2, "banana": 0.6}
+
+print(prices["apple"])              # directe toegang, faalt als de key niet bestaat
+print(prices.get("cherry", 0.0))    # veilige toegang met een terugval-waarde
+
+prices.update({"cherry": 2.5, "apple": 1.5})  # voeg toe / overschrijf
+print(prices)
+print(list(prices.keys()))
+print(list(prices.values()))
+print(list(prices.items()))</code></pre>
+<div class="output">1.2
+0.0
+{'apple': 1.5, 'banana': 0.6, 'cherry': 2.5}
+['apple', 'banana', 'cherry']
+[1.5, 0.6, 2.5]
+[('apple', 1.5), ('banana', 0.6), ('cherry', 2.5)]</div>
+<div class="note"><b>Let op:</b> Gebruik <code class="inline">.get()</code> altijd wanneer een key misschien niet bestaat &mdash; dat voorkomt een crash.</div>
+
+<!-- Set operators -->
+<h2>Set: add, remove en de set-operatoren</h2>
+<p class="explain">Sets zijn vooral handig om te rekenen met verzamelingen: <code class="inline">|</code> (union), <code class="inline">&amp;</code> (intersection), <code class="inline">-</code> (difference) en <code class="inline">^</code> (symmetric difference).</p>
+<span class="py-label">Python</span>
+<pre class="py-code"><code>a = {"apple", "banana", "cherry"}
+b = {"banana", "cherry", "date"}
+
+a.add("elderberry")     # 1 item toevoegen
+a.discard("apple")      # verwijderen zonder fout als het niet bestaat
+print(a)
+
+print(a | b)   # union: alles uit beide sets
+print(a &amp; b)   # intersection: alleen wat in beide zit
+print(a - b)   # difference: wat alleen in a zit
+print(a ^ b)   # symmetric difference: wat NIET in beide zit</code></pre>
+<div class="output">{'cherry', 'banana', 'elderberry'}
+{'banana', 'elderberry', 'cherry', 'date'}
+{'cherry', 'banana'}
+{'elderberry'}
+{'date', 'elderberry'}</div>
+<div class="note"><b>Let op:</b> Sets hebben geen vaste volgorde &mdash; de volgorde in de output kan bij jou net anders zijn, dat is normaal.</div>
+
+<footer>
+  <a href="homepage.html">Terug naar Homepage</a>
+</footer>
+</body>
+</html>

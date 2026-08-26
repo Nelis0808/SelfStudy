@@ -1,0 +1,13 @@
+services:
+  app:
+    build: ./app
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis-data:/data   # named volume — Redis's data survives restarts
+
+volumes:
+  redis-data:

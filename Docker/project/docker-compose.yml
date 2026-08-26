@@ -1,0 +1,14 @@
+services:
+  api:
+    build:
+      # Build context is the REAL project folder, not this Docker/ folder.
+      context: ../../FastAPI/customer-service-api
+      dockerfile: ../../Docker/project/Dockerfile
+    container_name: customer-service-api
+    ports:
+      - "8000:8000"
+    volumes:
+      # Bind mount: edit code in FastAPI/customer-service-api/app on your
+      # machine, see it reflected without rebuilding (see lessons/04).
+      - ../../FastAPI/customer-service-api/app:/code/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload

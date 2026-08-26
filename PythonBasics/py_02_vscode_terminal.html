@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<title>VS Code &amp; Terminal: navigeren en locatie - Python Basics Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#306998; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#306998; border-bottom: 3px solid #e0a800; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #306998; padding-left:10px; }
+    h3 { color:#2c3e50; margin-top:22px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eaf1f7; border-left:4px solid #306998; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; line-height:1.5; }
+    pre code { white-space:pre; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; color:#111; }
+    .output { background:#fff; border:2px dashed #e0a800; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 13px; min-height: 20px; overflow-x:auto; }
+    .output:before { content: "Verwachte output (echt uitgevoerd in een Python-omgeving):"; display:block; font-family:Arial; font-weight:bold; color:#8a6d00; margin-bottom:6px; white-space:normal; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .py-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#306998; color:#fff; }
+    .bash-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#444; color:#fff; }
+    .file-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#555; color:#fff; }
+    pre.py-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #306998; }
+    pre.bash-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #444; }
+    pre.file-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #555; background:#1f2329; }
+    .toprule { background:#fff8e6; border-left:4px solid #e0a800; padding:10px 14px; margin-bottom:20px; }
+    .important { background:#fdeaea; border-left:5px solid #d9534f; padding:10px 14px; margin:14px 0; }
+    ul { font-size:16px; }
+    li { margin-bottom:6px; }
+    .compare { display:flex; gap:14px; margin:14px 0; flex-wrap:wrap; }
+    .compare-box { flex:1; min-width:260px; border-radius:6px; padding:12px 14px; border:2px solid; }
+    .compare-box.a { border-color:#306998; background:#eaf1f7; }
+    .compare-box.b { border-color:#e0a800; background:#fff8e6; }
+    .compare-box h4 { margin-top:0; margin-bottom:8px; }
+    .compare-box ul { margin:0; padding-left:18px; font-size:14px; }
+    .compare-box li { margin-bottom:4px; }
+    table.diff { width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; }
+    table.diff th, table.diff td { border:1px solid #ccc; padding:8px 10px; text-align:left; }
+    table.diff th { background:#306998; color:#fff; }
+    table.diff tr:nth-child(even) { background:#f1f5f9; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>VS Code &amp; Terminal: navigeren en locatie</h1>
+<p class="intro">Voordat je ook maar één commando (git, pip, python) kan draaien, moet je weten hoe je in de juiste map terechtkomt. Dit is de basis die de rest van deze guide als bekend aanneemt.</p>
+<!-- Why it matters -->
+<h2>Waarom dit zo belangrijk is</h2>
+<p class="explain">Commando's zoals <code class="inline">python main.py</code>, <code class="inline">pip install -r requirements.txt</code> of <code class="inline">git push</code> werken alleen goed als je terminal in de juiste map ("locatie") staat. Sta je in de verkeerde map, dan krijg je foutmeldingen als <code class="inline">No such file or directory</code> of <code class="inline">ModuleNotFoundError</code> &mdash; niet omdat je code fout is, maar omdat je ergens anders staat dan je denkt.</p>
+
+<!-- Where am I -->
+<h2>Waar sta ik nu? (pwd / cd)</h2>
+<p class="explain">Print je huidige locatie in de mappenstructuur.</p>
+<span class="bash-label">Shell</span>
+<pre class="bash-code"><code># macOS / Linux:
+pwd
+
+# Windows (Command Prompt of PowerShell):
+cd</code></pre>
+
+<!-- List contents -->
+<h2>Wat staat er in deze map? (ls / dir)</h2>
+<p class="explain">Toont alle bestanden en mappen op je huidige locatie.</p>
+<span class="bash-label">Shell</span>
+<pre class="bash-code"><code># macOS / Linux:
+ls
+
+# Windows:
+dir</code></pre>
+
+<!-- Move around -->
+<h2>Navigeren (cd)</h2>
+<p class="explain"><code class="inline">cd</code> staat voor "change directory" en werkt hetzelfde op elk besturingssysteem.</p>
+<span class="bash-label">Shell</span>
+<pre class="bash-code"><code>cd project        # ga de map 'project' in
+cd ..             # ga één map omhoog
+cd ../..          # ga twee mappen omhoog
+cd ~              # ga naar je home-map</code></pre>
+
+<!-- Relative vs absolute -->
+<h2>Relatieve vs absolute paden</h2>
+<p class="explain">Een <b>relatief</b> pad is ten opzichte van waar je nu staat (<code class="inline">cd src</code>). Een <b>absoluut</b> pad begint altijd op dezelfde plek, ongeacht waar je stond (<code class="inline">/Users/naam/project/src</code> op macOS/Linux, <code class="inline">C:\Users\naam\project\src</code> op Windows).</p>
+<div class="note"><b>Let op:</b> Gebruik in projecten zoveel mogelijk relatieve paden in je code &mdash; een absoluut pad werkt alleen op jouw eigen computer, niet bij een teamgenoot.</div>
+
+<!-- Opening in VS Code -->
+<h2>Een map openen in VS Code</h2>
+<p class="explain">Vanuit de terminal, terwijl je in de juiste map staat, opent <code class="inline">code .</code> die hele map direct in VS Code (de punt <code class="inline">.</code> betekent "deze map"). Andersom: de ingebouwde terminal van VS Code (<code class="inline">Ctrl+`</code>, of via het menu <i>Terminal &gt; New Terminal</i>) opent automatisch al in de map van je geopende project.</p>
+<span class="bash-label">Shell</span>
+<pre class="bash-code"><code>cd pad/naar/mijn-project
+code .</code></pre>
+
+<footer>
+  <a href="homepage.html">Terug naar Homepage</a>
+</footer>
+</body>
+</html>

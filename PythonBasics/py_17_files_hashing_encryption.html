@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<title>Files, Hashing &amp; Encryption - Python Basics Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#306998; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#306998; border-bottom: 3px solid #e0a800; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #306998; padding-left:10px; }
+    h3 { color:#2c3e50; margin-top:22px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eaf1f7; border-left:4px solid #306998; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; line-height:1.5; }
+    pre code { white-space:pre; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; color:#111; }
+    .output { background:#fff; border:2px dashed #e0a800; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 13px; min-height: 20px; overflow-x:auto; }
+    .output:before { content: "Verwachte output (echt uitgevoerd in een Python-omgeving):"; display:block; font-family:Arial; font-weight:bold; color:#8a6d00; margin-bottom:6px; white-space:normal; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .py-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#306998; color:#fff; }
+    .bash-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#444; color:#fff; }
+    .file-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#555; color:#fff; }
+    pre.py-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #306998; }
+    pre.bash-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #444; }
+    pre.file-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #555; background:#1f2329; }
+    .toprule { background:#fff8e6; border-left:4px solid #e0a800; padding:10px 14px; margin-bottom:20px; }
+    .important { background:#fdeaea; border-left:5px solid #d9534f; padding:10px 14px; margin:14px 0; }
+    ul { font-size:16px; }
+    li { margin-bottom:6px; }
+    .compare { display:flex; gap:14px; margin:14px 0; flex-wrap:wrap; }
+    .compare-box { flex:1; min-width:260px; border-radius:6px; padding:12px 14px; border:2px solid; }
+    .compare-box.a { border-color:#306998; background:#eaf1f7; }
+    .compare-box.b { border-color:#e0a800; background:#fff8e6; }
+    .compare-box h4 { margin-top:0; margin-bottom:8px; }
+    .compare-box ul { margin:0; padding-left:18px; font-size:14px; }
+    .compare-box li { margin-bottom:4px; }
+    table.diff { width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; }
+    table.diff th, table.diff td { border:1px solid #ccc; padding:8px 10px; text-align:left; }
+    table.diff th { background:#306998; color:#fff; }
+    table.diff tr:nth-child(even) { background:#f1f5f9; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>Files, Hashing &amp; Encryption</h1>
+<p class="intro">Drie verwante maar verschillende dingen: gewone bestanden lezen/schrijven, one-way hashing, en omkeerbare encryptie.</p>
+<!-- Reading and writing files -->
+<h2>Bestanden lezen en schrijven</h2>
+<p class="explain"><code class="inline">with open(...)</code> sluit het bestand automatisch weer af, ook als er een fout optreedt.</p>
+<span class="py-label">Python</span>
+<pre class="py-code"><code>with open("notes.txt", "w") as f:   # 'w' = write (overschrijven)
+    f.write("Hello file!\nSecond line.")
+
+with open("notes.txt", "r") as f:   # 'r' = read (lezen)
+    content = f.read()
+
+print(content)</code></pre>
+<div class="output">Hello file!
+Second line.</div>
+
+<div class="compare">
+  <div class="compare-box a"><h4>Hashing — one-way</h4><ul><li>Maakt van data een vaste-lengte "vingerafdruk".</li><li>Kan NIET worden teruggedraaid naar de originele data.</li><li>Gebruikt voor: wachtwoorden opslaan, integriteit van bestanden checken.</li></ul></div>
+  <div class="compare-box b"><h4>Encryption — two-way</h4><ul><li>Maakt van data ciphertext, met een sleutel.</li><li>Kan worden teruggedraaid (ontsleuteld) met de juiste sleutel.</li><li>Gebruikt voor: data beschermen die later weer leesbaar moet zijn.</li></ul></div>
+</div>
+
+<!-- Hashing with hashlib -->
+<h2>Hashen met hashlib</h2>
+<p class="explain"><code class="inline">hashlib.sha256()</code> geeft elke keer dezelfde vaste-lengte vingerafdruk voor dezelfde input, en een compleet andere voor elke andere input.</p>
+<span class="py-label">Python</span>
+<pre class="py-code"><code>import hashlib
+
+data = "my password"
+hashed = hashlib.sha256(data.encode()).hexdigest()
+print(hashed)</code></pre>
+<div class="output">bb14292d91c6d0920a5536bb41f3a50f66351b7b9d94c804dfce8a96ca1051f2</div>
+
+<!-- Encrypting and decrypting -->
+<h2>Versleutelen en ontsleutelen met een wachtwoord</h2>
+<p class="explain"><code class="inline">Fernet</code> (uit de <code class="inline">cryptography</code> package) is de meest toegankelijke encryptie-library in Python. Hier zetten we een gewoon, onthoudbaar wachtwoord om in een geldige sleutel, zodat het makkelijker te volgen is wat er gebeurt: wachtwoord &rarr; sleutel &rarr; versleutelen &rarr; ontsleutelen.</p>
+<span class="py-label">Python</span>
+<pre class="py-code"><code>import base64, hashlib
+from cryptography.fernet import Fernet
+
+password = "mijn-wachtwoord"
+
+# Zet het wachtwoord om in een geldige Fernet-sleutel (32 bytes, base64)
+key = base64.urlsafe_b64encode(hashlib.sha256(password.encode()).digest())
+f = Fernet(key)
+
+token = f.encrypt(b"geheim bericht")
+print("Versleuteld:", token[:20], b"...")
+
+decrypted = f.decrypt(token)
+print("Ontsleuteld:", decrypted.decode())</code></pre>
+<div class="output">Versleuteld: b'gAAAAABqjAqt9Z-Ks5fa' b'...'
+Ontsleuteld: geheim bericht</div>
+<div class="note"><b>Let op:</b> De versleutelde bytes zien er elke keer anders uit, ook met hetzelfde wachtwoord &mdash; dat is normaal gedrag van Fernet en maakt het extra veilig.</div>
+
+<footer>
+  <a href="homepage.html">Terug naar Homepage</a>
+</footer>
+</body>
+</html>

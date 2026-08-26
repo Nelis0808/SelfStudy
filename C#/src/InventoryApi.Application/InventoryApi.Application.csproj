@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!--
+    WHY does Application reference Domain but nothing else (no EF Core, no
+    ASP.NET)?
+    Same reasoning as Domain's csproj: Application orchestrates business
+    workflows using Domain's interfaces (IProductRepository, IUnitOfWork), but
+    has no idea *how* those interfaces are actually implemented. That's
+    Infrastructure's job. This keeps Application testable without a database
+    and reusable outside of a web context.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\InventoryApi.Domain\InventoryApi.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

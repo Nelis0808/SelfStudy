@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>React Introduction - React Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#087ea4; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#087ea4; border-bottom: 3px solid #61dafb; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #087ea4; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#e8f7fc; border-left:4px solid #087ea4; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .rendered { background:#fff; border:2px dashed #61dafb; padding:14px; border-radius:6px; margin-top:6px; min-height: 24px; }
+    .rendered:before { content: "Live rendered output (this JSX was really compiled and rendered by React just now, in your browser):"; display:block; font-family:Arial; font-weight:bold; font-size: 13px; color:#087ea4; margin-bottom:10px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+    .jsx-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#087ea4; color:#fff; }
+    pre.jsx-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #087ea4; }
+    .toprule { background:#e8f7fc; border-left:4px solid #61dafb; padding:10px 14px; margin-bottom:20px; }
+    .rendered button, .rendered input, .rendered select, .rendered textarea { font-family: Arial, Helvetica, sans-serif; font-size: 14px; padding: 4px 10px; }
+    .rendered button { background:#087ea4; color:#fff; border:none; border-radius:4px; cursor:pointer; padding:6px 14px; }
+    .rendered button:hover { background:#065f7d; }
+    .rendered input, .rendered textarea, .rendered select { border:1px solid #ccc; border-radius:4px; padding:5px 8px; }
+    .rendered ul, .rendered ol { margin: 6px 0; padding-left: 22px; }
+</style>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.development.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.25.6/babel.min.js"></script>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>React Introduction</h1>
+<p class="intro">React is a JavaScript library for building user interfaces out of small, reusable pieces called components. This guide assumes you already know JavaScript and focuses on what React adds: JSX syntax, components, and the state/props system that drives how the page updates. Every example below is real JSX, compiled and rendered live in your browser exactly as you see it &mdash; not a screenshot or a description.</p>
+<!-- React renders UI from a description you write, not step-by-step DOM commands: Instead of manually calling document.createElement and appendChild, you describe what the UI should look like for a given piece of state, and React figures out how to update the real page to match. -->
+<h2>React renders UI from a description you write, not step-by-step DOM commands</h2>
+<p class="explain">Instead of manually calling document.createElement and appendChild, you describe what the UI should look like for a given piece of state, and React figures out how to update the real page to match.</p>
+<div class="note" style="background:#eef7ea;border-left-color:#2e6e42;"><b>Why this matters:</b> In plain JavaScript you'd write something like document.getElementById('root').innerHTML = '&lt;h1&gt;Welcome to React!&lt;/h1&gt;' - which works for something this simple, but becomes very hard to keep correct once the page has many moving, interactive parts. React lets you describe the end result and handles updating the real DOM efficiently for you.</div>
+<span class="jsx-label">JSX (React)</span>
+<pre class="jsx-code"><code>function Welcome() {
+  return &lt;h1&gt;Welcome to React!&lt;/h1&gt;;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(&lt;Welcome /&gt;);</code></pre>
+<div id="root_intro_1" class="rendered"></div>
+<script type="text/babel">
+(function() {
+function Welcome() {
+  return <h1>Welcome to React!</h1>;
+}
+ReactDOM.createRoot(document.getElementById('root_intro_1')).render(<Welcome />);
+})();
+</script>
+<footer>
+  Part of the flat-file React learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/react/" target="_blank" rel="noopener">w3schools.com/react</a>.<br>
+  <a href="homepage.html">Back to Homepage</a>
+</footer>
+</body>
+</html>

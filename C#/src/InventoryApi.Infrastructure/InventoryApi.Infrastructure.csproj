@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!--
+    WHY does ONLY Infrastructure reference EF Core packages, out of all four
+    projects?
+    This is the entire point of the layering. EF Core (and eventually things
+    like a message-queue client, an email-sending library, a payment gateway
+    SDK) is a *detail* of how we persist/talk to the outside world — not part
+    of what the application fundamentally does. Confining these package
+    references to Infrastructure means swapping EF Core for Dapper, or SQL
+    Server for PostgreSQL, is a change contained to this one project.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.8" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.8" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.8">
+      <!--
+        WHY does the Design package have these Include/PrivateAssets settings?
+        This package provides design-time tooling (like "dotnet ef
+        migrations add"). It's not something the app needs at RUNTIME, only
+        when a developer is running EF Core CLI commands. PrivateAssets="all"
+        stops this dependency from "leaking" into projects that reference
+        Infrastructure — it's a build-time-only tool, not a real dependency
+        of the compiled app.
+      -->
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\InventoryApi.Domain\InventoryApi.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

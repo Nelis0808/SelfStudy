@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>React useContext - React Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#087ea4; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#087ea4; border-bottom: 3px solid #61dafb; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #087ea4; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#e8f7fc; border-left:4px solid #087ea4; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .rendered { background:#fff; border:2px dashed #61dafb; padding:14px; border-radius:6px; margin-top:6px; min-height: 24px; }
+    .rendered:before { content: "Live rendered output (this JSX was really compiled and rendered by React just now, in your browser):"; display:block; font-family:Arial; font-weight:bold; font-size: 13px; color:#087ea4; margin-bottom:10px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+    .jsx-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#087ea4; color:#fff; }
+    pre.jsx-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #087ea4; }
+    .toprule { background:#e8f7fc; border-left:4px solid #61dafb; padding:10px 14px; margin-bottom:20px; }
+    .rendered button, .rendered input, .rendered select, .rendered textarea { font-family: Arial, Helvetica, sans-serif; font-size: 14px; padding: 4px 10px; }
+    .rendered button { background:#087ea4; color:#fff; border:none; border-radius:4px; cursor:pointer; padding:6px 14px; }
+    .rendered button:hover { background:#065f7d; }
+    .rendered input, .rendered textarea, .rendered select { border:1px solid #ccc; border-radius:4px; padding:5px 8px; }
+    .rendered ul, .rendered ol { margin: 6px 0; padding-left: 22px; }
+</style>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.development.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.25.6/babel.min.js"></script>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>React useContext</h1>
+<p class="intro">useContext solves the problem of passing a prop down through many layers of components that don't actually need it themselves, just to reach a deeply nested child that does.</p>
+<!-- useContext: sharing a value without passing props through every level: Context lets a value be read by any descendant component, no matter how deeply nested, without manually passing it down as a prop through every component in between. -->
+<h2>useContext: sharing a value without passing props through every level</h2>
+<p class="explain">Context lets a value be read by any descendant component, no matter how deeply nested, without manually passing it down as a prop through every component in between.</p>
+<div class="note" style="background:#eef7ea;border-left-color:#2e6e42;"><b>Why this matters:</b> Without context, getting "dark" from App down to ThemedButton would mean passing a theme prop through Toolbar too, even though Toolbar itself never uses it - just to relay it further down. Context skips that relay entirely.</div>
+<span class="jsx-label">JSX (React)</span>
+<pre class="jsx-code"><code>const ThemeContext = React.createContext("light");
+
+function ThemedButton() {
+  const theme = React.useContext(ThemeContext);
+  return &lt;button&gt;Current theme: {theme}&lt;/button&gt;;
+}
+
+function Toolbar() {
+  return &lt;ThemedButton /&gt;;
+}
+
+function App() {
+  return (
+    &lt;ThemeContext.Provider value="dark"&gt;
+      &lt;Toolbar /&gt;
+    &lt;/ThemeContext.Provider&gt;
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(&lt;App /&gt;);</code></pre>
+<div id="root_usecontext_1" class="rendered"></div>
+<script type="text/babel">
+(function() {
+const ThemeContext = React.createContext("light");
+
+function ThemedButton() {
+  const theme = React.useContext(ThemeContext);
+  return <button>Current theme: {theme}</button>;
+}
+
+function Toolbar() {
+  return <ThemedButton />;
+}
+
+function App() {
+  return (
+    <ThemeContext.Provider value="dark">
+      <Toolbar />
+    </ThemeContext.Provider>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root_usecontext_1')).render(<App />);
+})();
+</script>
+<footer>
+  Part of the flat-file React learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/react/" target="_blank" rel="noopener">w3schools.com/react</a>.<br>
+  <a href="homepage.html">Back to Homepage</a>
+</footer>
+</body>
+</html>

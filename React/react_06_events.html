@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>React Events - React Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#087ea4; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#087ea4; border-bottom: 3px solid #61dafb; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #087ea4; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#e8f7fc; border-left:4px solid #087ea4; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .rendered { background:#fff; border:2px dashed #61dafb; padding:14px; border-radius:6px; margin-top:6px; min-height: 24px; }
+    .rendered:before { content: "Live rendered output (this JSX was really compiled and rendered by React just now, in your browser):"; display:block; font-family:Arial; font-weight:bold; font-size: 13px; color:#087ea4; margin-bottom:10px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+    .jsx-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#087ea4; color:#fff; }
+    pre.jsx-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #087ea4; }
+    .toprule { background:#e8f7fc; border-left:4px solid #61dafb; padding:10px 14px; margin-bottom:20px; }
+    .rendered button, .rendered input, .rendered select, .rendered textarea { font-family: Arial, Helvetica, sans-serif; font-size: 14px; padding: 4px 10px; }
+    .rendered button { background:#087ea4; color:#fff; border:none; border-radius:4px; cursor:pointer; padding:6px 14px; }
+    .rendered button:hover { background:#065f7d; }
+    .rendered input, .rendered textarea, .rendered select { border:1px solid #ccc; border-radius:4px; padding:5px 8px; }
+    .rendered ul, .rendered ol { margin: 6px 0; padding-left: 22px; }
+</style>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.development.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.25.6/babel.min.js"></script>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>React Events</h1>
+<p class="intro">React handles events like clicks, typing, and form submissions in a way that looks a lot like plain HTML's onclick attributes, but is really just passing a real JavaScript function as a prop.</p>
+<!-- Handling a click event: React event handlers are written in camelCase (onClick, not onclick) and are passed a real function, not a string of code like in old-school HTML. -->
+<h2>Handling a click event</h2>
+<p class="explain">React event handlers are written in camelCase (onClick, not onclick) and are passed a real function, not a string of code like in old-school HTML.</p>
+<div class="note"><b>Note:</b> This example reaches into the DOM directly with getElementById just to keep this first example simple. The React-idiomatic way to react to a click - updating state, which then updates what's displayed - is covered in the next chapter, useState.</div>
+<span class="jsx-label">JSX (React)</span>
+<pre class="jsx-code"><code>function ClickButton() {
+  function handleClick() {
+    document.getElementById('message').textContent = "Button was clicked!";
+  }
+  return (
+    &lt;div&gt;
+      &lt;button onClick={handleClick}&gt;Click me&lt;/button&gt;
+      &lt;p id="message"&gt;&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(&lt;ClickButton /&gt;);</code></pre>
+<div id="root_events_1" class="rendered"></div>
+<script type="text/babel">
+(function() {
+function ClickButton() {
+  function handleClick() {
+    document.getElementById('message').textContent = "Button was clicked!";
+  }
+  return (
+    <div>
+      <button onClick={handleClick}>Click me</button>
+      <p id="message"></p>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root_events_1')).render(<ClickButton />);
+})();
+</script>
+<!-- Passing an argument to an event handler: Wrap the call in an arrow function so it isn't invoked immediately during render, only when the event actually fires. -->
+<h2>Passing an argument to an event handler</h2>
+<p class="explain">Wrap the call in an arrow function so it isn't invoked immediately during render, only when the event actually fires.</p>
+<div class="note" style="background:#eef7ea;border-left-color:#2e6e42;"><b>Why this matters:</b> onClick={greet("Ada")} (without the arrow function) would call greet immediately while rendering, not on click - a very common beginner mistake. onClick={() => greet("Ada")} passes a function that calls greet only when clicked.</div>
+<span class="jsx-label">JSX (React)</span>
+<pre class="jsx-code"><code>function Greeter() {
+  function greet(name) {
+    document.getElementById('greeting').textContent = "Hello, " + name + "!";
+  }
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; greet("Ada")}&gt;Greet Ada&lt;/button&gt;
+      &lt;button onClick={() =&gt; greet("Grace")}&gt;Greet Grace&lt;/button&gt;
+      &lt;p id="greeting"&gt;&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(&lt;Greeter /&gt;);</code></pre>
+<div id="root_events_2" class="rendered"></div>
+<script type="text/babel">
+(function() {
+function Greeter() {
+  function greet(name) {
+    document.getElementById('greeting').textContent = "Hello, " + name + "!";
+  }
+  return (
+    <div>
+      <button onClick={() => greet("Ada")}>Greet Ada</button>
+      <button onClick={() => greet("Grace")}>Greet Grace</button>
+      <p id="greeting"></p>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root_events_2')).render(<Greeter />);
+})();
+</script>
+<footer>
+  Part of the flat-file React learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/react/" target="_blank" rel="noopener">w3schools.com/react</a>.<br>
+  <a href="homepage.html">Back to Homepage</a>
+</footer>
+</body>
+</html>

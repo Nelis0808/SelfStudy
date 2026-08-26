@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<title>Project File Template &amp; Style Guide - Python Basics Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#306998; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#306998; border-bottom: 3px solid #e0a800; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #306998; padding-left:10px; }
+    h3 { color:#2c3e50; margin-top:22px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eaf1f7; border-left:4px solid #306998; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; line-height:1.5; }
+    pre code { white-space:pre; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; color:#111; }
+    .output { background:#fff; border:2px dashed #e0a800; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 13px; min-height: 20px; overflow-x:auto; }
+    .output:before { content: "Verwachte output (echt uitgevoerd in een Python-omgeving):"; display:block; font-family:Arial; font-weight:bold; color:#8a6d00; margin-bottom:6px; white-space:normal; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .py-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#306998; color:#fff; }
+    .bash-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#444; color:#fff; }
+    .file-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#555; color:#fff; }
+    pre.py-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #306998; }
+    pre.bash-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #444; }
+    pre.file-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #555; background:#1f2329; }
+    .toprule { background:#fff8e6; border-left:4px solid #e0a800; padding:10px 14px; margin-bottom:20px; }
+    .important { background:#fdeaea; border-left:5px solid #d9534f; padding:10px 14px; margin:14px 0; }
+    ul { font-size:16px; }
+    li { margin-bottom:6px; }
+    .compare { display:flex; gap:14px; margin:14px 0; flex-wrap:wrap; }
+    .compare-box { flex:1; min-width:260px; border-radius:6px; padding:12px 14px; border:2px solid; }
+    .compare-box.a { border-color:#306998; background:#eaf1f7; }
+    .compare-box.b { border-color:#e0a800; background:#fff8e6; }
+    .compare-box h4 { margin-top:0; margin-bottom:8px; }
+    .compare-box ul { margin:0; padding-left:18px; font-size:14px; }
+    .compare-box li { margin-bottom:4px; }
+    table.diff { width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; }
+    table.diff th, table.diff td { border:1px solid #ccc; padding:8px 10px; text-align:left; }
+    table.diff th { background:#306998; color:#fff; }
+    table.diff tr:nth-child(even) { background:#f1f5f9; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>Project File Template &amp; Style Guide</h1>
+<p class="intro">Elk Python-bestand is prettiger te lezen als het intern een vaste volgorde aanhoudt &mdash; ongeacht wie het geschreven heeft.</p>
+<!-- Standard file layout -->
+<h2>De standaardvolgorde van een Python-bestand</h2>
+<p class="explain">Van boven naar beneden: wat het bestand doet, wat het nodig heeft, dan de code zelf, en tot slot het startpunt.</p>
+<ol>
+  <li>Module-docstring (<code class="inline">"""..."""</code>) die uitlegt wat het bestand doet.</li>
+  <li>Imports (eerst standard library, dan third-party, dan lokaal &mdash; elke groep gescheiden door een lege regel).</li>
+  <li>Type hints, consistent gebruikt door het hele bestand.</li>
+  <li>Functie- / class-definities.</li>
+  <li><code class="inline">if __name__ == "__main__":</code> als startpunt.</li>
+  <li>Modules / relative imports consistent door het hele project.</li>
+</ol>
+<!-- __main__ -->
+<h2>Waarom if __name__ == "__main__": zo belangrijk is</h2>
+<p class="explain">Zonder dit blok wordt alle code in je bestand <b>meteen uitgevoerd</b> zodra het bestand ergens geïmporteerd wordt &mdash; ook als je alleen een functie eruit wilde gebruiken. Dit blok zorgt ervoor dat code alleen draait wanneer je het bestand <b>rechtstreeks</b> uitvoert (<code class="inline">python main.py</code>), en niet wanneer een ander bestand het importeert (<code class="inline">import main</code>).</p>
+<div class="important"><b>Belangrijk:</b> Vergeet je dit, dan kunnen imports onbedoelde bijeffecten hebben (bijvoorbeeld: een script dat automatisch een database leegmaakt, gewoon omdat een ander bestand er iets uit wilde importeren). Dit is een van de meest gemaakte fouten door beginners.</div>
+
+<!-- Template -->
+<h2>Volledig sjabloon</h2>
+<p class="explain">Een skelet dat je voor elk nieuw script kan kopiëren.</p>
+<span class="py-label">Python</span>
+<pre class="py-code"><code>"""
+Korte beschrijving van wat dit bestand doet en waarom het bestaat.
+"""
+
+# --- standard library ---
+import os
+import sys
+
+# --- third-party ---
+import requests
+
+# --- lokaal ---
+from .utils import helper_function
+
+
+def process(value: int, factor: float = 1.0) -&gt; float:
+    """Vermenigvuldig value met factor."""
+    return value * factor
+
+
+def main() -&gt; None:
+    result = process(10, factor=2.5)
+    print(result)
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+
+<footer>
+  <a href="homepage.html">Terug naar Homepage</a>
+</footer>
+</body>
+</html>

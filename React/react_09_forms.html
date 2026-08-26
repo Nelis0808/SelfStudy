@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>React Forms - React Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#087ea4; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#087ea4; border-bottom: 3px solid #61dafb; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #087ea4; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#e8f7fc; border-left:4px solid #087ea4; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .rendered { background:#fff; border:2px dashed #61dafb; padding:14px; border-radius:6px; margin-top:6px; min-height: 24px; }
+    .rendered:before { content: "Live rendered output (this JSX was really compiled and rendered by React just now, in your browser):"; display:block; font-family:Arial; font-weight:bold; font-size: 13px; color:#087ea4; margin-bottom:10px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+    .jsx-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#087ea4; color:#fff; }
+    pre.jsx-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #087ea4; }
+    .toprule { background:#e8f7fc; border-left:4px solid #61dafb; padding:10px 14px; margin-bottom:20px; }
+    .rendered button, .rendered input, .rendered select, .rendered textarea { font-family: Arial, Helvetica, sans-serif; font-size: 14px; padding: 4px 10px; }
+    .rendered button { background:#087ea4; color:#fff; border:none; border-radius:4px; cursor:pointer; padding:6px 14px; }
+    .rendered button:hover { background:#065f7d; }
+    .rendered input, .rendered textarea, .rendered select { border:1px solid #ccc; border-radius:4px; padding:5px 8px; }
+    .rendered ul, .rendered ol { margin: 6px 0; padding-left: 22px; }
+</style>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.development.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.25.6/babel.min.js"></script>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>React Forms</h1>
+<p class="intro">React forms are usually 'controlled' - the input's displayed value comes from state, and every change updates that state - which keeps form data and the UI perfectly in sync and easy to validate or submit with plain JavaScript.</p>
+<!-- A controlled input: React state as the single source of truth: In a 'controlled' input, the input's value always comes from React state (value={name}), and every keystroke updates that state (onChange). This keeps React's state and what's on screen always in sync. -->
+<h2>A controlled input: React state as the single source of truth</h2>
+<p class="explain">In a 'controlled' input, the input's value always comes from React state (value={name}), and every keystroke updates that state (onChange). This keeps React's state and what's on screen always in sync.</p>
+<div class="note"><b>Note:</b> Try typing in the live input above - the paragraph below it updates on every keystroke, because both the input's value and the paragraph's text come from the same name state.</div>
+<span class="jsx-label">JSX (React)</span>
+<pre class="jsx-code"><code>function NameForm() {
+  const [name, setName] = React.useState("");
+  return (
+    &lt;div&gt;
+      &lt;label&gt;Name: &lt;/label&gt;
+      &lt;input value={name} onChange={(e) =&gt; setName(e.target.value)} /&gt;
+      &lt;p&gt;You typed: {name}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(&lt;NameForm /&gt;);</code></pre>
+<div id="root_forms_1" class="rendered"></div>
+<script type="text/babel">
+(function() {
+function NameForm() {
+  const [name, setName] = React.useState("");
+  return (
+    <div>
+      <label>Name: </label>
+      <input value={name} onChange={(e) => setName(e.target.value)} />
+      <p>You typed: {name}</p>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root_forms_1')).render(<NameForm />);
+})();
+</script>
+<!-- Handling form submission: preventDefault() stops the browser's normal full-page-reload form submission, letting your component handle the submitted data with JavaScript instead. -->
+<h2>Handling form submission</h2>
+<p class="explain">preventDefault() stops the browser's normal full-page-reload form submission, letting your component handle the submitted data with JavaScript instead.</p>
+<div class="note"><b>Note:</b> Type an email above and click 'Sign up' - the page won't reload (thanks to preventDefault), and the submitted value appears below the button, read straight from React state.</div>
+<span class="jsx-label">JSX (React)</span>
+<pre class="jsx-code"><code>function SignupForm() {
+  const [email, setEmail] = React.useState("");
+  const [submitted, setSubmitted] = React.useState("");
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    setSubmitted(email);
+  }
+
+  return (
+    &lt;form onSubmit={handleSubmit}&gt;
+      &lt;input value={email} onChange={(e) =&gt; setEmail(e.target.value)} placeholder="Email" /&gt;
+      &lt;button type="submit"&gt;Sign up&lt;/button&gt;
+      {submitted &amp;&amp; &lt;p&gt;Submitted: {submitted}&lt;/p&gt;}
+    &lt;/form&gt;
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(&lt;SignupForm /&gt;);</code></pre>
+<div id="root_forms_2" class="rendered"></div>
+<script type="text/babel">
+(function() {
+function SignupForm() {
+  const [email, setEmail] = React.useState("");
+  const [submitted, setSubmitted] = React.useState("");
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    setSubmitted(email);
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" />
+      <button type="submit">Sign up</button>
+      {submitted && <p>Submitted: {submitted}</p>}
+    </form>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root_forms_2')).render(<SignupForm />);
+})();
+</script>
+<footer>
+  Part of the flat-file React learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/react/" target="_blank" rel="noopener">w3schools.com/react</a>.<br>
+  <a href="homepage.html">Back to Homepage</a>
+</footer>
+</body>
+</html>

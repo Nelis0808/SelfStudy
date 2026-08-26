@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!--
+    WHY xUnit specifically, out of xUnit/NUnit/MSTest (the three big C# test
+    frameworks)?
+    All three are legitimate professional choices and most teams pick based
+    on existing convention/familiarity rather than hard technical
+    differences. xUnit is used here because it's the current default in the
+    "dotnet new" templates and very common in newer .NET codebases; NUnit has
+    a longer history and richer assertion/attribute set some teams prefer;
+    MSTest is Microsoft's own, common in codebases with a longer Visual
+    Studio/enterprise history. If you join a team, use whichever they
+    already use — switching frameworks on an established codebase is rarely
+    worth the churn.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.0" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageReference Include="coverlet.collector" Version="6.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\InventoryApi.Application\InventoryApi.Application.csproj" />
+    <ProjectReference Include="..\..\src\InventoryApi.Domain\InventoryApi.Domain.csproj" />
+  </ItemGroup>
+
+  <!--
+    WHY does this test project NOT reference InventoryApi.Infrastructure or
+    InventoryApi.Api at all?
+    These tests specifically target Domain (Product's own rules) and
+    Application (ProductService's orchestration logic using a fake
+    repository) — the two layers designed to be testable without a real
+    database or web server. A separate integration-test project (not
+    included in this example, but a natural next step) would reference
+    Infrastructure/Api and spin up a real (or containerized/in-memory)
+    database to test the parts this project deliberately fakes out.
+  -->
+
+</Project>

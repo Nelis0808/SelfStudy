@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<title>Virtual Environments &amp; Dependencies - Python Basics Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#306998; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#306998; border-bottom: 3px solid #e0a800; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #306998; padding-left:10px; }
+    h3 { color:#2c3e50; margin-top:22px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eaf1f7; border-left:4px solid #306998; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; line-height:1.5; }
+    pre code { white-space:pre; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; color:#111; }
+    .output { background:#fff; border:2px dashed #e0a800; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 13px; min-height: 20px; overflow-x:auto; }
+    .output:before { content: "Verwachte output (echt uitgevoerd in een Python-omgeving):"; display:block; font-family:Arial; font-weight:bold; color:#8a6d00; margin-bottom:6px; white-space:normal; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .py-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#306998; color:#fff; }
+    .bash-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#444; color:#fff; }
+    .file-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#555; color:#fff; }
+    pre.py-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #306998; }
+    pre.bash-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #444; }
+    pre.file-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #555; background:#1f2329; }
+    .toprule { background:#fff8e6; border-left:4px solid #e0a800; padding:10px 14px; margin-bottom:20px; }
+    .important { background:#fdeaea; border-left:5px solid #d9534f; padding:10px 14px; margin:14px 0; }
+    ul { font-size:16px; }
+    li { margin-bottom:6px; }
+    .compare { display:flex; gap:14px; margin:14px 0; flex-wrap:wrap; }
+    .compare-box { flex:1; min-width:260px; border-radius:6px; padding:12px 14px; border:2px solid; }
+    .compare-box.a { border-color:#306998; background:#eaf1f7; }
+    .compare-box.b { border-color:#e0a800; background:#fff8e6; }
+    .compare-box h4 { margin-top:0; margin-bottom:8px; }
+    .compare-box ul { margin:0; padding-left:18px; font-size:14px; }
+    .compare-box li { margin-bottom:4px; }
+    table.diff { width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; }
+    table.diff th, table.diff td { border:1px solid #ccc; padding:8px 10px; text-align:left; }
+    table.diff th { background:#306998; color:#fff; }
+    table.diff tr:nth-child(even) { background:#f1f5f9; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>Virtual Environments &amp; Dependencies</h1>
+<p class="intro">Een virtuele omgeving geeft elk project zijn eigen geïsoleerde set geïnstalleerde packages.</p>
+<!-- Why it matters -->
+<h2>Waarom dit zo belangrijk is</h2>
+<p class="explain">Zonder venv installeer je alle packages globaal op je systeem. Werk je aan meerdere projecten, dan botsen versies vroeg of laat: project A heeft <code class="inline">pandas 1.5</code> nodig, project B <code class="inline">pandas 2.1</code> &mdash; zonder venv kan dat simpelweg niet naast elkaar.</p>
+<div class="important"><b>Belangrijk:</b> Werk NOOIT zonder venv aan een project dat je serieus neemt. Het kost 1 extra commando en voorkomt uren aan "het werkte gisteren nog wel"-problemen.</div>
+<div class="important"><b>Belangrijk:</b> Sommige imports werken niet correct als ze buiten een venv worden geïnstalleerd. ctrl + shift + P zorgt dan je makkelijk kan switchen van interpreter.</div>
+
+<!-- Creating and using a venv -->
+<h2>Een venv aanmaken en activeren</h2>
+<p class="explain">Maak 'm één keer aan per project; activeer 'm elke keer dat je aan het project werkt.</p>
+<span class="bash-label">Shell</span>
+<pre class="bash-code"><code>python -m venv venv</code></pre>
+
+<!--  -->
+<h2>Activeren op Windows</h2>
+<span class="bash-label">Shell</span>
+<pre class="bash-code"><code>venv\Scripts\activate</code></pre>
+
+<!--  -->
+<h2>Activeren op macOS / Linux</h2>
+<span class="bash-label">Shell</span>
+<pre class="bash-code"><code>source venv/bin/activate</code></pre>
+
+<!-- Installing from requirements.txt -->
+<h2>Dependencies installeren</h2>
+<p class="explain">Zet de exacte geïnstalleerde versies vast in <code class="inline">requirements.txt</code>, zodat je dezelfde set overal opnieuw kan installeren met één commando.</p>
+<span class="bash-label">Shell</span>
+<pre class="bash-code"><code>pip freeze &gt; requirements.txt</code></pre>
+
+<!--  -->
+<h2>requirements.txt installeren op een andere machine</h2>
+<span class="bash-label">Shell</span>
+<pre class="bash-code"><code>pip install -r requirements.txt</code></pre>
+
+<!-- Adding pandas, matplotlib and numpy -->
+<h2>Pandas, matplotlib en numpy toevoegen</h2>
+<p class="explain">Voor data-werk zijn dit de standaard startpunten.</p>
+<span class="bash-label">Shell</span>
+<pre class="bash-code"><code>pip install pandas matplotlib numpy</code></pre>
+
+<!--  -->
+<h2>Of handmatig toevoegen aan requirements.txt</h2>
+<span class="file-label">requirements.txt</span>
+<pre class="file-code"><code>pandas
+matplotlib
+numpy</code></pre>
+
+<footer>
+  <a href="homepage.html">Terug naar Homepage</a>
+</footer>
+</body>
+</html>

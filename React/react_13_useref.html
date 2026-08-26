@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>React useRef - React Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#087ea4; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#087ea4; border-bottom: 3px solid #61dafb; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #087ea4; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#e8f7fc; border-left:4px solid #087ea4; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .rendered { background:#fff; border:2px dashed #61dafb; padding:14px; border-radius:6px; margin-top:6px; min-height: 24px; }
+    .rendered:before { content: "Live rendered output (this JSX was really compiled and rendered by React just now, in your browser):"; display:block; font-family:Arial; font-weight:bold; font-size: 13px; color:#087ea4; margin-bottom:10px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+    .jsx-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#087ea4; color:#fff; }
+    pre.jsx-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #087ea4; }
+    .toprule { background:#e8f7fc; border-left:4px solid #61dafb; padding:10px 14px; margin-bottom:20px; }
+    .rendered button, .rendered input, .rendered select, .rendered textarea { font-family: Arial, Helvetica, sans-serif; font-size: 14px; padding: 4px 10px; }
+    .rendered button { background:#087ea4; color:#fff; border:none; border-radius:4px; cursor:pointer; padding:6px 14px; }
+    .rendered button:hover { background:#065f7d; }
+    .rendered input, .rendered textarea, .rendered select { border:1px solid #ccc; border-radius:4px; padding:5px 8px; }
+    .rendered ul, .rendered ol { margin: 6px 0; padding-left: 22px; }
+</style>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.development.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.25.6/babel.min.js"></script>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>React useRef</h1>
+<p class="intro">useRef creates a value that survives across re-renders but, unlike state, changing it doesn't trigger a re-render on its own. It's also the standard way to get a direct handle on a real DOM element.</p>
+<!-- useRef: a value that persists but doesn't trigger a re-render: Unlike state, changing a ref's .current value doesn't cause the component to re-render - useful for things like tracking a value across renders without needing the screen to update because of it. -->
+<h2>useRef: a value that persists but doesn't trigger a re-render</h2>
+<p class="explain">Unlike state, changing a ref's .current value doesn't cause the component to re-render - useful for things like tracking a value across renders without needing the screen to update because of it.</p>
+<div class="note"><b>Note:</b> This example still uses a bit of state (display) just so the change is visible on screen - the ref itself updating never causes a re-render on its own, which is the whole point of useRef versus useState.</div>
+<span class="jsx-label">JSX (React)</span>
+<pre class="jsx-code"><code>function ClickCounter() {
+  const clickCount = React.useRef(0);
+  const [display, setDisplay] = React.useState("Not clicked yet");
+
+  function handleClick() {
+    clickCount.current += 1;
+    setDisplay("Clicked " + clickCount.current + " times (tracked in a ref)");
+  }
+
+  return (
+    &lt;div&gt;
+      &lt;button onClick={handleClick}&gt;Click me&lt;/button&gt;
+      &lt;p&gt;{display}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(&lt;ClickCounter /&gt;);</code></pre>
+<div id="root_useref_1" class="rendered"></div>
+<script type="text/babel">
+(function() {
+function ClickCounter() {
+  const clickCount = React.useRef(0);
+  const [display, setDisplay] = React.useState("Not clicked yet");
+
+  function handleClick() {
+    clickCount.current += 1;
+    setDisplay("Clicked " + clickCount.current + " times (tracked in a ref)");
+  }
+
+  return (
+    <div>
+      <button onClick={handleClick}>Click me</button>
+      <p>{display}</p>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root_useref_1')).render(<ClickCounter />);
+})();
+</script>
+<!-- The other common use: getting a direct reference to a DOM element: Attaching a ref to a JSX element gives you direct access to the real underlying DOM node - useful for things React doesn't have a built-in prop for, like manually focusing an input. -->
+<h2>The other common use: getting a direct reference to a DOM element</h2>
+<p class="explain">Attaching a ref to a JSX element gives you direct access to the real underlying DOM node - useful for things React doesn't have a built-in prop for, like manually focusing an input.</p>
+<span class="jsx-label">JSX (React)</span>
+<pre class="jsx-code"><code>function AutoFocusInput() {
+  const inputRef = React.useRef(null);
+
+  function focusInput() {
+    inputRef.current.focus();
+  }
+
+  return (
+    &lt;div&gt;
+      &lt;input ref={inputRef} placeholder="Click the button to focus me" /&gt;
+      &lt;button onClick={focusInput}&gt;Focus the input&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(&lt;AutoFocusInput /&gt;);</code></pre>
+<div id="root_useref_2" class="rendered"></div>
+<script type="text/babel">
+(function() {
+function AutoFocusInput() {
+  const inputRef = React.useRef(null);
+
+  function focusInput() {
+    inputRef.current.focus();
+  }
+
+  return (
+    <div>
+      <input ref={inputRef} placeholder="Click the button to focus me" />
+      <button onClick={focusInput}>Focus the input</button>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root_useref_2')).render(<AutoFocusInput />);
+})();
+</script>
+<footer>
+  Part of the flat-file React learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/react/" target="_blank" rel="noopener">w3schools.com/react</a>.<br>
+  <a href="homepage.html">Back to Homepage</a>
+</footer>
+</body>
+</html>

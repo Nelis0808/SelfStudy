@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<title>Enum vs Data Class - Python Basics Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#306998; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#306998; border-bottom: 3px solid #e0a800; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #306998; padding-left:10px; }
+    h3 { color:#2c3e50; margin-top:22px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#eaf1f7; border-left:4px solid #306998; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; line-height:1.5; }
+    pre code { white-space:pre; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; color:#111; }
+    .output { background:#fff; border:2px dashed #e0a800; padding:10px 14px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family: Consolas, monospace; font-size: 13px; min-height: 20px; overflow-x:auto; }
+    .output:before { content: "Verwachte output (echt uitgevoerd in een Python-omgeving):"; display:block; font-family:Arial; font-weight:bold; color:#8a6d00; margin-bottom:6px; white-space:normal; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .py-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#306998; color:#fff; }
+    .bash-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#444; color:#fff; }
+    .file-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#555; color:#fff; }
+    pre.py-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #306998; }
+    pre.bash-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #444; }
+    pre.file-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #555; background:#1f2329; }
+    .toprule { background:#fff8e6; border-left:4px solid #e0a800; padding:10px 14px; margin-bottom:20px; }
+    .important { background:#fdeaea; border-left:5px solid #d9534f; padding:10px 14px; margin:14px 0; }
+    ul { font-size:16px; }
+    li { margin-bottom:6px; }
+    .compare { display:flex; gap:14px; margin:14px 0; flex-wrap:wrap; }
+    .compare-box { flex:1; min-width:260px; border-radius:6px; padding:12px 14px; border:2px solid; }
+    .compare-box.a { border-color:#306998; background:#eaf1f7; }
+    .compare-box.b { border-color:#e0a800; background:#fff8e6; }
+    .compare-box h4 { margin-top:0; margin-bottom:8px; }
+    .compare-box ul { margin:0; padding-left:18px; font-size:14px; }
+    .compare-box li { margin-bottom:4px; }
+    table.diff { width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; }
+    table.diff th, table.diff td { border:1px solid #ccc; padding:8px 10px; text-align:left; }
+    table.diff th { background:#306998; color:#fff; }
+    table.diff tr:nth-child(even) { background:#f1f5f9; }
+</style>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>Enum vs Data Class</h1>
+<p class="intro">Beide groeperen gerelateerde data, maar voor heel verschillende doelen &mdash; ze door elkaar halen is een veelgemaakte beginnersfout.</p>
+<div class="compare">
+  <div class="compare-box a"><h4>Enum — een vaste set van benoemde constanten</h4><ul><li>Gebruik dit bij een kleine, gesloten set opties (bijv. een status, kleur, richting).</li><li>Members zijn singletons: <code class="inline">Status.ACTIVE</code> is altijd hetzelfde object.</li><li>Vergelijken kan veilig met <code class="inline">==</code> of <code class="inline">is</code>.</li><li>Je maakt GEEN nieuwe instanties aan met willekeurige waarden tijdens runtime.</li></ul></div>
+  <div class="compare-box b"><h4>Data class — een gestructureerde bundel data</h4><ul><li>Gebruik dit als je een object nodig hebt met meerdere getypeerde velden (bijv. een User, Point, Config).</li><li>Je maakt zoveel instanties als je wilt, elk met eigen waarden.</li><li>Genereert automatisch <code class="inline">__init__</code> (initialisatie), <code class="inline">__repr__</code> (representatie bij printen), en <code class="inline">__eq__</code> (gelijkheid) voor je.</li><li>Prima vervanging voor een plain dict of een handgeschreven class vol boilerplate.</li></ul></div>
+</div>
+
+<!-- Enum example -->
+<h2>Enum in de praktijk</h2>
+<p class="explain">Definieer een gesloten set benoemde waarden met <code class="inline">class Status(Enum):</code>.</p>
+<span class="py-label">Python</span>
+<pre class="py-code"><code>from enum import Enum
+
+class Status(Enum):
+    PENDING = "pending"
+    ACTIVE = "active"
+    DONE = "done"
+
+s = Status.ACTIVE
+print(s)
+print(s.name, s.value)
+print(s == Status.ACTIVE)</code></pre>
+<div class="output">Status.ACTIVE
+ACTIVE active
+True</div>
+
+<!-- Data class example -->
+<h2>Data class in de praktijk</h2>
+<p class="explain"><code class="inline">@dataclass</code> genereert automatisch de boilerplate voor een plain data-container, inclusief gelijkheid op basis van waarden.</p>
+<span class="py-label">Python</span>
+<pre class="py-code"><code>from dataclasses import dataclass
+
+@dataclass
+class User:
+    name: str
+    age: int
+    active: bool = True
+
+u1 = User("Nelis", 25)
+u2 = User("Nelis", 25)
+print(u1)
+print(u1 == u2)</code></pre>
+<div class="output">User(name='Nelis', age=25, active=True)
+True</div>
+<div class="note"><b>Let op:</b> Twee losse <code class="inline">User</code>-instanties met dezelfde veldwaarden zijn gelijk &mdash; een plain class zou hiervoor een eigen <code class="inline">__eq__</code> nodig hebben.</div>
+
+<footer>
+  <a href="homepage.html">Terug naar Homepage</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>React useState - React Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#087ea4; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#087ea4; border-bottom: 3px solid #61dafb; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #087ea4; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#e8f7fc; border-left:4px solid #087ea4; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .rendered { background:#fff; border:2px dashed #61dafb; padding:14px; border-radius:6px; margin-top:6px; min-height: 24px; }
+    .rendered:before { content: "Live rendered output (this JSX was really compiled and rendered by React just now, in your browser):"; display:block; font-family:Arial; font-weight:bold; font-size: 13px; color:#087ea4; margin-bottom:10px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+    .jsx-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#087ea4; color:#fff; }
+    pre.jsx-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #087ea4; }
+    .toprule { background:#e8f7fc; border-left:4px solid #61dafb; padding:10px 14px; margin-bottom:20px; }
+    .rendered button, .rendered input, .rendered select, .rendered textarea { font-family: Arial, Helvetica, sans-serif; font-size: 14px; padding: 4px 10px; }
+    .rendered button { background:#087ea4; color:#fff; border:none; border-radius:4px; cursor:pointer; padding:6px 14px; }
+    .rendered button:hover { background:#065f7d; }
+    .rendered input, .rendered textarea, .rendered select { border:1px solid #ccc; border-radius:4px; padding:5px 8px; }
+    .rendered ul, .rendered ol { margin: 6px 0; padding-left: 22px; }
+</style>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.development.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.25.6/babel.min.js"></script>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>React useState</h1>
+<p class="intro">useState is the most commonly used React Hook - it lets a function component hold onto a value across renders, and re-render automatically whenever that value changes.</p>
+<!-- useState: a component's own memory: useState(initialValue) returns a pair: the current value, and a function to update it. Calling that update function tells React to re-render the component with the new value. -->
+<h2>useState: a component's own memory</h2>
+<p class="explain">useState(initialValue) returns a pair: the current value, and a function to update it. Calling that update function tells React to re-render the component with the new value.</p>
+<div class="note" style="background:#eef7ea;border-left-color:#2e6e42;"><b>Why this matters:</b> A plain JavaScript variable declared inside the function would reset to its initial value on every render, and changing it wouldn't cause the screen to update at all. useState is what gives a component real, persistent, screen-updating memory across renders.</div>
+<span class="jsx-label">JSX (React)</span>
+<pre class="jsx-code"><code>function Counter() {
+  const [count, setCount] = React.useState(0);
+  return (
+    &lt;div&gt;
+      &lt;p&gt;Count: {count}&lt;/p&gt;
+      &lt;button onClick={() =&gt; setCount(count + 1)}&gt;Increment&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(&lt;Counter /&gt;);</code></pre>
+<div id="root_usestate_1" class="rendered"></div>
+<script type="text/babel">
+(function() {
+function Counter() {
+  const [count, setCount] = React.useState(0);
+  return (
+    <div>
+      <p>Count: {count}</p>
+      <button onClick={() => setCount(count + 1)}>Increment</button>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root_usestate_1')).render(<Counter />);
+})();
+</script>
+<!-- A component can have several independent state variables: Each call to useState manages its own separate piece of state - they don't interfere with each other. -->
+<h2>A component can have several independent state variables</h2>
+<p class="explain">Each call to useState manages its own separate piece of state - they don't interfere with each other.</p>
+<span class="jsx-label">JSX (React)</span>
+<pre class="jsx-code"><code>function Profile() {
+  const [name, setName] = React.useState("Ada");
+  const [age, setAge] = React.useState(36);
+  return (
+    &lt;div&gt;
+      &lt;p&gt;{name} is {age} years old.&lt;/p&gt;
+      &lt;button onClick={() =&gt; setAge(age + 1)}&gt;Have a birthday&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(&lt;Profile /&gt;);</code></pre>
+<div id="root_usestate_2" class="rendered"></div>
+<script type="text/babel">
+(function() {
+function Profile() {
+  const [name, setName] = React.useState("Ada");
+  const [age, setAge] = React.useState(36);
+  return (
+    <div>
+      <p>{name} is {age} years old.</p>
+      <button onClick={() => setAge(age + 1)}>Have a birthday</button>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root_usestate_2')).render(<Profile />);
+})();
+</script>
+<footer>
+  Part of the flat-file React learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/react/" target="_blank" rel="noopener">w3schools.com/react</a>.<br>
+  <a href="homepage.html">Back to Homepage</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>React Learning Guide - Homepage</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#087ea4; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#087ea4; border-bottom: 3px solid #61dafb; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #087ea4; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#e8f7fc; border-left:4px solid #087ea4; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .rendered { background:#fff; border:2px dashed #61dafb; padding:14px; border-radius:6px; margin-top:6px; min-height: 24px; }
+    .rendered:before { content: "Live rendered output (this JSX was really compiled and rendered by React just now, in your browser):"; display:block; font-family:Arial; font-weight:bold; font-size: 13px; color:#087ea4; margin-bottom:10px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+    .jsx-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#087ea4; color:#fff; }
+    pre.jsx-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #087ea4; }
+    .toprule { background:#e8f7fc; border-left:4px solid #61dafb; padding:10px 14px; margin-bottom:20px; }
+    .rendered button, .rendered input, .rendered select, .rendered textarea { font-family: Arial, Helvetica, sans-serif; font-size: 14px; padding: 4px 10px; }
+    .rendered button { background:#087ea4; color:#fff; border:none; border-radius:4px; cursor:pointer; padding:6px 14px; }
+    .rendered button:hover { background:#065f7d; }
+    .rendered input, .rendered textarea, .rendered select { border:1px solid #ccc; border-radius:4px; padding:5px 8px; }
+    .rendered ul, .rendered ol { margin: 6px 0; padding-left: 22px; }
+
+    ul { font-size:16px; }
+    li { margin-bottom:6px; }
+</style>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.development.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.25.6/babel.min.js"></script>
+</head>
+<body>
+<h1>React Learning Guide</h1>
+<p class="intro">A short, simple, comment-heavy React reference &mdash; one topic per file, based on the topic list at
+  <a href="https://www.w3schools.com/react/" target="_blank" rel="noopener">w3schools.com/react</a>.</p>
+
+<div class="toprule">
+  <b>Every example on this site is genuinely live.</b> Each code block is real JSX, compiled in your browser by Babel and rendered
+  by real React (loaded from cdnjs) - not a screenshot, not a description. Click buttons, type in inputs, and watch it actually
+  respond. This guide pins to <b>React 18</b> specifically: React 19 dropped the plain-script "UMD" builds this no-build-step,
+  single-HTML-file approach depends on, so React 18 is the newest version that still supports this style of live, in-browser demo.
+  The component APIs shown (useState, props, JSX, etc.) are unchanged in React 19 - only the build tooling differs, which is covered
+  as reference material in the Get Started chapter.
+</div>
+
+<h2>All Topics</h2>
+<ul>
+    <li><a href="react_01_introduction.html">React Introduction</a></li>
+    <li><a href="react_02_get_started.html">React Get Started (reference)</a></li>
+    <li><a href="react_03_jsx.html">React JSX</a></li>
+    <li><a href="react_04_components.html">React Components</a></li>
+    <li><a href="react_05_props.html">React Props</a></li>
+    <li><a href="react_06_events.html">React Events</a></li>
+    <li><a href="react_07_conditionals.html">React Conditionals</a></li>
+    <li><a href="react_08_lists.html">React Lists</a></li>
+    <li><a href="react_09_forms.html">React Forms</a></li>
+    <li><a href="react_10_usestate.html">React useState</a></li>
+    <li><a href="react_11_useeffect.html">React useEffect</a></li>
+    <li><a href="react_12_usecontext.html">React useContext</a></li>
+    <li><a href="react_13_useref.html">React useRef</a></li>
+    <li><a href="react_14_mini_project.html">React Mini Project</a></li>
+</ul>
+
+<footer>
+  Total files: 14 topic pages + homepage.<br>
+  Based on the topic list at <a href="https://www.w3schools.com/react/" target="_blank" rel="noopener">w3schools.com/react</a>.
+</footer>
+</body>
+</html>

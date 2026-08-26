@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>React useEffect - React Guide</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background:#f7f7f9; color:#222; line-height:1.5; }
+    header.pagenav { margin-bottom: 20px; font-size: 14px; }
+    header.pagenav a { color:#087ea4; text-decoration:none; margin-right: 12px; }
+    header.pagenav a:hover { text-decoration: underline; }
+    h1 { color:#087ea4; border-bottom: 3px solid #61dafb; padding-bottom:8px; }
+    h2 { color:#2c3e50; margin-top: 34px; border-left: 5px solid #087ea4; padding-left:10px; }
+    p.intro { font-size:16px; }
+    p.explain { background:#e8f7fc; border-left:4px solid #087ea4; padding:8px 12px; margin:6px 0 10px 0; }
+    pre { background:#282c34; color:#e6e6e6; padding:14px; border-radius:6px; overflow-x:auto; font-size:14px; }
+    code.inline { background:#eee; padding:2px 5px; border-radius:4px; font-family: Consolas, monospace; }
+    .rendered { background:#fff; border:2px dashed #61dafb; padding:14px; border-radius:6px; margin-top:6px; min-height: 24px; }
+    .rendered:before { content: "Live rendered output (this JSX was really compiled and rendered by React just now, in your browser):"; display:block; font-family:Arial; font-weight:bold; font-size: 13px; color:#087ea4; margin-bottom:10px; }
+    footer { margin-top:50px; font-size:13px; color:#666; border-top:1px solid #ccc; padding-top:10px; }
+    .note { background:#fff8e1; border-left:4px solid #f1c40f; padding:8px 12px; margin:10px 0; }
+    .refnote { background:#eef2ff; border-left:4px solid #5b6ee1; padding:8px 12px; margin:10px 0; }
+    .jsx-label { display:inline-block; font-family:Arial; font-weight:bold; font-size:12px; padding:2px 8px; border-radius:4px 4px 0 0; background:#087ea4; color:#fff; }
+    pre.jsx-code { margin-top:0; border-radius:0 6px 6px 6px; border:2px solid #087ea4; }
+    .toprule { background:#e8f7fc; border-left:4px solid #61dafb; padding:10px 14px; margin-bottom:20px; }
+    .rendered button, .rendered input, .rendered select, .rendered textarea { font-family: Arial, Helvetica, sans-serif; font-size: 14px; padding: 4px 10px; }
+    .rendered button { background:#087ea4; color:#fff; border:none; border-radius:4px; cursor:pointer; padding:6px 14px; }
+    .rendered button:hover { background:#065f7d; }
+    .rendered input, .rendered textarea, .rendered select { border:1px solid #ccc; border-radius:4px; padding:5px 8px; }
+    .rendered ul, .rendered ol { margin: 6px 0; padding-left: 22px; }
+</style>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.development.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.25.6/babel.min.js"></script>
+</head>
+<body>
+<header class="pagenav">
+  <a href="homepage.html">&#8962; Homepage</a>
+</header>
+
+<h1>React useEffect</h1>
+<p class="intro">useEffect lets a component run code in response to rendering and re-rendering - the standard tool for anything that reaches outside of describing the UI itself, like fetching data, subscriptions, or timers.</p>
+<!-- useEffect: running code in response to a render: The function passed to useEffect runs after React updates the screen. It's the standard place for side effects - things that reach outside of just returning JSX, like logging, timers, or fetching data. -->
+<h2>useEffect: running code in response to a render</h2>
+<p class="explain">The function passed to useEffect runs after React updates the screen. It's the standard place for side effects - things that reach outside of just returning JSX, like logging, timers, or fetching data.</p>
+<div class="note"><b>Note:</b> The [count] at the end of useEffect is the dependency array - it tells React to only re-run the effect when count actually changes, not on every single render for any reason.</div>
+<span class="jsx-label">JSX (React)</span>
+<pre class="jsx-code"><code>function Logger() {
+  const [count, setCount] = React.useState(0);
+  const [log, setLog] = React.useState([]);
+
+  React.useEffect(() =&gt; {
+    setLog((prev) =&gt; [...prev, "Rendered with count = " + count]);
+  }, [count]);
+
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setCount(count + 1)}&gt;Increment ({count})&lt;/button&gt;
+      &lt;ul&gt;
+        {log.map((entry, i) =&gt; &lt;li key={i}&gt;{entry}&lt;/li&gt;)}
+      &lt;/ul&gt;
+    &lt;/div&gt;
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(&lt;Logger /&gt;);</code></pre>
+<div id="root_useeffect_1" class="rendered"></div>
+<script type="text/babel">
+(function() {
+function Logger() {
+  const [count, setCount] = React.useState(0);
+  const [log, setLog] = React.useState([]);
+
+  React.useEffect(() => {
+    setLog((prev) => [...prev, "Rendered with count = " + count]);
+  }, [count]);
+
+  return (
+    <div>
+      <button onClick={() => setCount(count + 1)}>Increment ({count})</button>
+      <ul>
+        {log.map((entry, i) => <li key={i}>{entry}</li>)}
+      </ul>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root_useeffect_1')).render(<Logger />);
+})();
+</script>
+<!-- An effect that only runs once, on mount: An empty dependency array ([]) means the effect runs exactly once, right after the first render - commonly used for things like fetching initial data. -->
+<h2>An effect that only runs once, on mount</h2>
+<p class="explain">An empty dependency array ([]) means the effect runs exactly once, right after the first render - commonly used for things like fetching initial data.</p>
+<div class="note" style="background:#eef7ea;border-left-color:#2e6e42;"><b>Why this matters:</b> Leaving off the dependency array entirely (no [] at all) makes the effect run after every single render, which is rarely what you want and can easily cause an infinite loop if the effect itself changes state.</div>
+<span class="jsx-label">JSX (React)</span>
+<pre class="jsx-code"><code>function WelcomeOnce() {
+  const [message, setMessage] = React.useState("Loading...");
+
+  React.useEffect(() =&gt; {
+    setMessage("Component mounted!");
+  }, []);
+
+  return &lt;p&gt;{message}&lt;/p&gt;;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(&lt;WelcomeOnce /&gt;);</code></pre>
+<div id="root_useeffect_2" class="rendered"></div>
+<script type="text/babel">
+(function() {
+function WelcomeOnce() {
+  const [message, setMessage] = React.useState("Loading...");
+
+  React.useEffect(() => {
+    setMessage("Component mounted!");
+  }, []);
+
+  return <p>{message}</p>;
+}
+ReactDOM.createRoot(document.getElementById('root_useeffect_2')).render(<WelcomeOnce />);
+})();
+</script>
+<footer>
+  Part of the flat-file React learning guide &mdash; based on the topic list at
+  <a href="https://www.w3schools.com/react/" target="_blank" rel="noopener">w3schools.com/react</a>.<br>
+  <a href="homepage.html">Back to Homepage</a>
+</footer>
+</body>
+</html>

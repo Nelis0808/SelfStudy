@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <!--
+      WHY <Nullable>enable</Nullable> in every project?
+      This turns on Nullable Reference Types, a compiler feature (not a
+      runtime one) that makes the compiler warn you any time you might be
+      dereferencing something that could be null. It doesn't prevent
+      NullReferenceExceptions by itself, but it turns "surprise NRE in
+      production" into "compiler warning during development" for a large
+      class of bugs. Virtually all modern professional C# codebases enable
+      this; treat a codebase that has it *disabled* as a mild red flag.
+    -->
+  </PropertyGroup>
+
+  <!--
+    WHY does this .csproj have NO <PackageReference> entries at all?
+    That's intentional and is the whole point of the Domain layer: it should
+    compile with nothing but the base class library. No EF Core, no ASP.NET,
+    no JSON library. If you find yourself wanting to add a package reference
+    here, that's usually a sign the code belongs in a different layer.
+  -->
+
+</Project>
