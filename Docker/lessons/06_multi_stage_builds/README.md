@@ -54,7 +54,7 @@ cd 06_multi_stage_builds
 docker build -t multistage-demo .
 docker build -f Dockerfile.single-stage -t singlestage-demo .
 
-docker images | grep -E "multistage-demo|singlestage-demo"
+docker images | Select-String "multistage-demo|singlestage-demo"
 ```
 
 Compare the `SIZE` column. `singlestage-demo` (built the whole way
@@ -70,6 +70,17 @@ docker run --rm singlestage-demo
 Same output from both — the size difference is invisible at runtime,
 which is exactly the point: you lose nothing functionally, you just
 stop shipping tools you never needed in production.
+
+## Remove all containers
+```bash
+docker ps -aq | ForEach-Object { docker rm -f $_ }
+```
+
+## Remove specific (multistage-demo, singlestage-demo) containers
+```bash
+docker rm -f multistage-demo
+docker rm -f singlestage-demo
+```
 
 ## You've now covered the fundamentals
 

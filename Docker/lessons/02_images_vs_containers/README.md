@@ -14,7 +14,7 @@ commands, using `docker ps` and `docker images` to actually see it.
 | `docker run --rm myapp` | ...and auto-delete the container when it exits |
 | `docker ps` | List **running** containers |
 | `docker ps -a` | List **all** containers, including stopped ones |
-| `docker logs <container>` | See a container's output after the fact |
+| `docker logs <container>` | See a container's output after the fact,  docker ps -a and then under NAMES | 
 | `docker exec -it <container> bash` | Open a shell *inside* a running container |
 | `docker stop <container>` | Stop a running container |
 | `docker rm <container>` | Delete a stopped container |

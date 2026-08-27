@@ -38,11 +38,11 @@ docker run --rm volumes-demo
 # ^ still prints the OLD message. The image is frozen; you didn't rebuild.
 
 # Now run WITH the bind mount:
-docker run --rm -v "$(pwd)":/app volumes-demo
+docker run --rm -v "$(PWD):/app" volumes-demo
 # ^ prints your NEW message — it's reading the live file from disk.
 
 # Edit app.py again, no rebuild, run the exact same command:
-docker run --rm -v "$(pwd)":/app volumes-demo
+docker run --rm -v "$(PWD):/app" volumes-demo
 # ^ picks up the new edit instantly.
 ```
 
