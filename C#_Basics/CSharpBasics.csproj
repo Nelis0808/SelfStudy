@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Exe = een programma dat je start (console app).
+         Het alternatief is bv. "Library" voor code die andere projecten gebruiken. -->
+    <OutputType>Exe</OutputType>
+
+    <!-- De .NET-versie waartegen je compileert. "net8.0" is de LTS (Long Term
+         Support) versie op het moment van schrijven. -->
+    <TargetFramework>net8.0</TargetFramework>
+
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <!-- Root namespace: als je GEEN eigen "namespace" in een bestand zet,
+         gebruikt C# deze als basis. Zie 03_Namespaces.cs voor uitleg. -->
+    <RootNamespace>CSharpBasics</RootNamespace>
+  </PropertyGroup>
+
+</Project>
