@@ -1,0 +1,15 @@
+C:\AI_Master\ZelfStudie\SelfStudy\C#_Basics\obj\x64\Debug\net8.0\CSharpBasics.GeneratedMSBuildEditorConfig.editorconfig
+C:\AI_Master\ZelfStudie\SelfStudy\C#_Basics\obj\x64\Debug\net8.0\CSharpBasics.AssemblyInfoInputs.cache
+C:\AI_Master\ZelfStudie\SelfStudy\C#_Basics\obj\x64\Debug\net8.0\CSharpBasics.AssemblyInfo.cs
+C:\AI_Master\ZelfStudie\SelfStudy\C#_Basics\obj\x64\Debug\net8.0\CSharpBasics.csproj.CoreCompileInputs.cache
+C:\AI_Master\ZelfStudie\SelfStudy\C#_Basics\obj\x64\Debug\net8.0\CSharpBasics.sourcelink.json
+C:\AI_Master\ZelfStudie\SelfStudy\C#_Basics\bin\x64\Debug\net8.0\CSharpBasics.exe
+C:\AI_Master\ZelfStudie\SelfStudy\C#_Basics\bin\x64\Debug\net8.0\CSharpBasics.deps.json
+C:\AI_Master\ZelfStudie\SelfStudy\C#_Basics\bin\x64\Debug\net8.0\CSharpBasics.runtimeconfig.json
+C:\AI_Master\ZelfStudie\SelfStudy\C#_Basics\bin\x64\Debug\net8.0\CSharpBasics.dll
+C:\AI_Master\ZelfStudie\SelfStudy\C#_Basics\bin\x64\Debug\net8.0\CSharpBasics.pdb
+C:\AI_Master\ZelfStudie\SelfStudy\C#_Basics\obj\x64\Debug\net8.0\CSharpBasics.dll
+C:\AI_Master\ZelfStudie\SelfStudy\C#_Basics\obj\x64\Debug\net8.0\refint\CSharpBasics.dll
+C:\AI_Master\ZelfStudie\SelfStudy\C#_Basics\obj\x64\Debug\net8.0\CSharpBasics.pdb
+C:\AI_Master\ZelfStudie\SelfStudy\C#_Basics\obj\x64\Debug\net8.0\CSharpBasics.genruntimeconfig.cache
+C:\AI_Master\ZelfStudie\SelfStudy\C#_Basics\obj\x64\Debug\net8.0\ref\CSharpBasics.dll

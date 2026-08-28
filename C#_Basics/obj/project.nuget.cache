@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "yhX3IlVfmRk=",
+  "success": true,
+  "projectFilePath": "C:\\AI_Master\\ZelfStudie\\SelfStudy\\C#_Basics\\CSharpBasics.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Niels\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.30\\microsoft.netcore.app.ref.8.0.30.nupkg.sha512",
+    "C:\\Users\\Niels\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.30\\microsoft.windowsdesktop.app.ref.8.0.30.nupkg.sha512",
+    "C:\\Users\\Niels\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.30\\microsoft.aspnetcore.app.ref.8.0.30.nupkg.sha512",
+    "C:\\Users\\Niels\\.nuget\\packages\\microsoft.netcore.app.host.win-x64\\8.0.30\\microsoft.netcore.app.host.win-x64.8.0.30.nupkg.sha512"
+  ],
+  "logs": []
+}

@@ -20,6 +20,9 @@ public class Animal
         Console.WriteLine($"[Animal-constructor] {name} is aangemaakt.");
     }
 
+    // Virtual VS override
+    // Virtual = "deze methode mag overschreven worden door een kind-class"
+    // Override = "ik vervang de implementatie van de ouder-class"
     public virtual string MakeSound()
     {
         return "...";

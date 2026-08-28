@@ -31,10 +31,7 @@ public static class LinqDemo
         List<int> evenGetallenA = getallen.Where(x => x % 2 == 0).ToList();
 
         // 2) Query-syntax (bijna letterlijk als een list comprehension te lezen):
-        List<int> evenGetallenB =
-            (from x in getallen
-             where x % 2 == 0
-             select x).ToList();
+        List<int> evenGetallenB = (from x in getallen where x % 2 == 0 select x).ToList();
 
         // -----------------------------------------------------------
         // Python: [x * 2 for x in getallen]        (=map/transform)

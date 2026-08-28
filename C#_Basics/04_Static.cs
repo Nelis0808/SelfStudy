@@ -19,10 +19,7 @@ public class Counter
     // Static-veld: gedeeld door ALLE Counters samen. Er bestaat er maar één.
     private static int _totalCountersCreated;
 
-    public Counter()
-    {
-        _totalCountersCreated++; // telt hoeveel Counter-objecten er OOIT gemaakt zijn
-    }
+    public Counter() => _totalCountersCreated++;
 
     public void Increment() => _count++;
     public int GetCount() => _count;
