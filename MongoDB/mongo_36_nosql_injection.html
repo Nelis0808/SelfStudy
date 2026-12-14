@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NoSQL Injection - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_advanced.html">Professional &amp; Real-World MongoDB</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Professional &amp; Real-World MongoDB</h3>
+  <ul>
+    <li><a href="mongo_33_transactions.html">Transactions</a></li><li><a href="mongo_34_change_streams_triggers.html">Change Streams (MongoDB's Triggers)</a></li><li><a href="mongo_35_users_roles.html">Users, Roles and Authentication (GRANT / REVOKE)</a></li><li><a href="mongo_36_nosql_injection.html" class="active">NoSQL Injection</a></li><li><a href="mongo_37_replication_sharding.html">Replication and Sharding</a></li><li><a href="mongo_38_backup_restore.html">Backup and Restore</a></li><li><a href="mongo_39_drivers.html">Using MongoDB from Code (Node.js and Python)</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_advanced.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>NoSQL Injection</h1>
+
+<p class="intro">MongoDB is not vulnerable to classic SQL string injection when you use a driver, but it has its own injection family: <strong>operator injection</strong> and server-side JavaScript. Apps still get hacked this way.</p>
+
+<!--
+CHEATSHEET: attack: { "password": { "$ne": null } }, { "user": { "$gt": "" } }, $where with concatenated strings
+defence: typeof checks / schema validation, sanitize middleware, hash compare in code,
+         javascriptEnabled: false, explicit field allow-lists, least-privilege users
+-->
+
+<h2>Operator injection</h2>
+<p>Many web frameworks parse a JSON request body straight into objects. An attacker then sends <strong>objects</strong> where you expected strings.</p>
+<p>A login handler:</p>
+<pre><code>db.users_demo.drop();
+db.users_demo.insertMany([
+  { _id: 1, username: 'admin', password: 'S3cret!' },          // plaintext only to make the attack easy to see
+  { _id: 2, username: 'grace', password: 'tellerpass' }
+]);
+
+// VULNERABLE: the request body goes straight into the query
+function vulnerableLogin(body) {
+  return db.users_demo.findOne({ username: body.username, password: body.password });
+}
+
+// normal use
+vulnerableLogin({ username: 'admin', password: 'wrong' })               // null
+
+// attack: the JSON body {"username": "admin", "password": {"$ne": null}} is parsed into an operator
+vulnerableLogin({ username: 'admin', password: { $ne: null } })         // returns the admin document!
+vulnerableLogin({ username: { $gt: '' }, password: { $gt: '' } })       // logs in as the first user
+</code></pre>
+<p><code>{"$ne": null}</code> means "password is anything", so the check passes without knowing the password. The same trick works on any filter built from user input: search boxes, "forgot password" tokens, IDs in URLs.</p>
+<h2>Fix 1: validate types</h2>
+<p>Accept only what you expect. Strings must be strings.</p>
+<pre><code>function safeLogin(body) {
+  if (typeof body.username !== 'string' || typeof body.password !== 'string') throw new Error('Bad request');
+  return db.users_demo.findOne({ username: body.username, password: body.password });
+}
+
+try { safeLogin({ username: 'admin', password: { $ne: null } }); } catch (e) { print('Rejected: ' + e.message); }
+</code></pre>
+<p>In real applications use a schema validator for request bodies (Zod, Joi, Pydantic, Bean Validation) instead of hand-written checks, and an ODM that casts and strict-types fields (Mongoose with <code>sanitizeFilter: true</code>). Middleware such as <code>express-mongo-sanitize</code> strips keys starting with <code>$</code> or containing <code>.</code> from request data as a backup.</p>
+<h2>Fix 2: do not compare secrets in the query</h2>
+<p>Fetch the user by username, then compare the <strong>hash</strong> in your code with bcrypt / argon2 (constant time). Then there is no query condition on the password to hijack.</p>
+<pre><code>const user = await users.findOne({ username });                       // username already validated as a string
+const ok = user &amp;&amp; await bcrypt.compare(password, user.passwordHash);
+</code></pre>
+<h2>Server-side JavaScript: $where, $function, mapReduce</h2>
+<pre><code>// DANGEROUS: user input becomes code that runs inside the database
+db.users.find({ $where: 'this.username == "' + input + '"' })
+// input:  " || true || "      -&gt; matches everyone;  worse inputs can burn CPU in an infinite loop
+</code></pre>
+<p><code>$where</code>, <code>$function</code>, <code>$accumulator</code> and <code>mapReduce</code> run JavaScript on the server. Do not build them from user input, and prefer plain operators or <code>$expr</code>. You can turn the feature off entirely with <code>security.javascriptEnabled: false</code> in <code>mongod.conf</code> (or <code>--noscripting</code>) if you do not use it.</p>
+<h2>Other injection-adjacent risks</h2>
+<ul>
+<li><strong>Regex injection / ReDoS</strong>: escape user text before using it in <code>$regex</code>; avoid unanchored patterns on big collections.</li>
+<li><strong>Unbounded queries</strong>: cap <code>limit()</code> and page sizes so a request cannot return the whole collection.</li>
+<li><strong>Mass assignment</strong>: do not pass <code>req.body</code> straight to <code>insertOne</code> / <code>updateOne</code> / <code>$set</code>: an attacker may add <code>isAdmin: true</code>. Pick the allowed fields explicitly.</li>
+<li><strong>Exposed database</strong>: the largest "injection" of all is an open port without authentication (lesson 6.3).</li>
+</ul>
+<h2>Compared with SQL injection</h2>
+<div class="table-wrap"><table class="demo-table">
+<tr><th>SQL injection</th><th>NoSQL (MongoDB) injection</th></tr>
+<tr><td>string concatenation turns data into SQL</td><td>objects turn data into <strong>operators</strong></td></tr>
+<tr><td>prevented by parameterized queries</td><td>prevented by <strong>type validation</strong> (drivers already separate code from data when you pass values)</td></tr>
+<tr><td><code>' OR 1=1 --</code></td><td><code>{ "$ne": null }</code>, <code>{ "$gt": "" }</code>, <code>$where</code></td></tr>
+</table></div>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>Operator injection: attacker-supplied objects (<code>{ "$ne": null }</code>) become query operators.</li>
+  <li>Validate request bodies with a schema; accept strings only where you expect strings.</li>
+  <li>Look users up by username, then compare password hashes in code (bcrypt / argon2).</li>
+  <li>Avoid <code>$where</code>, <code>$function</code> and <code>mapReduce</code> with user input; disable server-side JS if unused.</li>
+  <li>Never pass <code>req.body</code> straight into <code>find</code>, <code>insert</code> or <code>$set</code>.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_35_users_roles.html">&larr; Users, Roles and Authentication (GRANT / REVOKE)</a><a href="mongo_37_replication_sharding.html">Replication and Sharding &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

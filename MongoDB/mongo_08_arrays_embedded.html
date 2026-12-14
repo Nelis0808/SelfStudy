@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arrays and Embedded Documents - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_basics.html">MongoDB Basics</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>MongoDB Basics</h3>
+  <ul>
+    <li><a href="mongo_01_introduction.html">Introduction to MongoDB</a></li><li><a href="mongo_02_find_projection.html">find() and Projection</a></li><li><a href="mongo_03_distinct_count.html">distinct() and Counting</a></li><li><a href="mongo_04_query_operators.html">Query Operators (WHERE)</a></li><li><a href="mongo_05_sort_limit_skip.html">Sorting, limit() and skip()</a></li><li><a href="mongo_06_logical_operators.html">AND, OR, NOT, NOR</a></li><li><a href="mongo_07_null_missing.html">Null and Missing Fields</a></li><li><a href="mongo_08_arrays_embedded.html" class="active">Arrays and Embedded Documents</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_basics.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Arrays and Embedded Documents</h1>
+
+<p class="intro">Documents may contain arrays and other documents. Dot notation and a few array operators let you query inside them, something SQL needs extra tables and joins for.</p>
+
+<!--
+CHEATSHEET: 'a.b': v                      embedded field
+'arr.0': v                   array position
+{ arr: v }                   any element equals v
+{ arr: { $elemMatch: {...} } }   one element satisfies ALL conditions
+$all  $size  $in             array tests
+-->
+
+<p>In the bank, each customer has an embedded <code>address</code> document and each account has an array of <code>cards</code>.</p>
+<h2>Dot notation for embedded documents</h2>
+<pre><code>// SQL: SELECT * FROM customers WHERE city = 'Milan'  (city lives in the address table/column)
+db.customers.find({ 'address.city': 'Milan' }, { _id: 0, fullName: 1, address: 1 })
+</code></pre>
+<p>Quote the dotted path. Matching a whole embedded document (<code>{ address: { city: 'Milan' } }</code>) requires an <strong>exact</strong> copy of the sub-document, field order included, so prefer dot notation.</p>
+<h2>Querying arrays</h2>
+<p>A condition on an array field matches when <strong>any element</strong> satisfies it.</p>
+<pre><code>// accounts that have at least one credit card
+db.accounts.find({ 'cards.cardType': 'credit' }, { _id: 0, accountNumber: 1 })
+
+// exact array size
+db.accounts.find({ cards: { $size: 1 } }).count()
+
+// by position (0-based)
+db.accounts.find({ 'cards.0.dailyLimit': { $gte: 3000 } }, { _id: 0, accountNumber: 1 })
+</code></pre>
+<h2>$elemMatch: several conditions on the SAME element</h2>
+<p>Without <code>$elemMatch</code>, conditions on array sub-fields may be satisfied by <strong>different</strong> elements. <code>$elemMatch</code> forces one element to satisfy all of them.</p>
+<pre><code>// a card that is BOTH a credit card AND has a limit above 4000
+db.accounts.find({ cards: { $elemMatch: { cardType: 'credit', dailyLimit: { $gt: 4000 } } } }, { _id: 0, accountNumber: 1 })
+</code></pre>
+<h2>Arrays of simple values</h2>
+<pre><code>db.tags_demo.drop();
+db.tags_demo.insertMany([
+  { _id: 1, tags: ['vip', 'business'] },
+  { _id: 2, tags: ['student'] },
+  { _id: 3, tags: ['vip', 'student', 'mobile'] }
+]);
+
+db.tags_demo.find({ tags: 'vip' })                           // contains vip
+db.tags_demo.find({ tags: { $all: ['vip', 'student'] } })    // contains both (any order)
+db.tags_demo.find({ tags: { $in: ['business', 'mobile'] } }) // contains at least one of them
+db.tags_demo.find({ tags: ['student'] })                     // array EQUALS ['student'] exactly
+</code></pre>
+<h2>Why this matters</h2>
+<p>Arrays are indexable (a <strong>multikey index</strong> indexes every element, lesson 5.2), and the <code>$elemMatch</code>-style queries above replace the JOIN you would need in SQL. The price: arrays that grow without bound are an anti-pattern (lesson 5.5).</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>Dot notation (<code>"address.city"</code>, <code>"cards.0.dailyLimit"</code>) reaches into embedded documents and arrays.</li>
+  <li>A filter on an array matches if any element matches; <code>$elemMatch</code> requires one element to satisfy all conditions.</li>
+  <li><code>$all</code>, <code>$size</code> and <code>$in</code> handle common array tests.</li>
+  <li>Matching a whole sub-document or array is order-sensitive and exact, so prefer dot notation.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_07_null_missing.html">&larr; Null and Missing Fields</a><a href="section_data_modification.html">Modifying Data &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

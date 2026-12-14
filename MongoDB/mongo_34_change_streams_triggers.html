@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Change Streams (MongoDB's Triggers) - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_advanced.html">Professional &amp; Real-World MongoDB</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Professional &amp; Real-World MongoDB</h3>
+  <ul>
+    <li><a href="mongo_33_transactions.html">Transactions</a></li><li><a href="mongo_34_change_streams_triggers.html" class="active">Change Streams (MongoDB's Triggers)</a></li><li><a href="mongo_35_users_roles.html">Users, Roles and Authentication (GRANT / REVOKE)</a></li><li><a href="mongo_36_nosql_injection.html">NoSQL Injection</a></li><li><a href="mongo_37_replication_sharding.html">Replication and Sharding</a></li><li><a href="mongo_38_backup_restore.html">Backup and Restore</a></li><li><a href="mongo_39_drivers.html">Using MongoDB from Code (Node.js and Python)</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_advanced.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Change Streams (MongoDB's Triggers)</h1>
+
+<p class="intro">SQL triggers run inside the database when a row changes. MongoDB has no triggers or stored procedures in that sense. Instead, <strong>change streams</strong> let a separate process react to every insert, update and delete, for audit logs, notifications and cache updates.</p>
+
+<!--
+CHEATSHEET: db.c.watch([ { $match: {...} } ], { fullDocument: 'updateLookup', fullDocumentBeforeChange: 'whenAvailable' })
+resumeAfter: token   |   db.runCommand({ collMod: 'c', changeStreamPreAndPostImages: { enabled: true } })
+Needs a replica set or Atlas
+-->
+
+<h2>Watching a collection</h2>
+<p>Change streams require a replica set (or Atlas). They deliver events in order, with a <strong>resume token</strong> so a worker that restarts continues where it stopped.</p>
+<pre><code>var stream = db.accounts.watch(
+  [ { $match: { operationType: { $in: ['insert', 'update', 'replace', 'delete'] } } } ],
+  { fullDocument: 'updateLookup' }          // include the current document in update events
+);
+
+while (!stream.isClosed()) {
+  var ev = stream.tryNext();
+  if (ev) printjson({ op: ev.operationType, id: ev.documentKey._id, changed: ev.updateDescription &amp;&amp; ev.updateDescription.updatedFields });
+}
+</code></pre>
+<p>Open a second shell and run <code>db.accounts.updateOne({ _id: 1 }, { $inc: { balance: 1 } })</code> to see an event arrive.</p>
+<h2>The audit trigger of the SQL bank, rebuilt</h2>
+<p>In SQL the trigger <code>trg_audit_account_changes</code> writes to <code>audit_log</code> whenever an account's status or balance changes. With a change stream, a small worker does the same. To also get the <strong>old</strong> values (SQL: <code>OLD.status</code>), enable pre-images on the collection (MongoDB 6.0+):</p>
+<pre><code>db.runCommand({ collMod: 'accounts', changeStreamPreAndPostImages: { enabled: true } })
+</code></pre>
+<p>Worker (Node.js):</p>
+<pre><code>import { MongoClient } from 'mongodb';
+const client = await MongoClient.connect('mongodb://localhost:27017/?replicaSet=rs0');
+const bank = client.db('bank');
+
+const stream = bank.collection('accounts').watch(
+  [{ $match: { operationType: 'update', 'updateDescription.updatedFields.status': { $exists: true } } }],
+  { fullDocument: 'updateLookup', fullDocumentBeforeChange: 'whenAvailable' }
+);
+
+for await (const ev of stream) {
+  await bank.collection('audit_log').insertOne({
+    action: 'UPDATE', targetCollection: 'accounts', targetId: ev.documentKey._id,
+    oldValue: { status: ev.fullDocumentBeforeChange?.status },
+    newValue: { status: ev.fullDocument.status },
+    timestamp: new Date()
+  });
+  saveResumeToken(ev._id);                 // persist it: pass resumeAfter: token after a restart
+}
+</code></pre>
+<h2>Triggers vs change streams</h2>
+<div class="table-wrap"><table class="demo-table">
+<tr><th>SQL trigger</th><th>MongoDB change stream</th></tr>
+<tr><td>runs inside the same transaction</td><td>runs <strong>after</strong> the commit, asynchronously</td></tr>
+<tr><td>cannot be skipped by clients</td><td>someone has to keep the worker running</td></tr>
+<tr><td>can reject the write (<code>RAISE</code>)</td><td>cannot reject a write: use validators for that</td></tr>
+<tr><td>one place for all writers</td><td>works for every writer, whatever application wrote</td></tr>
+</table></div>
+<p>Because the worker is separate, audit entries may arrive a moment late. If an audit record must exist <strong>together with</strong> the change or not at all, write both in a transaction in your application (lesson 6.1).</p>
+<h2>Other options for reacting to changes</h2>
+<ul>
+<li><strong>Atlas Database Triggers</strong> run a serverless function on database events or on a schedule (no worker to host).</li>
+<li><strong>Application code</strong>: the layer that performs the write also writes the audit record. Simple and often best.</li>
+<li><strong>Stored procedures</strong>: not available. Business logic belongs in the application; server-side JavaScript (<code>$where</code>, <code>$function</code>, <code>db.system.js</code>) exists but is discouraged for performance and security reasons (lesson 6.4).</li>
+<li><strong>Scheduled jobs</strong> (cron, Atlas triggers) refresh materialized views with <code>$merge</code> (lesson 4.7).</li>
+</ul>
+<h2>Production notes</h2>
+<p>Always store the resume token; watch only the events you need (filter in <code>$match</code> inside the stream, not in your code); change events live in the <strong>oplog</strong>, so a worker that is down longer than the oplog window cannot resume and must resync.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>Change streams (<code>collection.watch()</code>) replace triggers: a worker reacts to inserts, updates and deletes after they commit.</li>
+  <li>Enable pre-images (<code>changeStreamPreAndPostImages</code>) to see old values like <code>OLD.status</code>.</li>
+  <li>Persist the resume token so a restarted worker continues without gaps.</li>
+  <li>There are no stored procedures: put logic in the application, or use Atlas Triggers.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_33_transactions.html">&larr; Transactions</a><a href="mongo_35_users_roles.html">Users, Roles and Authentication (GRANT / REVOKE) &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

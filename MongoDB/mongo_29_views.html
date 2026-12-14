@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Views - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_schema_design.html">Schema Design</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Schema Design</h3>
+  <ul>
+    <li><a href="mongo_26_collections_validation.html">Collections and Schema Validation</a></li><li><a href="mongo_27_indexes.html">Indexes</a></li><li><a href="mongo_28_explain.html">Reading explain() and Query Tuning</a></li><li><a href="mongo_29_views.html" class="active">Views</a></li><li><a href="mongo_30_embedding_vs_referencing.html">Embedding vs Referencing (Normalization in MongoDB)</a></li><li><a href="mongo_31_schema_patterns.html">Schema Design Patterns</a></li><li><a href="mongo_32_schema_evolution.html">Schema Evolution and Migrations (ALTER TABLE)</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_schema_design.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Views</h1>
+
+<p class="intro">A MongoDB view is a saved aggregation pipeline that behaves like a read-only collection. Like SQL views, they hide complexity and sensitive fields.</p>
+
+<!--
+CHEATSHEET: db.createView('v', 'source', [ pipeline ])
+db.runCommand({ collMod: 'v', viewOn: 'source', pipeline: [ ... ] })    db.v.drop()
+materialized: aggregate([ ..., { $merge: { into: 'mv', whenMatched: 'replace', whenNotMatched: 'insert' } } ])
+-->
+
+<pre><code>// SQL: CREATE VIEW active_savings AS SELECT account_number, balance, currency FROM accounts WHERE ...;
+db.createView('active_savings', 'accounts', [
+  { $match: { accountType: 'savings', status: 'active' } },
+  { $project: { _id: 0, accountNumber: 1, balance: 1, currency: 1 } }
+])
+
+db.active_savings.find({ balance: { $gt: 1000 } })
+db.active_savings.aggregate([{ $group: { _id: '$currency', total: { $sum: '$balance' } } }])
+</code></pre>
+<p>The signature is <code>createView(viewName, sourceCollection, pipeline)</code>. Queries on the view run the pipeline first and then your query on its output.</p>
+<h2>The two views in the bank</h2>
+<p><code>banking_seed.js</code> creates <code>customer_summary</code> (customer plus number of accounts and total balance, without PII) and <code>transaction_report</code> (transactions with account numbers instead of ids):</p>
+<pre><code>db.customer_summary.find().sort({ totalBalance: -1 }).limit(3)
+db.transaction_report.find({ status: 'failed' })
+</code></pre>
+<h2>Views as an access-control tool</h2>
+<p>Give a role access to a <strong>view</strong> but not to the underlying collection, and users see only the projected fields (lesson 6.3). That is the MongoDB pattern for hiding <code>nationalId</code>, addresses or salaries.</p>
+<h2>Properties and limits</h2>
+<ul>
+<li>Views are <strong>read-only</strong> and computed <strong>on every read</strong>: no storage, never stale, but the work is repeated each time.</li>
+<li>A view uses the indexes of the underlying collection (queries on a view start with its pipeline, so the early <code>$match</code> can use an index). You cannot create an index on the view itself.</li>
+<li>A view pipeline cannot contain <code>$out</code> or <code>$merge</code>.</li>
+<li>Change or remove a view: <code>db.runCommand({ collMod: 'active_savings', viewOn: 'accounts', pipeline: [...] })</code> and <code>db.active_savings.drop()</code>.</li>
+</ul>
+<h2>Materialized views</h2>
+<p>When the pipeline is expensive and slightly old data is acceptable, <strong>store</strong> the result and refresh it with <code>$merge</code> (lesson 4.7), for example from a scheduled job. This is MongoDB's materialized view: a normal collection you can index.</p>
+<pre><code>db.accounts.aggregate([
+  { $group: { _id: '$customerId', totalBalance: { $sum: '$balance' }, accounts: { $sum: 1 } } },
+  { $merge: { into: 'customer_balance_mv', whenMatched: 'replace', whenNotMatched: 'insert' } }
+]);
+db.customer_balance_mv.createIndex({ totalBalance: -1 });
+db.customer_balance_mv.find().sort({ totalBalance: -1 }).limit(3)
+</code></pre>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>createView(name, source, pipeline)</code> saves an aggregation as a read-only, always-current collection.</li>
+  <li>Use views to expose a safe subset of fields and to simplify frequent queries.</li>
+  <li>Views cannot be indexed and recompute on every read; use <code>$merge</code> to build a materialized view when that is too slow.</li>
+  <li>Grant roles access to the view and not to the base collection to hide sensitive fields.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_28_explain.html">&larr; Reading explain() and Query Tuning</a><a href="mongo_30_embedding_vs_referencing.html">Embedding vs Referencing (Normalization in MongoDB) &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

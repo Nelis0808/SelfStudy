@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Replication and Sharding - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_advanced.html">Professional &amp; Real-World MongoDB</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Professional &amp; Real-World MongoDB</h3>
+  <ul>
+    <li><a href="mongo_33_transactions.html">Transactions</a></li><li><a href="mongo_34_change_streams_triggers.html">Change Streams (MongoDB's Triggers)</a></li><li><a href="mongo_35_users_roles.html">Users, Roles and Authentication (GRANT / REVOKE)</a></li><li><a href="mongo_36_nosql_injection.html">NoSQL Injection</a></li><li><a href="mongo_37_replication_sharding.html" class="active">Replication and Sharding</a></li><li><a href="mongo_38_backup_restore.html">Backup and Restore</a></li><li><a href="mongo_39_drivers.html">Using MongoDB from Code (Node.js and Python)</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_advanced.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Replication and Sharding</h1>
+
+<p class="intro">How MongoDB stays available (replica sets) and scales beyond one machine (sharding). SQL calls the first one replication and the second one partitioning; MongoDB builds both in.</p>
+
+<!--
+CHEATSHEET: rs.initiate(cfg)  rs.status()  rs.conf()   writeConcern: { w: 'majority' }   readPref('secondaryPreferred')
+sh.enableSharding('db')  sh.shardCollection('db.coll', { key: 1 | 'hashed' })  sh.status()
+shard key: high cardinality, even, not monotonic, used in queries
+-->
+
+<h2>Replica sets: copies for availability</h2>
+<p>A <strong>replica set</strong> is a group of <code>mongod</code> processes holding the same data: one <strong>primary</strong> (accepts writes) and usually two <strong>secondaries</strong> that copy its <strong>oplog</strong>. If the primary fails, the members hold an election and a secondary takes over, typically within a few seconds, and drivers reconnect automatically.</p>
+<pre><code>rs.initiate({ _id: 'rs0', members: [
+  { _id: 0, host: 'db1.example.com:27017' },
+  { _id: 1, host: 'db2.example.com:27017' },
+  { _id: 2, host: 'db3.example.com:27017' }
+] })
+rs.status()          // who is primary, health, replication lag
+rs.conf()            // configuration
+</code></pre>
+<p>Use an <strong>odd number</strong> of voting members (3 or 5) so a majority can always be formed. Production deployments put members in different machines or availability zones.</p>
+<p>Two settings decide what your application sees:</p>
+<ul>
+<li><strong>Write concern</strong>: how many members must confirm a write before it is acknowledged. <code>w: 'majority'</code> survives a primary failure without losing the write. It is the default for replica sets.</li>
+<li><strong>Read preference / read concern</strong>: <code>primary</code> (default) always reads the latest data. <code>secondary</code> / <code>secondaryPreferred</code> spreads reads but may return slightly stale data. <code>readConcern: 'majority'</code> only returns data that cannot be rolled back.</li>
+</ul>
+<pre><code>db.accounts.find({ _id: 3 }).readPref('secondaryPreferred')
+db.accounts.insertOne({ ... }, { writeConcern: { w: 'majority', wtimeout: 5000 } })
+</code></pre>
+<p>Replication is for <strong>availability and read scaling</strong>, not backup: a bad delete replicates instantly (lesson 6.6).</p>
+<h2>Sharding: splitting data across machines</h2>
+<p>When data or write traffic outgrows one replica set, a <strong>sharded cluster</strong> distributes collections over several replica sets (<strong>shards</strong>). Three kinds of component:</p>
+<div class="table-wrap"><table class="demo-table">
+<tr><th>Component</th><th>Role</th></tr>
+<tr><td><code>mongos</code></td><td>router; the application connects to it like to a normal server</td></tr>
+<tr><td>shards</td><td>replica sets that each store a part of the data</td></tr>
+<tr><td>config servers</td><td>replica set that stores the cluster metadata</td></tr>
+</table></div>
+<pre><code>sh.enableSharding('bank')
+sh.shardCollection('bank.transactions', { fromAccountId: 'hashed' })
+sh.status()
+</code></pre>
+<h3>The shard key is everything</h3>
+<p>The <strong>shard key</strong> decides which shard owns a document. It is hard to change later (MongoDB 5.0+ can reshard, at a cost). A good key has:</p>
+<ul>
+<li><strong>high cardinality</strong> (many distinct values),</li>
+<li><strong>even distribution</strong> (no hot values),</li>
+<li><strong>no monotonic growth</strong> (an <code>ObjectId</code> or timestamp key sends all new writes to one shard),</li>
+<li><strong>presence in your common queries</strong>, so <code>mongos</code> can target one shard instead of all (a "scatter-gather" query is slow).</li>
+</ul>
+<p><code>hashed</code> keys spread writes evenly but make range queries hit every shard; ranged keys keep neighbours together but can create hot spots. A compound key such as <code>{ customerId: 1, createdAt: 1 }</code> often balances both.</p>
+<h2>When do you need it?</h2>
+<p>Most databases never need sharding. Scale up first (RAM, SSD, indexes, schema), then add replicas for reads, and shard only when one primary can no longer hold the working set or handle the writes. MongoDB Atlas manages replica sets, failover and (on larger tiers) sharding for you.</p>
+<h2>SQL comparison</h2>
+<div class="table-wrap"><table class="demo-table">
+<tr><th>SQL world</th><th>MongoDB</th></tr>
+<tr><td>streaming replica + failover tool (Patroni, ...)</td><td>replica set with automatic election</td></tr>
+<tr><td>table partitioning (within one server)</td><td>sharding (across servers)</td></tr>
+<tr><td>read replicas</td><td>secondaries with read preference</td></tr>
+<tr><td><code>synchronous_commit</code></td><td><code>w: 'majority'</code></td></tr>
+</table></div>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>A replica set (3 members) gives automatic failover; <code>w: 'majority'</code> protects writes across a failover.</li>
+  <li>Secondaries can serve reads, possibly slightly stale; replication is not a backup.</li>
+  <li>Sharding spreads data over replica sets via <code>mongos</code>; the shard key is the critical, hard-to-change decision.</li>
+  <li>Scale up and index first; shard only when a single replica set truly cannot cope.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_36_nosql_injection.html">&larr; NoSQL Injection</a><a href="mongo_38_backup_restore.html">Backup and Restore &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

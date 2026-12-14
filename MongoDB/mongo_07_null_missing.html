@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Null and Missing Fields - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_basics.html">MongoDB Basics</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>MongoDB Basics</h3>
+  <ul>
+    <li><a href="mongo_01_introduction.html">Introduction to MongoDB</a></li><li><a href="mongo_02_find_projection.html">find() and Projection</a></li><li><a href="mongo_03_distinct_count.html">distinct() and Counting</a></li><li><a href="mongo_04_query_operators.html">Query Operators (WHERE)</a></li><li><a href="mongo_05_sort_limit_skip.html">Sorting, limit() and skip()</a></li><li><a href="mongo_06_logical_operators.html">AND, OR, NOT, NOR</a></li><li><a href="mongo_07_null_missing.html" class="active">Null and Missing Fields</a></li><li><a href="mongo_08_arrays_embedded.html">Arrays and Embedded Documents</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_basics.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Null and Missing Fields</h1>
+
+<p class="intro">SQL has one NULL. MongoDB distinguishes a field that is <code>null</code> from a field that does not exist, and each query operator treats them slightly differently.</p>
+
+<!--
+CHEATSHEET: { f: null }                  null OR missing
+{ f: { $exists: false } }    missing only
+{ f: { $type: 'null' } }     explicit null only
+{ f: { $ne: null } }         present and not null  (IS NOT NULL)
+$ifNull: ['$f', fallback]    COALESCE
+-->
+
+<h2>Three situations</h2>
+<p>Documents in the same collection may have a field set to a value, set to <code>null</code>, or not have the field at all. Create a small playground:</p>
+<pre><code>db.null_demo.drop();
+db.null_demo.insertMany([
+  { _id: 1, note: 'has text' },
+  { _id: 2, note: null },
+  { _id: 3 }                 // no "note" field at all
+]);
+</code></pre>
+<h2>How operators treat them</h2>
+<pre><code>db.null_demo.find({ note: null })                   // matches _id 2 AND 3  (null or missing)
+db.null_demo.find({ note: { $exists: false } })     // only _id 3
+db.null_demo.find({ note: { $exists: true } })      // _id 1 and 2
+db.null_demo.find({ note: { $type: 'null' } })      // only _id 2 (explicit null)
+db.null_demo.find({ note: { $ne: null } })          // only _id 1 (exists and is not null)
+</code></pre>
+<div class="table-wrap"><table class="demo-table">
+<tr><th>Query</th><th>has text</th><th><code>null</code></th><th>missing</th></tr>
+<tr><td><code>{ note: null }</code></td><td>no</td><td><strong>yes</strong></td><td><strong>yes</strong></td></tr>
+<tr><td><code>{ note: { $exists: false } }</code></td><td>no</td><td>no</td><td><strong>yes</strong></td></tr>
+<tr><td><code>{ note: { $exists: true } }</code></td><td><strong>yes</strong></td><td><strong>yes</strong></td><td>no</td></tr>
+<tr><td><code>{ note: { $type: 'null' } }</code></td><td>no</td><td><strong>yes</strong></td><td>no</td></tr>
+<tr><td><code>{ note: { $ne: null } }</code></td><td><strong>yes</strong></td><td>no</td><td>no</td></tr>
+</table></div>
+<p>The SQL equivalents: <code>note IS NULL</code> is <code>{ note: null }</code>; <code>note IS NOT NULL</code> is <code>{ note: { $ne: null } }</code>.</p>
+<h2>In the bank database</h2>
+<p>Cash deposits have no <code>fromAccountId</code> and ATM withdrawals have no <code>toAccountId</code>: the field is simply left out.</p>
+<pre><code>// SQL: SELECT ... FROM transactions WHERE from_account_id IS NULL;
+db.transactions.countDocuments({ fromAccountId: null })
+
+// SQL: ... WHERE from_account_id IS NOT NULL;
+db.transactions.countDocuments({ fromAccountId: { $ne: null } })
+</code></pre>
+<h2>Replacing NULL with a default (COALESCE)</h2>
+<p>In an aggregation pipeline, <code>$ifNull</code> returns a fallback when a field is null <strong>or missing</strong>:</p>
+<pre><code>// SQL: SELECT COALESCE(phone, 'n/a') FROM customers;
+db.customers.aggregate([{ $project: { _id: 0, fullName: 1, phone: { $ifNull: ['$phone', 'n/a'] } } }, { $limit: 3 }])
+</code></pre>
+<h2>Design advice</h2>
+<p>Prefer <strong>leaving out</strong> an absent value over storing <code>null</code>: documents get smaller and <code>$exists</code> works as expected. Whatever you choose, use it consistently, and encode it in your validator (lesson 5.1).</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>{ field: null }</code> matches both <code>null</code> values and missing fields.</li>
+  <li><code>$exists</code> tests for presence, <code>$type: 'null'</code> tests for an explicit null.</li>
+  <li><code>IS NOT NULL</code> is <code>{ $ne: null }</code>; <code>COALESCE</code> is <code>$ifNull</code> in a pipeline.</li>
+  <li>Pick one convention (usually: leave the field out) and stick to it.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_06_logical_operators.html">&larr; AND, OR, NOT, NOR</a><a href="mongo_08_arrays_embedded.html">Arrays and Embedded Documents &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

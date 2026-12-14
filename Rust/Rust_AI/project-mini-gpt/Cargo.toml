@@ -1,0 +1,22 @@
+[package]
+name = "mini-gpt"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "A tiny character-level GPT trained from scratch with Candle (capstone of the Rust + AI kit)"
+
+[dependencies]
+candle-core.workspace = true
+candle-nn.workspace = true
+anyhow.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+clap = { version = "4", features = ["derive"] }
+
+[features]
+# Not verified in this kit (no GPU here). Build with e.g.:
+#   cargo run --release -p mini-gpt --features cuda -- train --device cuda
+cuda = ["candle-core/cuda", "candle-nn/cuda"]
+metal = ["candle-core/metal", "candle-nn/metal"]

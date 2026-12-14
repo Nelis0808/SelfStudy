@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aggregate Functions (Accumulators) - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_functions.html">Expressions &amp; Functions</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Expressions &amp; Functions</h3>
+  <ul>
+    <li><a href="mongo_14_accumulators.html" class="active">Aggregate Functions (Accumulators)</a></li><li><a href="mongo_15_string_operators.html">String Operators</a></li><li><a href="mongo_16_date_operators.html">Date Operators</a></li><li><a href="mongo_17_conditional.html">Conditional Expressions (CASE)</a></li><li><a href="mongo_18_types_decimal.html">Types, Conversion and Decimal128</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_functions.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Aggregate Functions (Accumulators)</h1>
+
+<p class="intro">SUM, AVG, MIN, MAX and COUNT live in the aggregation pipeline as <strong>accumulators</strong>, mostly inside <code>$group</code>. This page is the function reference; lesson 4.1 covers <code>$group</code> in depth.</p>
+
+<!--
+CHEATSHEET: $group accumulators: $sum $avg $min $max $first $last $push $addToSet $stdDevPop $count
+Newer: $top $bottom $firstN $lastN $maxN $minN $median $percentile
+Expression form (per document): { $sum: '$arrayField' }
+-->
+
+<div class="table-wrap"><table class="demo-table">
+<tr><th>SQL</th><th>MongoDB accumulator</th></tr>
+<tr><td><code>COUNT(*)</code></td><td><code>{ $sum: 1 }</code> (or the <code>$count</code> stage)</td></tr>
+<tr><td><code>SUM(x)</code></td><td><code>{ $sum: '$x' }</code></td></tr>
+<tr><td><code>AVG(x)</code></td><td><code>{ $avg: '$x' }</code></td></tr>
+<tr><td><code>MIN(x)</code>, <code>MAX(x)</code></td><td><code>{ $min: '$x' }</code>, <code>{ $max: '$x' }</code></td></tr>
+<tr><td><code>GROUP_CONCAT</code> / <code>ARRAY_AGG</code></td><td><code>{ $push: '$x' }</code>, <code>{ $addToSet: '$x' }</code></td></tr>
+<tr><td>first / last row of a group</td><td><code>{ $first: '$x' }</code>, <code>{ $last: '$x' }</code> (sort first!)</td></tr>
+<tr><td><code>STDDEV_POP(x)</code></td><td><code>{ $stdDevPop: '$x' }</code></td></tr>
+</table></div>
+<pre><code>// SQL: SELECT currency, COUNT(*), SUM(balance), AVG(balance), MIN(balance), MAX(balance)
+//      FROM accounts GROUP BY currency;
+db.accounts.aggregate([
+  { $group: {
+      _id: '$currency',
+      accounts: { $sum: 1 },
+      total: { $sum: '$balance' },
+      average: { $avg: '$balance' },
+      smallest: { $min: '$balance' },
+      largest: { $max: '$balance' }
+  } },
+  { $sort: { total: -1 } }
+])
+</code></pre>
+<h2>One result for the whole collection</h2>
+<p>Use <code>_id: null</code> to aggregate everything into a single document (SQL without GROUP BY).</p>
+<pre><code>db.accounts.aggregate([{ $group: { _id: null, accounts: { $sum: 1 }, totalBalance: { $sum: '$balance' }, avgBalance: { $avg: '$balance' } } }])
+
+// $count stage: shortcut when you only need a number
+db.transactions.aggregate([{ $match: { status: 'failed' } }, { $count: 'failedTransactions' }])
+</code></pre>
+<h2>Collecting values: $push and $addToSet</h2>
+<pre><code>// SQL: SELECT customer_id, GROUP_CONCAT(account_number) FROM accounts GROUP BY customer_id;
+db.accounts.aggregate([
+  { $group: { _id: '$customerId', accountNumbers: { $push: '$accountNumber' }, currencies: { $addToSet: '$currency' } } },
+  { $sort: { _id: 1 } }
+])
+</code></pre>
+<h2>First and last</h2>
+<p><code>$first</code> and <code>$last</code> depend on document order, so sort before grouping:</p>
+<pre><code>// the most recent transaction of every sending account
+db.transactions.aggregate([
+  { $match: { fromAccountId: { $exists: true } } },
+  { $sort: { createdAt: 1 } },
+  { $group: { _id: '$fromAccountId', lastAt: { $last: '$createdAt' }, lastAmount: { $last: '$amount' } } },
+  { $sort: { _id: 1 } }
+])
+</code></pre>
+<h2>The same functions as expressions on arrays</h2>
+<p>Outside <code>$group</code>, in <code>$project</code> / <code>$addFields</code>, <code>$sum</code>, <code>$avg</code>, <code>$min</code>, <code>$max</code> also work on an <strong>array</strong> inside one document. This is the "aggregate across a row" that SQL cannot do easily.</p>
+<pre><code>// highest card limit per account (cards is an embedded array)
+db.accounts.aggregate([
+  { $match: { cards: { $exists: true } } },
+  { $project: { _id: 0, accountNumber: 1, cardCount: { $size: '$cards' }, maxLimit: { $max: '$cards.dailyLimit' } } }
+])
+</code></pre>
+<h2>Newer accumulators (MongoDB 5.0 - 7.0)</h2>
+<p><code>$top</code>, <code>$bottom</code>, <code>$firstN</code>, <code>$lastN</code>, <code>$topN</code>, <code>$maxN</code>, <code>$minN</code> return ranked values per group, and <code>$median</code> / <code>$percentile</code> (7.0) give quantiles.</p>
+<pre><code>db.accounts.aggregate([{ $group: { _id: '$currency', richest: { $top: { sortBy: { balance: -1 }, output: ['$accountNumber', '$balance'] } } } }])
+db.accounts.aggregate([{ $group: { _id: null, medianBalance: { $median: { input: '$balance', method: 'approximate' } } } }])
+</code></pre>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>Accumulators (<code>$sum</code>, <code>$avg</code>, <code>$min</code>, <code>$max</code>, <code>$push</code>, ...) usually run inside <code>$group</code>; <code>_id: null</code> groups everything.</li>
+  <li><code>COUNT(*)</code> is <code>{ $sum: 1 }</code> or the <code>$count</code> stage.</li>
+  <li><code>$first</code> / <code>$last</code> need a <code>$sort</code> before the <code>$group</code> to be meaningful.</li>
+  <li>The same functions work on arrays within one document in <code>$project</code> / <code>$addFields</code>.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="section_functions.html">&larr; Section overview</a><a href="mongo_15_string_operators.html">String Operators &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

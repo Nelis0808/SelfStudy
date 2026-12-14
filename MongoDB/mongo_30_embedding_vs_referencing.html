@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Embedding vs Referencing (Normalization in MongoDB) - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_schema_design.html">Schema Design</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Schema Design</h3>
+  <ul>
+    <li><a href="mongo_26_collections_validation.html">Collections and Schema Validation</a></li><li><a href="mongo_27_indexes.html">Indexes</a></li><li><a href="mongo_28_explain.html">Reading explain() and Query Tuning</a></li><li><a href="mongo_29_views.html">Views</a></li><li><a href="mongo_30_embedding_vs_referencing.html" class="active">Embedding vs Referencing (Normalization in MongoDB)</a></li><li><a href="mongo_31_schema_patterns.html">Schema Design Patterns</a></li><li><a href="mongo_32_schema_evolution.html">Schema Evolution and Migrations (ALTER TABLE)</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_schema_design.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Embedding vs Referencing (Normalization in MongoDB)</h1>
+
+<p class="intro">The central design question in MongoDB: put related data <strong>inside</strong> one document (embed) or in a separate collection that points back (reference)? This replaces the 1NF-3NF normalization process you know from SQL.</p>
+
+<!--
+CHEATSHEET: embed:     { customer: {...}, address: {...}, cards: [ ... ] }       atomic, one read
+reference: { customerId: 1 } + $lookup or second query            normalized, independent
+rules: bounded? read together? changes together? -> embed   |   unbounded or shared -> reference
+-->
+
+<h2>The SQL habit and why it changes</h2>
+<p>In SQL you normalize: one fact in one place, relationships by foreign key, joins to reassemble. In MongoDB the rule of thumb is <strong>"data that is accessed together should be stored together"</strong>. A document read is one disk read; a join is not free.</p>
+<div class="table-wrap"><table class="demo-table">
+<tr><th></th><th>Embed (denormalize)</th><th>Reference (normalize)</th></tr>
+<tr><td>Read the whole picture</td><td>one query, one document</td><td>several queries or <code>$lookup</code></td></tr>
+<tr><td>Update the shared data</td><td>change many copies</td><td>change one document</td></tr>
+<tr><td>Atomicity</td><td>one document is atomic</td><td>needs a transaction</td></tr>
+<tr><td>Document size</td><td>grows (16 MB max)</td><td>stays small</td></tr>
+<tr><td>Best for</td><td>"contains" and "belongs to only this parent", small, bounded</td><td>"many-to-many", large or unbounded, independently used</td></tr>
+</table></div>
+<h2>The bank's decisions (see <code>banking_seed.js</code>)</h2>
+<pre><code>// EMBEDDED: a customer's address. Read with the customer, never alone, one per customer.
+db.customers.findOne({ _id: 1 }, { fullName: 1, address: 1 })
+
+// EMBEDDED: an account's cards. A handful per account, only shown together with the account.
+db.accounts.findOne({ _id: 1 }, { accountNumber: 1, cards: 1 })
+
+// REFERENCED: accounts point to their customer by id. A customer's accounts are queried on their own.
+db.accounts.find({ customerId: 1 })
+
+// REFERENCED: transactions point to accounts. They grow forever: embedding would hit the 16 MB limit.
+db.transactions.find({ fromAccountId: 3 }).sort({ createdAt: -1 }).limit(3)
+</code></pre>
+<h2>Decision questions</h2>
+<p>1. <strong>How many?</strong> One-to-few (addresses, cards): embed. One-to-many (a customer's accounts): either. One-to-squillions (transactions, log entries): reference the parent from the child. 2. <strong>Read together?</strong> If you nearly always show them together, embed. 3. <strong>Does the child live on its own?</strong> If it is queried, updated or shared independently, reference it. 4. <strong>Does it change often?</strong> Frequently changing data copied into many places is a maintenance cost. 5. <strong>Is it unbounded?</strong> Never embed an array that can grow without limit.</p>
+<h2>Many-to-many</h2>
+<p>Two common forms: an array of ids on one side (<code>{ customerIds: [1, 5] }</code> on a joint account), or a separate "link" collection like SQL's junction table when the relationship has its own data.</p>
+<pre><code>db.joint_demo.insertOne({ _id: 'JA-1', accountNumber: 'ACC-JOINT-1', ownerIds: [1, 5] });
+db.customers.find({ _id: { $in: db.joint_demo.findOne({ _id: 'JA-1' }).ownerIds } }, { _id: 0, fullName: 1 })
+</code></pre>
+<h2>Duplicating on purpose: extended reference</h2>
+<p>Copy the few fields you always display next to the reference, so lists need no join. Update the copies when the source changes (or accept that old transactions keep the old values, which is often the correct banking semantics).</p>
+<pre><code>db.transactions.insertOne({
+  _id: 41, fromAccountId: 3, toAccountId: 5, amount: 15, currency: 'USD', transactionType: 'transfer', status: 'completed',
+  referenceCode: 'TXN-000041', description: 'Lunch', createdAt: new Date(),
+  toAccountSnapshot: { accountNumber: 'ACC-100005', ownerName: 'Sofia Rossi' }       // copied at write time
+})
+</code></pre>
+<h2>Normal forms, translated</h2>
+<ul>
+<li><strong>1NF</strong> (atomic values): MongoDB allows arrays, so this rule is relaxed on purpose.</li>
+<li><strong>2NF / 3NF</strong> (no partial or transitive dependencies): you break these deliberately for read speed, accepting copies.</li>
+<li>The reverse failure is also common: <strong>over-referencing</strong>, reproducing a SQL schema table by table and then joining everywhere. Model by your <strong>queries</strong>, not by your entities.</li>
+</ul>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>Store together what is read together; reference what is large, unbounded, shared or independently queried.</li>
+  <li>One-to-few: embed. One-to-squillions: the child references the parent.</li>
+  <li>Copying a few fields (extended reference) trades update effort for fewer joins.</li>
+  <li>Design from your application's queries, not from an entity diagram.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_29_views.html">&larr; Views</a><a href="mongo_31_schema_patterns.html">Schema Design Patterns &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

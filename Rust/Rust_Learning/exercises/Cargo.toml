@@ -1,0 +1,6 @@
+[package]
+name = "exercises"
+description = "Rustlings-style exercises: replace each todo!() so the tests pass"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true

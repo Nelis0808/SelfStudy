@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Introduction to MongoDB - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_basics.html">MongoDB Basics</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>MongoDB Basics</h3>
+  <ul>
+    <li><a href="mongo_01_introduction.html" class="active">Introduction to MongoDB</a></li><li><a href="mongo_02_find_projection.html">find() and Projection</a></li><li><a href="mongo_03_distinct_count.html">distinct() and Counting</a></li><li><a href="mongo_04_query_operators.html">Query Operators (WHERE)</a></li><li><a href="mongo_05_sort_limit_skip.html">Sorting, limit() and skip()</a></li><li><a href="mongo_06_logical_operators.html">AND, OR, NOT, NOR</a></li><li><a href="mongo_07_null_missing.html">Null and Missing Fields</a></li><li><a href="mongo_08_arrays_embedded.html">Arrays and Embedded Documents</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_basics.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Introduction to MongoDB</h1>
+
+<p class="intro">MongoDB is a document database: instead of rows in tables you store JSON-like documents in collections. This page explains the vocabulary, gets a server running and runs your first query on the bank database.</p>
+
+<!--
+CHEATSHEET: mongosh quick reference
+  show dbs / use bank / show collections
+  db.coll.find(filter, projection)    - - SELECT ... WHERE
+  db.coll.findOne(filter)             - - one document or null
+  db.coll.countDocuments(filter)      - - COUNT(*)
+  it                                  - - next page of a cursor (interactive)
+-->
+
+<h2>SQL words vs MongoDB words</h2>
+<div class="table-wrap"><table class="demo-table">
+<tr><th>SQL</th><th>MongoDB</th><th>Notes</th></tr>
+<tr><td>database</td><td>database</td><td>same idea</td></tr>
+<tr><td>table</td><td>collection</td><td>no fixed columns unless you add a validator</td></tr>
+<tr><td>row</td><td>document</td><td>a BSON object: <code>{ field: value, ... }</code></td></tr>
+<tr><td>column</td><td>field</td><td>every document may have different fields</td></tr>
+<tr><td>primary key</td><td><code>_id</code></td><td>always present, unique, indexed automatically</td></tr>
+<tr><td>JOIN</td><td><code>$lookup</code> or, better, embedding</td><td>see lessons 4.2 and 5.5</td></tr>
+<tr><td><code>CREATE TABLE</code></td><td>created on first insert, or <code>createCollection</code></td><td>schema is optional</td></tr>
+</table></div>
+<p>A document is stored as <strong>BSON</strong> (binary JSON). BSON adds types JSON lacks: <code>Date</code>, <code>ObjectId</code>, <code>Int32</code>, <code>Int64</code>, <code>Decimal128</code>, binary data. A document can contain nested documents and arrays, so one document can hold data that SQL would spread over several tables. Maximum size of one document: 16 MB.</p>
+<h2>Get a MongoDB running</h2>
+<p>Pick one. Docker is the quickest if you have it:</p>
+<pre><code>docker run -d --name mongo -p 27017:27017 mongo:8
+docker exec -it mongo mongosh
+</code></pre>
+<p>Other options: a free cluster on <a href="https://www.mongodb.com/atlas">MongoDB Atlas</a> (nothing to install, you get a connection string), or install MongoDB Community Server and <code>mongosh</code> natively from the MongoDB download page. On Ubuntu/Debian you follow the official apt repository instructions for your release.</p>
+<p>Stop and restart the container later with <code>docker stop mongo</code> and <code>docker start mongo</code>. Remove it completely (data too) with <code>docker rm -f mongo</code>.</p>
+<h2>mongosh basics</h2>
+<p><code>mongosh</code> is the MongoDB shell: a JavaScript (Node.js) REPL. Everything on this site is plain mongosh.</p>
+<pre><code>mongosh "mongodb://localhost:27017/bank"
+</code></pre>
+<pre><code>show dbs                      // list databases (interactive only)
+use bank                      // switch database (created lazily on first write)
+show collections              // list collections
+db.help()                     // help for database methods
+db.accounts.help()            // help for collection methods
+</code></pre>
+<p>Load the bank database once from your shell (not from inside mongosh):</p>
+<pre><code>mongosh "mongodb://localhost:27017/bank" --file banking_seed.js
+</code></pre>
+<h2>Your first queries</h2>
+<p><code>db</code> is the current database; <code>db.accounts</code> is the collection <code>accounts</code>.</p>
+<pre><code>// SQL: SELECT * FROM accounts LIMIT 1;
+db.accounts.findOne()
+
+// SQL: SELECT COUNT(*) FROM customers;
+db.customers.countDocuments()
+
+// SQL: SELECT full_name, email FROM customers WHERE is_active = 1;
+db.customers.find({ isActive: true }, { _id: 0, fullName: 1, email: 1 })
+</code></pre>
+<p>Notice that the <code>accounts</code> document contains an array of <code>cards</code>, and <code>customers</code> contains a nested <code>address</code>. That is the document model at work: see the full comparison in <a href="mongo_00_sql_to_mongodb.html">the cheat sheet</a>.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>A <strong>document</strong> is a BSON object; a <strong>collection</strong> holds documents; a <strong>database</strong> holds collections.</li>
+  <li>Collections have no required schema; add one with <code>$jsonSchema</code> validation when you want it (lesson 5.1).</li>
+  <li>Every document has a unique <code>_id</code>, indexed automatically.</li>
+  <li>mongosh is a JavaScript shell: variables, loops and functions all work.</li>
+  <li>The database and collections are created lazily, on the first write.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="section_basics.html">&larr; Section overview</a><a href="mongo_02_find_projection.html">find() and Projection &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

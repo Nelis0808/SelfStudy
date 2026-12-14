@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Schema Design Patterns - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_schema_design.html">Schema Design</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Schema Design</h3>
+  <ul>
+    <li><a href="mongo_26_collections_validation.html">Collections and Schema Validation</a></li><li><a href="mongo_27_indexes.html">Indexes</a></li><li><a href="mongo_28_explain.html">Reading explain() and Query Tuning</a></li><li><a href="mongo_29_views.html">Views</a></li><li><a href="mongo_30_embedding_vs_referencing.html">Embedding vs Referencing (Normalization in MongoDB)</a></li><li><a href="mongo_31_schema_patterns.html" class="active">Schema Design Patterns</a></li><li><a href="mongo_32_schema_evolution.html">Schema Evolution and Migrations (ALTER TABLE)</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_schema_design.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Schema Design Patterns</h1>
+
+<p class="intro">Proven solutions to recurring modelling problems. Each pattern trades something (space, write effort, consistency) for something else (read speed, simplicity).</p>
+
+<!--
+CHEATSHEET: subset: $push { $each, $sort, $slice }         computed: $inc on write, read the stored value
+bucket: one document per sensor/hour with an array   extended reference: copy a few display fields
+polymorphic: discriminator field (accountType)       versioning: schemaVersion: 2
+time series: createCollection(name, { timeseries: { timeField, metaField, granularity } })
+-->
+
+<h2>1. Subset: keep the hot part in the main document</h2>
+<p>Embed only the most recent or most used items; keep the full history in another collection.</p>
+<pre><code>// an account with its 3 most recent transactions embedded, full history in `transactions`
+db.accounts.updateOne({ _id: 3 }, {
+  $push: { recentTransactions: { $each: [{ ref: 'TXN-000040', amount: 12 }], $sort: { createdAt: -1 }, $slice: 3 } }
+})
+</code></pre>
+<h2>2. Computed: store the answer, not just the inputs</h2>
+<p>If a value is read far more than it changes (a balance, a rating, a count), compute it on write instead of on every read. The bank's <code>balance</code> is exactly this: it could be derived from all transactions, but is stored and updated atomically with each transfer.</p>
+<pre><code>db.accounts.updateOne({ _id: 3 }, { $inc: { balance: -12, txnCount: 1 } })
+</code></pre>
+<h2>3. Bucket: group many small items into one document</h2>
+<p>Millions of readings or ticks as individual documents are expensive. Group them by time window.</p>
+<pre><code>db.sensor_demo.drop();
+db.sensor_demo.insertOne({ sensor: 'atm-7', hour: ISODate('2026-02-01T10:00:00Z'), count: 0, sum: 0, readings: [] });
+db.sensor_demo.updateOne(
+  { sensor: 'atm-7', hour: ISODate('2026-02-01T10:00:00Z'), count: { $lt: 200 } },
+  { $push: { readings: { t: ISODate('2026-02-01T10:03:00Z'), v: 21.5 } }, $inc: { count: 1, sum: 21.5 } }
+)
+</code></pre>
+<p>For time-series data, MongoDB has a native <strong>time series collection</strong> that buckets for you:</p>
+<pre><code>db.createCollection('atm_readings', { timeseries: { timeField: 'ts', metaField: 'sensor', granularity: 'minutes' } })
+</code></pre>
+<h2>4. Extended reference</h2>
+<p>Copy the fields you display next to a reference (see the previous lesson).</p>
+<h2>5. Outlier</h2>
+<p>Only a few documents are huge (a customer with 100,000 accounts). Keep the normal case simple and flag the exception so your code handles it separately.</p>
+<pre><code>db.accounts.updateOne({ _id: 3 }, { $set: { hasOverflow: true } })      // the rest of the items live in an overflow collection
+</code></pre>
+<h2>6. Polymorphic</h2>
+<p>Different shapes in one collection, with a discriminator field. Useful when entities share most queries (all <code>accounts</code>, whether checking, savings or loan), while keeping each type's own fields.</p>
+<pre><code>db.accounts.find({ accountType: 'savings' })
+</code></pre>
+<h2>7. Schema versioning</h2>
+<p>Add a <code>schemaVersion</code> field so old and new shapes can coexist during migrations (lesson 5.7).</p>
+<h2>8. Approximation and attribute patterns</h2>
+<ul>
+<li><strong>Approximation</strong>: do not write every increment. Update a page-view counter once per 100 events (<code>if (Math.random() &lt; 0.01) $inc: 100</code>).</li>
+<li><strong>Attribute</strong>: replace many sparse fields with an array of <code>{ key, value }</code> pairs, so one multikey index covers them all.</li>
+</ul>
+<pre><code>db.product_demo.insertOne({ _id: 1, name: 'Gold card', attrs: [{ k: 'fee', v: 25 }, { k: 'currency', v: 'EUR' }] });
+db.product_demo.createIndex({ 'attrs.k': 1, 'attrs.v': 1 });
+db.product_demo.find({ attrs: { $elemMatch: { k: 'fee', v: { $lt: 30 } } } })
+</code></pre>
+<h2>Choosing</h2>
+<p>Ask which problem you have: slow reads of related data (extended reference, subset), expensive aggregations (computed), too many tiny documents (bucket), unbounded growth (bucket, outlier), many optional fields (attribute). Start simple and apply a pattern when a measured problem appears.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>Patterns solve specific problems: subset, computed, bucket, extended reference, outlier, polymorphic, versioning, approximation, attribute.</li>
+  <li>Computed values (like <code>balance</code>) trade write effort for fast reads.</li>
+  <li>Buckets and time series collections reduce document count for event data.</li>
+  <li>Apply patterns to measured problems, not by default.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_30_embedding_vs_referencing.html">&larr; Embedding vs Referencing (Normalization in MongoDB)</a><a href="mongo_32_schema_evolution.html">Schema Evolution and Migrations (ALTER TABLE) &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

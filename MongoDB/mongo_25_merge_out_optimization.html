@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>$merge, $out and Pipeline Optimization - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_joins_grouping.html">Joins, Grouping &amp; Advanced Queries</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Joins, Grouping &amp; Advanced Queries</h3>
+  <ul>
+    <li><a href="mongo_19_group_match_project.html">The Aggregation Pipeline: $match, $group, $project</a></li><li><a href="mongo_20_lookup.html">Joins with $lookup</a></li><li><a href="mongo_21_union_facet_bucket.html">$unionWith, $facet and $bucket</a></li><li><a href="mongo_22_subpipelines_let.html">Subqueries and CTEs: Sub-pipelines and $let</a></li><li><a href="mongo_23_window_functions.html">Window Functions: $setWindowFields</a></li><li><a href="mongo_24_graphlookup.html">Recursive Queries: $graphLookup</a></li><li><a href="mongo_25_merge_out_optimization.html" class="active">$merge, $out and Pipeline Optimization</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_joins_grouping.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>$merge, $out and Pipeline Optimization</h1>
+
+<p class="intro">Save pipeline results into collections (materialized views, reports) and understand how MongoDB speeds pipelines up.</p>
+
+<!--
+CHEATSHEET: { $out: 'collection' }                          replace target
+{ $merge: { into, on, whenMatched, whenNotMatched } }   upsert target
+db.c.explain().aggregate([...])                 see the optimized plan
+db.c.aggregate([...], { allowDiskUse: true })
+-->
+
+<h2>$out: write the result to a collection</h2>
+<p><code>$out</code> must be the <strong>last</strong> stage. It replaces the target collection completely.</p>
+<pre><code>db.accounts.aggregate([
+  { $group: { _id: '$currency', total: { $sum: '$balance' }, accounts: { $sum: 1 } } },
+  { $out: 'report_balance_by_currency' }
+]);
+db.report_balance_by_currency.find().sort({ _id: 1 })
+</code></pre>
+<h2>$merge: upsert into a collection</h2>
+<p><code>$merge</code> inserts, merges, replaces or fails per document, so you can <strong>refresh a materialized view incrementally</strong> (the SQL <code>MERGE</code> / <code>INSERT ... ON CONFLICT</code>).</p>
+<pre><code>db.transactions.aggregate([
+  { $match: { status: 'completed' } },
+  { $group: { _id: '$fromAccountId', totalSent: { $sum: '$amount' }, count: { $sum: 1 } } },
+  { $match: { _id: { $ne: null } } },
+  { $merge: { into: 'account_stats', on: '_id', whenMatched: 'replace', whenNotMatched: 'insert' } }
+]);
+db.account_stats.find().sort({ _id: 1 }).limit(3)
+</code></pre>
+<p><code>whenMatched</code> can be <code>replace</code>, <code>merge</code>, <code>keepExisting</code>, <code>fail</code> or a pipeline; <code>whenNotMatched</code> can be <code>insert</code>, <code>discard</code> or <code>fail</code>. The field(s) in <code>on</code> need a unique index (<code>_id</code> always has one). Run it from a scheduled job to keep reports fresh.</p>
+<h2>How MongoDB optimizes a pipeline</h2>
+<p>The server rewrites the pipeline before running it:</p>
+<ul>
+<li><strong><code>$match</code> moves earlier</strong> when it does not depend on fields created by earlier stages, so an index can serve it.</li>
+<li><strong><code>$sort</code> + <code>$limit</code></strong> are coalesced into a top-k sort that only keeps <code>k</code> documents in memory.</li>
+<li><strong><code>$project</code> / <code>$addFields</code></strong> work is reduced to the fields later stages need.</li>
+<li><strong>Adjacent <code>$match</code> stages</strong> are merged; <strong><code>$lookup</code> + <code>$unwind</code></strong> can run as one step.</li>
+</ul>
+<p>You can see the plan with explain:</p>
+<pre><code>db.accounts.explain().aggregate([{ $match: { status: 'active' } }, { $sort: { balance: -1 } }, { $limit: 3 }])
+</code></pre>
+<h2>Rules of thumb</h2>
+<ul>
+<li>Start with <code>$match</code> (and <code>$sort</code> on an indexed field); only a pipeline that <strong>begins</strong> with these can use indexes fully.</li>
+<li>Do not <code>$project</code> early just to "make it lighter": the optimizer already does that.</li>
+<li><code>$group</code>, <code>$sort</code> (without index), <code>$bucket</code> and <code>$facet</code> hold data in memory: 100 MB per stage; pass <code>{ allowDiskUse: true }</code> for large jobs.</li>
+<li>Avoid <code>$unwind</code> on huge arrays followed by <code>$group</code> to undo it; use array expressions (<code>$sum</code>, <code>$filter</code>, <code>$map</code>) inside <code>$project</code> instead.</li>
+<li>Test on production-sized data: a pipeline that is instant on 50 documents may not be on 50 million.</li>
+</ul>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>$out</code> replaces a collection with the pipeline result; <code>$merge</code> upserts into it (incremental materialized views).</li>
+  <li>Both must be the last stage; <code>$merge</code> <code>on</code> fields need a unique index.</li>
+  <li>The optimizer moves <code>$match</code> early and coalesces <code>$sort</code> + <code>$limit</code>; start pipelines with <code>$match</code> to use indexes.</li>
+  <li>Use <code>explain()</code> to check, and <code>allowDiskUse</code> for heavy <code>$group</code> / <code>$sort</code> stages.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_24_graphlookup.html">&larr; Recursive Queries: $graphLookup</a><a href="section_schema_design.html">Schema Design &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

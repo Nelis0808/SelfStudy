@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>deleteOne() and deleteMany() - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_data_modification.html">Modifying Data</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Modifying Data</h3>
+  <ul>
+    <li><a href="mongo_09_insert.html">insertOne() and insertMany()</a></li><li><a href="mongo_10_update.html">updateOne() and updateMany()</a></li><li><a href="mongo_11_update_arrays_upsert.html">Updating Arrays, and Upserts</a></li><li><a href="mongo_12_delete.html" class="active">deleteOne() and deleteMany()</a></li><li><a href="mongo_13_findoneand_bulk.html">findOneAndUpdate() and bulkWrite()</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_data_modification.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>deleteOne() and deleteMany()</h1>
+
+<p class="intro">Removing documents. Banks rarely delete: they mark documents as closed. But you need to know the tools, and the difference between emptying and dropping a collection.</p>
+
+<!--
+CHEATSHEET: DELETE ... WHERE                     deleteOne(filter) / deleteMany(filter)
+DELETE FROM t (all rows)             deleteMany({})
+DROP TABLE t                         db.t.drop()
+Auto-expire rows                     TTL index (expireAfterSeconds)
+-->
+
+<p>The examples use a scratch collection so the bank data stays intact.</p>
+<pre><code>db.scratch.insertMany([
+  { _id: 1, kind: 'temp', n: 1 }, { _id: 2, kind: 'temp', n: 2 }, { _id: 3, kind: 'keep', n: 3 }
+]);
+
+// SQL: DELETE FROM scratch WHERE id = 1;
+db.scratch.deleteOne({ _id: 1 })
+
+// SQL: DELETE FROM scratch WHERE kind = 'temp';
+db.scratch.deleteMany({ kind: 'temp' })
+
+db.scratch.find()
+</code></pre>
+<p>The result has <code>deletedCount</code>. <code>deleteOne</code> removes the <strong>first</strong> match only; if several documents match, which one is "first" is not defined unless you use <code>findOneAndDelete</code> with a sort.</p>
+<h2>Emptying vs dropping</h2>
+<pre><code>db.scratch.deleteMany({})      // SQL: DELETE FROM scratch  - removes documents, keeps the collection and its indexes (slow on huge collections)
+db.scratch.drop()              // SQL: DROP TABLE scratch   - removes the whole collection with its indexes (fast)
+</code></pre>
+<h2>Find, then delete</h2>
+<pre><code>db.scratch.insertMany([{ _id: 10, n: 5 }, { _id: 11, n: 9 }]);
+db.scratch.findOneAndDelete({}, { sort: { n: -1 } })     // deletes AND returns the document with the highest n
+</code></pre>
+<h2>Soft delete: usually the better choice</h2>
+<p>Real systems often keep the document and flag it: you retain history, can undo, and foreign references stay valid. The bank does this with account <code>status</code>.</p>
+<pre><code>// "close" an account instead of deleting it
+db.accounts.updateOne({ accountNumber: 'ACC-100007' }, { $set: { status: 'closed', closedAt: new Date() } })
+</code></pre>
+<h2>Automatic expiry (TTL)</h2>
+<p>Data that should vanish on its own (sessions, verification codes) can use a <strong>TTL index</strong>; MongoDB deletes expired documents in the background (lesson 5.2):</p>
+<pre><code>db.sessions.createIndex({ createdAt: 1 }, { expireAfterSeconds: 3600 })
+</code></pre>
+<h2>Referential integrity</h2>
+<p>MongoDB has no foreign keys. Deleting a customer does <strong>not</strong> delete or block anything referencing it: that is your application's (or transaction's) job.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>deleteOne</code> removes the first match, <code>deleteMany</code> all matches; both return <code>deletedCount</code>.</li>
+  <li><code>deleteMany({})</code> empties a collection; <code>drop()</code> removes it including its indexes.</li>
+  <li>Prefer soft deletes (status flags) for business data; use TTL indexes for data that should expire.</li>
+  <li>There are no foreign keys: cascading or blocking deletes must be done by your code.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_11_update_arrays_upsert.html">&larr; Updating Arrays, and Upserts</a><a href="mongo_13_findoneand_bulk.html">findOneAndUpdate() and bulkWrite() &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

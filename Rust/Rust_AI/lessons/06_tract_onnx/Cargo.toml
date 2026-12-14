@@ -1,0 +1,14 @@
+[package]
+name = "l06-tract-onnx"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# tract: a pure-Rust ONNX/NNEF inference engine. No native libraries, no downloads -
+# it builds anywhere Rust builds, including WebAssembly and small ARM boards.
+tract-onnx = "0.23"
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true

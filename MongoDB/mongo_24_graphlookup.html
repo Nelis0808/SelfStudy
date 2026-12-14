@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recursive Queries: $graphLookup - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_joins_grouping.html">Joins, Grouping &amp; Advanced Queries</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Joins, Grouping &amp; Advanced Queries</h3>
+  <ul>
+    <li><a href="mongo_19_group_match_project.html">The Aggregation Pipeline: $match, $group, $project</a></li><li><a href="mongo_20_lookup.html">Joins with $lookup</a></li><li><a href="mongo_21_union_facet_bucket.html">$unionWith, $facet and $bucket</a></li><li><a href="mongo_22_subpipelines_let.html">Subqueries and CTEs: Sub-pipelines and $let</a></li><li><a href="mongo_23_window_functions.html">Window Functions: $setWindowFields</a></li><li><a href="mongo_24_graphlookup.html" class="active">Recursive Queries: $graphLookup</a></li><li><a href="mongo_25_merge_out_optimization.html">$merge, $out and Pipeline Optimization</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_joins_grouping.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Recursive Queries: $graphLookup</h1>
+
+<p class="intro">SQL uses recursive CTEs to walk hierarchies (org charts, categories, referral chains). MongoDB has <code>$graphLookup</code>.</p>
+
+<!--
+CHEATSHEET: { $graphLookup: { from, startWith, connectFromField, connectToField, as, maxDepth, depthField, restrictSearchWithMatch } }
+down the tree: connectFromField '_id', connectToField 'parentId'
+up the tree:   connectFromField 'parentId', connectToField '_id'
+-->
+
+<p>Create a small hierarchy: employees that report to a manager.</p>
+<pre><code>db.org.drop();
+db.org.insertMany([
+  { _id: 'ceo',   name: 'Isabella Cruz', reportsTo: null },
+  { _id: 'mgr1',  name: 'David Kim',     reportsTo: 'ceo' },
+  { _id: 'mgr2',  name: 'Thomas Weber',  reportsTo: 'ceo' },
+  { _id: 'teller1', name: 'Grace Mensah',  reportsTo: 'mgr1' },
+  { _id: 'teller2', name: 'Ngozi Adeyemi', reportsTo: 'mgr1' }
+]);
+</code></pre>
+<h2>Everyone below a manager</h2>
+<pre><code>// SQL: WITH RECURSIVE reports AS (... UNION ALL ...) SELECT ...
+db.org.aggregate([
+  { $match: { _id: 'ceo' } },
+  { $graphLookup: {
+      from: 'org',
+      startWith: '$_id',
+      connectFromField: '_id',        // follow this field of the found document ...
+      connectToField: 'reportsTo',    // ... to documents whose reportsTo equals it
+      as: 'allReports',
+      depthField: 'level'
+  } },
+  { $project: { _id: 0, name: 1, allReports: { $map: { input: '$allReports', as: 'r', in: { name: '$$r.name', level: '$$r.level' } } } } }
+])
+</code></pre>
+<p><code>level</code> starts at 0 for direct reports. <code>maxDepth</code> limits how far to walk; <code>restrictSearchWithMatch</code> filters the documents that may be followed.</p>
+<h2>The management chain above someone</h2>
+<p>Reverse the direction: start from a person and follow <code>reportsTo</code> upwards.</p>
+<pre><code>db.org.aggregate([
+  { $match: { _id: 'teller1' } },
+  { $graphLookup: { from: 'org', startWith: '$reportsTo', connectFromField: 'reportsTo', connectToField: '_id', as: 'chain' } },
+  { $project: { _id: 0, name: 1, chain: '$chain.name' } }
+])
+</code></pre>
+<h2>Alternatives for hierarchies</h2>
+<p><code>$graphLookup</code> is flexible but queries the collection at read time. If your tree is read far more often than it changes, store the path with each node (a <strong>materialized path</strong>, e.g. <code>path: 'ceo/mgr1/teller1'</code>), or an array of ancestors, and query it with a plain index (lesson 5.6).</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>$graphLookup</code> walks a graph or tree: it is the recursive CTE of MongoDB.</li>
+  <li><code>startWith</code>, <code>connectFromField</code> and <code>connectToField</code> define the traversal; <code>depthField</code> and <code>maxDepth</code> control depth.</li>
+  <li>Swap the field roles to walk up instead of down.</li>
+  <li>For read-heavy trees, a stored path or ancestors array is faster than traversing at query time.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_23_window_functions.html">&larr; Window Functions: $setWindowFields</a><a href="mongo_25_merge_out_optimization.html">$merge, $out and Pipeline Optimization &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

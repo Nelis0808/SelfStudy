@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indexes - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_schema_design.html">Schema Design</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Schema Design</h3>
+  <ul>
+    <li><a href="mongo_26_collections_validation.html">Collections and Schema Validation</a></li><li><a href="mongo_27_indexes.html" class="active">Indexes</a></li><li><a href="mongo_28_explain.html">Reading explain() and Query Tuning</a></li><li><a href="mongo_29_views.html">Views</a></li><li><a href="mongo_30_embedding_vs_referencing.html">Embedding vs Referencing (Normalization in MongoDB)</a></li><li><a href="mongo_31_schema_patterns.html">Schema Design Patterns</a></li><li><a href="mongo_32_schema_evolution.html">Schema Evolution and Migrations (ALTER TABLE)</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_schema_design.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Indexes</h1>
+
+<p class="intro">An index is a sorted copy of some fields that lets MongoDB find documents without reading the whole collection. The idea is identical to SQL; MongoDB adds indexes on arrays, text, expiry and more.</p>
+
+<!--
+CHEATSHEET: createIndex({ a: 1, b: -1 }, { unique, sparse, partialFilterExpression, expireAfterSeconds, name })
+getIndexes()   dropIndex(name)   hideIndex(name)   totalIndexSize()   $indexStats
+ESR rule: Equality -> Sort -> Range   |   text: { f: 'text' } + $text   |   wildcard: { 'a.$**': 1 }
+-->
+
+<h2>Create, list, drop</h2>
+<pre><code>// SQL: CREATE INDEX idx_accounts_status ON accounts(status);
+db.accounts.createIndex({ status: 1 })
+
+db.accounts.getIndexes()
+db.accounts.dropIndex('status_1')       // index names default to field_direction
+</code></pre>
+<p><code>_id</code> always has a unique index. Every other index costs memory and slows writes a little: index what you query, not everything.</p>
+<h2>Index types</h2>
+<div class="table-wrap"><table class="demo-table">
+<tr><th>Type</th><th>Command</th><th>Use</th></tr>
+<tr><td>Single field</td><td><code>createIndex({ email: 1 })</code></td><td>lookups and sorts on one field</td></tr>
+<tr><td>Compound</td><td><code>createIndex({ customerId: 1, createdAt: -1 })</code></td><td>filter on the first fields, sort on the last</td></tr>
+<tr><td>Unique</td><td><code>createIndex({ email: 1 }, { unique: true })</code></td><td>UNIQUE constraint</td></tr>
+<tr><td>Multikey</td><td>automatic on array fields</td><td>one entry per array element</td></tr>
+<tr><td>Partial</td><td><code>{ partialFilterExpression: { status: 'active' } }</code></td><td>index only a subset: smaller, faster</td></tr>
+<tr><td>TTL</td><td><code>{ expireAfterSeconds: 3600 }</code> on a date field</td><td>documents delete themselves</td></tr>
+<tr><td>Text</td><td><code>createIndex({ description: 'text' })</code></td><td>word search with <code>$text</code></td></tr>
+<tr><td>Wildcard</td><td><code>createIndex({ 'attrs.$**': 1 })</code></td><td>unpredictable field names</td></tr>
+</table></div>
+<pre><code>// UNIQUE
+db.customers.createIndex({ phone: 1 }, { unique: true, partialFilterExpression: { phone: { $exists: true } } })
+
+// compound: all transactions of one account in time order (the bank already has this one)
+db.transactions.createIndex({ fromAccountId: 1, createdAt: -1 })
+
+// partial: only index the rows that you actually search
+db.accounts.createIndex({ balance: 1 }, { partialFilterExpression: { status: 'active' } })
+
+// multikey: because `cards` is an array, this indexes every card element
+db.accounts.createIndex({ 'cards.cardType': 1 })
+</code></pre>
+<p>Unique indexes treat a missing field as <code>null</code>, so only <strong>one</strong> document may lack the field. Combine <code>unique</code> with a partial filter (as above) when the field is optional.</p>
+<h2>The compound index rule: ESR</h2>
+<p>Put the fields in this order: <strong>E</strong>quality fields first, then the <strong>S</strong>ort field, then <strong>R</strong>ange fields. An index on <code>{ status: 1, createdAt: -1, amount: 1 }</code> serves "filter by status, newest first, with an amount range". A compound index can also be used by queries on its <strong>prefix</strong> (<code>status</code> alone, or <code>status</code> + <code>createdAt</code>), but not by queries that skip the first field.</p>
+<h2>Text search</h2>
+<pre><code>db.products.createIndex({ name: 'text', description: 'text' })
+db.products.find({ $text: { $search: 'gold card' } }, { score: { $meta: 'textScore' } }).sort({ score: { $meta: 'textScore' } })
+</code></pre>
+<p>Only one text index per collection. For serious search (fuzzy matching, relevance tuning, autocomplete) use Atlas Search or an external engine.</p>
+<h2>TTL indexes</h2>
+<pre><code>db.sessions.createIndex({ createdAt: 1 }, { expireAfterSeconds: 1800 })     // a background job deletes expired documents, about once a minute
+</code></pre>
+<h2>Costs and housekeeping</h2>
+<ul>
+<li>Check which indexes are used: <code>db.accounts.aggregate([{ $indexStats: {} }])</code>. Drop unused ones, or <strong>hide</strong> an index first to test the effect (<code>db.accounts.hideIndex('status_1')</code>, then <code>unhideIndex</code>).</li>
+<li>An index should fit in RAM for good performance: see sizes with <code>db.accounts.totalIndexSize()</code>.</li>
+<li>Creating an index on a large live collection works in the background (since 4.2 it only briefly locks), but plan it for quiet hours.</li>
+<li>Changing an existing index means dropping and recreating it.</li>
+</ul>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>Index fields you filter and sort on; every index costs write speed and memory.</li>
+  <li>Compound indexes follow ESR: Equality, Sort, Range; they also serve their prefixes.</li>
+  <li>Unique, partial, TTL, multikey and text indexes exist for specific jobs; <code>unique</code> + missing field means "one null allowed".</li>
+  <li>Use <code>$indexStats</code> and hidden indexes to find and safely remove unused indexes.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_26_collections_validation.html">&larr; Collections and Schema Validation</a><a href="mongo_28_explain.html">Reading explain() and Query Tuning &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

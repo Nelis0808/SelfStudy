@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>find() and Projection - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_basics.html">MongoDB Basics</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>MongoDB Basics</h3>
+  <ul>
+    <li><a href="mongo_01_introduction.html">Introduction to MongoDB</a></li><li><a href="mongo_02_find_projection.html" class="active">find() and Projection</a></li><li><a href="mongo_03_distinct_count.html">distinct() and Counting</a></li><li><a href="mongo_04_query_operators.html">Query Operators (WHERE)</a></li><li><a href="mongo_05_sort_limit_skip.html">Sorting, limit() and skip()</a></li><li><a href="mongo_06_logical_operators.html">AND, OR, NOT, NOR</a></li><li><a href="mongo_07_null_missing.html">Null and Missing Fields</a></li><li><a href="mongo_08_arrays_embedded.html">Arrays and Embedded Documents</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_basics.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>find() and Projection</h1>
+
+<p class="intro"><code>find(filter, projection)</code> is MongoDB's SELECT ... WHERE. The first argument chooses documents, the second chooses fields.</p>
+
+<!--
+CHEATSHEET: SQL                                  MongoDB
+SELECT *                             db.c.find()
+SELECT a, b                          db.c.find({}, { a: 1, b: 1 })
+SELECT a, b (without _id)            db.c.find({}, { _id: 0, a: 1, b: 1 })
+SELECT everything but c              db.c.find({}, { c: 0 })
+-->
+
+<pre><code>// SQL: SELECT * FROM customers;
+db.customers.find()
+
+// SQL: SELECT full_name, email FROM customers WHERE id = 3;
+db.customers.find({ _id: 3 }, { fullName: 1, email: 1 })
+</code></pre>
+<p><code>_id</code> is returned unless you switch it off with <code>_id: 0</code>.</p>
+<h2>Inclusion or exclusion: pick one</h2>
+<p>A projection either lists fields to <strong>include</strong> (<code>1</code>) or fields to <strong>exclude</strong> (<code>0</code>). You cannot mix them, with the one exception of <code>_id</code>.</p>
+<pre><code>// include: only these fields (plus _id unless suppressed)
+db.accounts.find({ status: 'active' }, { _id: 0, accountNumber: 1, balance: 1 })
+
+// exclude: everything EXCEPT these fields. Useful to hide sensitive data.
+db.customers.find({}, { nationalId: 0, dateOfBirth: 0 })
+</code></pre>
+<h2>Nested fields and array slices</h2>
+<p>Use dot notation to reach into embedded documents. <code>$slice</code> returns part of an array.</p>
+<pre><code>db.customers.find({ _id: 1 }, { _id: 0, fullName: 1, 'address.city': 1 })
+
+// first card of every account that has cards
+db.accounts.find({ cards: { $exists: true } }, { _id: 0, accountNumber: 1, cards: { $slice: 1 } })
+</code></pre>
+<h2>Computed fields (aggregation expressions in projections)</h2>
+<p>Since MongoDB 4.4, <code>find()</code> projections accept aggregation expressions, so you can reshape results without a pipeline.</p>
+<pre><code>// SQL: SELECT account_number, balance * 1.02 AS balance_with_interest FROM accounts;
+db.accounts.find({}, { _id: 0, accountNumber: 1, withInterest: { $multiply: ['$balance', 1.02] } })
+</code></pre>
+<h2>Working with the result</h2>
+<p><code>find()</code> returns a <strong>cursor</strong>: documents are fetched in batches as you iterate. In interactive mongosh you see the first 20 and type <code>it</code> for more. In scripts, turn it into an array or loop over it.</p>
+<pre><code>var rich = db.accounts.find({ balance: { $gt: 10000 } }).toArray();
+print('rich accounts: ' + rich.length);
+
+db.accounts.find({ balance: { $gt: 10000 } }).forEach(function (a) {
+  print(a.accountNumber + ' has ' + a.balance + ' ' + a.currency);
+});
+</code></pre>
+<p><code>findOne()</code> returns a single document (or <code>null</code>) instead of a cursor.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>find(filter, projection)</code> takes a filter first and an optional projection second.</li>
+  <li>Projections are either all-inclusion or all-exclusion; only <code>_id</code> may be treated separately.</li>
+  <li>Dot notation reaches embedded documents (<code>"address.city"</code>); <code>$slice</code> trims arrays.</li>
+  <li><code>find()</code> returns a cursor; use <code>.toArray()</code>, <code>.forEach()</code> or <code>it</code> to read it. <code>findOne()</code> returns a document or <code>null</code>.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_01_introduction.html">&larr; Introduction to MongoDB</a><a href="mongo_03_distinct_count.html">distinct() and Counting &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

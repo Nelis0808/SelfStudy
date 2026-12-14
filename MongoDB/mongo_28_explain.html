@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reading explain() and Query Tuning - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_schema_design.html">Schema Design</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Schema Design</h3>
+  <ul>
+    <li><a href="mongo_26_collections_validation.html">Collections and Schema Validation</a></li><li><a href="mongo_27_indexes.html">Indexes</a></li><li><a href="mongo_28_explain.html" class="active">Reading explain() and Query Tuning</a></li><li><a href="mongo_29_views.html">Views</a></li><li><a href="mongo_30_embedding_vs_referencing.html">Embedding vs Referencing (Normalization in MongoDB)</a></li><li><a href="mongo_31_schema_patterns.html">Schema Design Patterns</a></li><li><a href="mongo_32_schema_evolution.html">Schema Evolution and Migrations (ALTER TABLE)</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_schema_design.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Reading explain() and Query Tuning</h1>
+
+<p class="intro"><code>explain()</code> shows how MongoDB executes a query: which index it used and how much work it did. It is the MongoDB equivalent of <code>EXPLAIN QUERY PLAN</code> or <code>EXPLAIN ANALYZE</code>.</p>
+
+<!--
+CHEATSHEET: db.c.find(f).explain('executionStats')       queryPlanner | executionStats | allPlansExecution
+look for: COLLSCAN vs IXSCAN, nReturned, totalKeysExamined, totalDocsExamined, executionTimeMillis
+.hint({ field: 1 })   force an index   |   db.setProfilingLevel(1, { slowms: 100 })
+-->
+
+<h2>Running explain</h2>
+<pre><code>db.accounts.find({ status: 'frozen' }).explain('executionStats')
+</code></pre>
+<p>Modes: <code>'queryPlanner'</code> (plan only, nothing is executed), <code>'executionStats'</code> (executes and measures; the usual choice) and <code>'allPlansExecution'</code> (also stats of rejected plans).</p>
+<h2>What to read</h2>
+<pre><code>queryPlanner.winningPlan
+  stage: 'COLLSCAN'                      -&gt; reads EVERY document: no usable index
+  stage: 'FETCH' &gt; inputStage 'IXSCAN'   -&gt; used an index, then fetched the documents
+  indexName: 'status_1'
+executionStats
+  nReturned           documents returned
+  totalKeysExamined   index entries read
+  totalDocsExamined   documents read
+  executionTimeMillis time taken
+</code></pre>
+<p>The rule of thumb: <strong><code>totalDocsExamined</code> should be close to <code>nReturned</code></strong>. A query that examines 1,000,000 documents to return 3 needs a better index.</p>
+<h2>A before-and-after</h2>
+<pre><code>db.big_demo.drop();
+var batch = [];
+for (var i = 0; i &lt; 2000; i++) batch.push({ _id: i, tenant: 'T' + (i % 50), amount: i % 997 });
+db.big_demo.insertMany(batch);
+
+db.big_demo.find({ tenant: 'T7', amount: { $gt: 900 } }).count()      // works, but scans everything (COLLSCAN)
+
+db.big_demo.createIndex({ tenant: 1, amount: 1 })                     // equality first, range second
+db.big_demo.find({ tenant: 'T7', amount: { $gt: 900 } }).count()      // same answer, now served by the index
+</code></pre>
+<pre><code>db.big_demo.find({ tenant: 'T7', amount: { $gt: 900 } }).explain('executionStats').executionStats
+// before: totalDocsExamined 2000;   after: totalDocsExamined 4
+</code></pre>
+<h2>Covered queries</h2>
+<p>If a query filters and returns <strong>only indexed fields</strong> (and excludes <code>_id</code> unless indexed), MongoDB answers from the index alone: <code>totalDocsExamined: 0</code>, plan stage <code>PROJECTION_COVERED</code>.</p>
+<pre><code>db.accounts.createIndex({ status: 1, accountNumber: 1 })
+db.accounts.find({ status: 'active' }, { _id: 0, status: 1, accountNumber: 1 }).explain('executionStats')
+</code></pre>
+<h2>Common reasons an index is not used</h2>
+<ul>
+<li>The query starts with a field that is not first in the compound index.</li>
+<li>A regex that is not anchored (<code>/abc/</code> instead of <code>/^abc/</code>) or case-insensitive.</li>
+<li><code>$ne</code>, <code>$nin</code>, <code>$not</code> and negations (indexes are poor at "everything except").</li>
+<li>A function or <code>$expr</code> applied to the field.</li>
+<li>Type mismatch (<code>'5'</code> vs <code>5</code>).</li>
+<li>A sort in the opposite direction of a compound index on more than one field.</li>
+</ul>
+<p>You can force a plan to compare: <code>find(...).hint({ status: 1 })</code>. Use <code>hint()</code> for diagnosis, not as a permanent fix.</p>
+<h2>Finding slow queries in a running system</h2>
+<pre><code>db.setProfilingLevel(1, { slowms: 100 })      // log operations slower than 100 ms to system.profile
+db.system.profile.find().sort({ ts: -1 }).limit(5)
+db.currentOp({ secs_running: { $gt: 5 } })    // what is running right now
+</code></pre>
+<p>MongoDB Atlas adds the Performance Advisor, which recommends indexes automatically.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>explain('executionStats')</code> tells you the stage (COLLSCAN or IXSCAN), keys/documents examined and time.</li>
+  <li>Aim for <code>totalDocsExamined</code> close to <code>nReturned</code>.</li>
+  <li>Covered queries read only the index (<code>totalDocsExamined: 0</code>).</li>
+  <li>The profiler and <code>currentOp</code> find slow queries in a live system.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_27_indexes.html">&larr; Indexes</a><a href="mongo_29_views.html">Views &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

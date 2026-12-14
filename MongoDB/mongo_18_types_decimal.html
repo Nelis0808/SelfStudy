@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Types, Conversion and Decimal128 - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_functions.html">Expressions &amp; Functions</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Expressions &amp; Functions</h3>
+  <ul>
+    <li><a href="mongo_14_accumulators.html">Aggregate Functions (Accumulators)</a></li><li><a href="mongo_15_string_operators.html">String Operators</a></li><li><a href="mongo_16_date_operators.html">Date Operators</a></li><li><a href="mongo_17_conditional.html">Conditional Expressions (CASE)</a></li><li><a href="mongo_18_types_decimal.html" class="active">Types, Conversion and Decimal128</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_functions.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Types, Conversion and Decimal128</h1>
+
+<p class="intro">MongoDB fields are typed per value, not per column. Know the BSON types, convert safely with <code>$convert</code>, and store money as <code>Decimal128</code>.</p>
+
+<!--
+CHEATSHEET: $type: 'string' 'int' 'long' 'double' 'decimal' 'bool' 'date' 'objectId' 'array' 'object' 'null' 'number'
+$toInt $toDouble $toDecimal $toString $toDate $toObjectId $toBool
+$convert { input, to, onError, onNull }
+NumberInt NumberLong NumberDecimal('1.10') ISODate
+-->
+
+<h2>BSON types you will use</h2>
+<div class="table-wrap"><table class="demo-table">
+<tr><th>Type</th><th><code>$type</code> alias</th><th>Example in mongosh</th></tr>
+<tr><td>String</td><td><code>'string'</code></td><td><code>'hello'</code></td></tr>
+<tr><td>Int32 / Int64</td><td><code>'int'</code> / <code>'long'</code></td><td><code>NumberInt(5)</code>, <code>NumberLong('9000000000')</code></td></tr>
+<tr><td>Double</td><td><code>'double'</code></td><td><code>3.14</code></td></tr>
+<tr><td>Decimal128</td><td><code>'decimal'</code></td><td><code>NumberDecimal('19.99')</code></td></tr>
+<tr><td>Boolean</td><td><code>'bool'</code></td><td><code>true</code></td></tr>
+<tr><td>Date</td><td><code>'date'</code></td><td><code>ISODate('2026-01-31')</code></td></tr>
+<tr><td>ObjectId</td><td><code>'objectId'</code></td><td><code>ObjectId()</code></td></tr>
+<tr><td>Array / Object</td><td><code>'array'</code> / <code>'object'</code></td><td><code>[1, 2]</code>, <code>{ a: 1 }</code></td></tr>
+<tr><td>Null</td><td><code>'null'</code></td><td><code>null</code></td></tr>
+</table></div>
+<p>Find documents by type, or inspect one value:</p>
+<pre><code>db.accounts.find({ balance: { $type: 'number' } }).count()     // 'number' = int, long, double or decimal
+db.accounts.aggregate([{ $project: { _id: 0, accountNumber: 1, balanceType: { $type: '$balance' } } }, { $limit: 2 }])
+</code></pre>
+<h2>Converting values</h2>
+<p><code>$toInt</code>, <code>$toDouble</code>, <code>$toString</code>, <code>$toDate</code>, <code>$toObjectId</code>, <code>$toDecimal</code> convert, and fail the pipeline on bad input. <code>$convert</code> adds <code>onError</code> and <code>onNull</code>, which is what you want when cleaning imported data.</p>
+<pre><code>db.import_demo.insertMany([{ _id: 1, amount: '12.50' }, { _id: 2, amount: 'abc' }, { _id: 3, amount: null }]);
+
+// SQL: CAST(amount AS DOUBLE), with an error value
+db.import_demo.aggregate([
+  { $project: { amount: 1, parsed: { $convert: { input: '$amount', to: 'double', onError: -1, onNull: 0 } } } }
+])
+</code></pre>
+<h2>Money: why not floating point?</h2>
+<p>Doubles cannot represent most decimal fractions exactly. In JavaScript, <code>0.1 + 0.2</code> is <code>0.30000000000000004</code>. For money, use <strong>Decimal128</strong>, which stores exact decimal digits (34 significant digits).</p>
+<pre><code>db.ledger.insertOne({ item: 'coffee', price: NumberDecimal('2.30') })
+
+// exact decimal arithmetic inside the server
+db.ledger.aggregate([{ $project: { total: { $multiply: ['$price', NumberDecimal('3')] } } }])   // 6.90, exactly
+
+// mongosh note: do NOT write NumberDecimal(2.30) - the number literal is already a (rounded) double.
+// Pass a string: NumberDecimal('2.30')
+</code></pre>
+<p>For amounts that are always whole in a smaller unit, an alternative is to store <strong>integers in cents</strong> (<code>1999</code> for 19.99). Either is fine; mixing doubles into money columns is not. The bank seed uses plain numbers only to keep the examples short.</p>
+<h2>Mixed types in one field</h2>
+<p>Nothing stops you from storing <code>5</code> in one document and <code>'5'</code> in the next. Queries then silently miss data (<code>{ n: 5 }</code> does not match the string <code>'5'</code>). Prevent this with a validator (lesson 5.1) and, in application code, with a typed model.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>Values carry BSON types; one field may hold different types in different documents unless a validator forbids it.</li>
+  <li><code>$type</code> finds by type; <code>$convert</code> converts with <code>onError</code> / <code>onNull</code> fallbacks.</li>
+  <li>Use <code>Decimal128</code> (<code>NumberDecimal('19.99')</code>, string argument!) or integer cents for money, never doubles.</li>
+  <li><code>{ n: 5 }</code> does not match <code>'5'</code>: consistent types make queries reliable.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_17_conditional.html">&larr; Conditional Expressions (CASE)</a><a href="section_joins_grouping.html">Joins, Grouping &amp; Advanced Queries &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

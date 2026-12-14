@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Query Operators (WHERE) - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_basics.html">MongoDB Basics</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>MongoDB Basics</h3>
+  <ul>
+    <li><a href="mongo_01_introduction.html">Introduction to MongoDB</a></li><li><a href="mongo_02_find_projection.html">find() and Projection</a></li><li><a href="mongo_03_distinct_count.html">distinct() and Counting</a></li><li><a href="mongo_04_query_operators.html" class="active">Query Operators (WHERE)</a></li><li><a href="mongo_05_sort_limit_skip.html">Sorting, limit() and skip()</a></li><li><a href="mongo_06_logical_operators.html">AND, OR, NOT, NOR</a></li><li><a href="mongo_07_null_missing.html">Null and Missing Fields</a></li><li><a href="mongo_08_arrays_embedded.html">Arrays and Embedded Documents</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_basics.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Query Operators (WHERE)</h1>
+
+<p class="intro">A filter is a document of conditions. Plain values mean "equals"; operators that start with <code>$</code> express everything else.</p>
+
+<!--
+CHEATSHEET: $eq $ne $gt $gte $lt $lte $in $nin      comparison
+$regex  /pattern/                        text pattern (LIKE)
+$expr                                    compare fields / use aggregation expressions
+$mod                                     remainder test, e.g. { n: { $mod: [2, 0] } }
+-->
+
+<h2>Comparison operators</h2>
+<div class="table-wrap"><table class="demo-table">
+<tr><th>SQL</th><th>MongoDB</th></tr>
+<tr><td><code>a = 5</code></td><td><code>{ a: 5 }</code> or <code>{ a: { $eq: 5 } }</code></td></tr>
+<tr><td><code>a &lt;&gt; 5</code></td><td><code>{ a: { $ne: 5 } }</code></td></tr>
+<tr><td><code>a &gt; 5</code>, <code>a &gt;= 5</code></td><td><code>{ a: { $gt: 5 } }</code>, <code>{ a: { $gte: 5 } }</code></td></tr>
+<tr><td><code>a &lt; 5</code>, <code>a &lt;= 5</code></td><td><code>{ a: { $lt: 5 } }</code>, <code>{ a: { $lte: 5 } }</code></td></tr>
+<tr><td><code>a IN (1,2)</code></td><td><code>{ a: { $in: [1, 2] } }</code></td></tr>
+<tr><td><code>a NOT IN (1,2)</code></td><td><code>{ a: { $nin: [1, 2] } }</code></td></tr>
+<tr><td><code>a BETWEEN 1 AND 5</code></td><td><code>{ a: { $gte: 1, $lte: 5 } }</code></td></tr>
+</table></div>
+<pre><code>// SQL: SELECT * FROM accounts WHERE balance &gt; 5000 AND currency = 'USD';
+db.accounts.find({ balance: { $gt: 5000 }, currency: 'USD' })
+
+// SQL: ... WHERE status IN ('frozen','closed');
+db.accounts.find({ status: { $in: ['frozen', 'closed'] } })
+
+// SQL: ... WHERE balance BETWEEN 1000 AND 5000;
+db.accounts.find({ balance: { $gte: 1000, $lte: 5000 } })
+</code></pre>
+<p>Several conditions in one filter document are combined with <strong>AND</strong>. Several operators on one field go inside that field's sub-document.</p>
+<h2>Dates</h2>
+<p>Dates are real <code>Date</code> values (BSON), compared chronologically. Use <code>ISODate()</code> in mongosh. For a date range, use a half-open interval (<code>&gt;=</code> start, <code>&lt;</code> end) so you never miss midnight values.</p>
+<pre><code>// SQL: SELECT * FROM transactions WHERE created_at &gt;= '2026-01-10' AND created_at &lt; '2026-01-20';
+db.transactions.find({ createdAt: { $gte: ISODate('2026-01-10'), $lt: ISODate('2026-01-20') } })
+</code></pre>
+<h2>Pattern matching (LIKE)</h2>
+<p><code>$regex</code> (or a JavaScript regex literal) replaces <code>LIKE</code>. Anchor patterns with <code>^</code> so MongoDB can use an index.</p>
+<pre><code>// SQL: SELECT full_name FROM customers WHERE email LIKE 'a%';
+db.customers.find({ email: /^a/ }, { _id: 0, fullName: 1, email: 1 })
+
+// SQL: ... WHERE description LIKE '%deposit%' (case-insensitive)
+db.transactions.find({ description: { $regex: 'deposit', $options: 'i' } }, { _id: 0, referenceCode: 1, description: 1 })
+</code></pre>
+<h2>Comparing two fields: <code>$expr</code></h2>
+<p>A normal filter compares a field with a constant. To compare two fields of the same document, wrap an aggregation expression in <code>$expr</code>.</p>
+<pre><code>// loans where principal is more than 500 per month of the term
+db.loans.find({ $expr: { $gt: ['$principalAmount', { $multiply: ['$termMonths', 500] }] } })
+</code></pre>
+<p><code>$expr</code> generally cannot use indexes for the comparison, so use it only when needed.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>A filter document is an AND of its fields; operators start with <code>$</code>.</li>
+  <li><code>BETWEEN</code> is <code>$gte</code> plus <code>$lte</code> (or <code>$lt</code> for dates); <code>IN</code> is <code>$in</code>.</li>
+  <li><code>LIKE</code> becomes a regular expression; anchored patterns (<code>/^abc/</code>) can use an index.</li>
+  <li><code>$expr</code> lets a filter compare two fields of the same document.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_03_distinct_count.html">&larr; distinct() and Counting</a><a href="mongo_05_sort_limit_skip.html">Sorting, limit() and skip() &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

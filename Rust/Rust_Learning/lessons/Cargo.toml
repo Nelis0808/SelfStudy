@@ -1,0 +1,6 @@
+[package]
+name = "lessons"
+description = "Runnable Rust lessons: one file per concept in src/bin/"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true

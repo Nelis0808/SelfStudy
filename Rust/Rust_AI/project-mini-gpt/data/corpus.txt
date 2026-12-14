@@ -1,0 +1,64 @@
+rust is a language for building fast and reliable software.
+rust checks your program before it runs, so many bugs never reach your users.
+a tensor is a grid of numbers. a vector is a tensor with one axis, and a matrix is a tensor with two axes.
+a neural network is a stack of layers. each layer multiplies its input by a matrix and adds a bias.
+to train a network we show it examples, measure how wrong it is, and nudge the weights to make it less wrong.
+the size of the nudge is called the learning rate. if it is too big the loss jumps around, and if it is too small the loss barely moves.
+a language model reads text and predicts the next character. then it reads one more character and predicts again.
+that simple loop is how a chatbot writes a whole answer, one small piece at a time.
+the model does not store sentences. it stores numbers that tell it which character is likely to come next.
+attention lets every position look back at the earlier positions and decide which ones matter.
+the causal mask hides the future, so the model can only use what it has already seen.
+the kv cache remembers the keys and values of the past, so each new step only does a little work.
+a tokenizer turns text into numbers. this tiny model uses one number for each character.
+real models use bigger pieces, such as whole words or parts of words, and they have many more numbers inside.
+quantization stores the weights with fewer bits, so a large model can fit in a small amount of memory.
+a vector database finds the notes that are closest in meaning to your question.
+an agent is a loop. the model reads the situation, picks a tool, looks at the result, and then decides what to do next.
+the tool can be anything: a calculator, a search, a file reader, or a small program in a sandbox.
+rust is a good home for this kind of code because it is fast, it uses little memory, and it ships as a single file.
+a server written in rust can answer many requests at the same time without a garbage collector pausing it.
+python is great for trying ideas quickly. rust is great for running them again and again at scale.
+many teams train a model in python and serve it from rust.
+once upon a time a small model learned to write. at first it wrote nonsense, like xqzv and kkkk.
+after a few hundred steps it learned spaces and common letters.
+after a few thousand steps it learned words, and then short sentences that almost made sense.
+the loss went down, down, down, and the little model grew proud of its words.
+the cat sat on the mat. the dog sat on the log. the cat and the dog sat on the mat in the sun.
+the model said: i like rust, i like tensors, and i like to learn.
+the teacher said: keep going, read the code, run it, change it, and break it on purpose.
+when you break something on purpose you learn how it works.
+first make it work, then make it right, then make it fast.
+a small model that you built yourself teaches more than a large model that you only call.
+so write the loop, print the loss, watch it fall, and then ask the model to write a story.
+the end of the story is only the start of the next one.
+a server is just a computer that waits for requests and sends back answers.
+when you type a command in the terminal, the shell reads it and asks the system to run it.
+a file is a name that points to some bytes on a disk. a folder is a file that lists other files.
+to see what is in a folder you type ls. to move into a folder you type cd.
+if a program prints too much text you can send it to a file, or you can pipe it into another program.
+logs are the diary of a server. when something goes wrong, the answer is usually written in the log.
+a model that runs on a server must answer fast, so we keep the weights in memory and reuse them for every request.
+many users can ask at once. the server puts their requests in a queue and handles a few of them together in a batch.
+batching is a trick: one matrix multiplication for eight users costs almost the same as one for a single user.
+a gpu is a chip with thousands of small workers. it is very good at multiplying big matrices.
+a cpu has fewer workers, but each one is clever, and it can run almost any kind of code.
+a small model can run on a cpu, and a big model needs a gpu or a lot of patience.
+memory is the limit. each weight needs some bytes, and the cache needs more bytes for every token in the conversation.
+that is why quantization and short contexts matter so much in practice.
+when the model reads a long prompt it first processes the whole prompt at once. this is called the prefill step.
+then it writes the answer one token at a time. this is called the decode step, and it is where the cache helps.
+a good engineer measures first. print the time, print the memory, and only then decide what to improve.
+the compiler is your friend. when it complains, read the message slowly, because it often tells you the fix.
+in rust every value has one owner. when the owner goes away the value is cleaned up, with no garbage collector.
+you can lend a value out, either to many readers or to one writer, but never to both at the same time.
+that one rule removes a whole family of bugs, from crashes to data races between threads.
+a thread is a worker inside a program. a channel is a pipe that lets two workers send messages to each other.
+async code lets one thread wait for many things at once, such as a network reply or a file read.
+a tool for an agent is only a function with a name, a description, and a list of arguments.
+the model reads the description, chooses the tool, and writes the arguments as json.
+the program runs the tool and sends the result back, and the model reads it and writes the final answer.
+never let a tool do more than it must. give it a small box to play in, and limit its time and its memory.
+a sandbox is that small box. webassembly makes a very good sandbox, because a module can only touch what you hand to it.
+so the loop is simple: read, think, act, look, and repeat until the job is done.
+at the end of the day a model is only a function from numbers to numbers, and you can read every line of it.

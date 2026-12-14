@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Using MongoDB from Code (Node.js and Python) - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_advanced.html">Professional &amp; Real-World MongoDB</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Professional &amp; Real-World MongoDB</h3>
+  <ul>
+    <li><a href="mongo_33_transactions.html">Transactions</a></li><li><a href="mongo_34_change_streams_triggers.html">Change Streams (MongoDB's Triggers)</a></li><li><a href="mongo_35_users_roles.html">Users, Roles and Authentication (GRANT / REVOKE)</a></li><li><a href="mongo_36_nosql_injection.html">NoSQL Injection</a></li><li><a href="mongo_37_replication_sharding.html">Replication and Sharding</a></li><li><a href="mongo_38_backup_restore.html">Backup and Restore</a></li><li><a href="mongo_39_drivers.html" class="active">Using MongoDB from Code (Node.js and Python)</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_advanced.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Using MongoDB from Code (Node.js and Python)</h1>
+
+<p class="intro">In real projects you talk to MongoDB through a <strong>driver</strong>. The queries you learned are the same: the driver sends exactly those documents to the server.</p>
+
+<!--
+CHEATSHEET: Node:   npm i mongodb   |  const client = new MongoClient(uri); await client.connect(); client.db('bank').collection('x')
+Python: pip install pymongo |  MongoClient(uri)['bank'].x.find({ ... })
+Errors: code 11000 duplicate key, 121 validation failed   |   uri from an environment variable
+-->
+
+<h2>Connection strings</h2>
+<pre><code>mongodb://localhost:27017/bank                               local server
+mongodb://user:pass@host1:27017,host2:27017/bank?replicaSet=rs0&amp;authSource=admin
+mongodb+srv://user:pass@cluster0.abcde.mongodb.net/bank      Atlas (the +srv form finds the hosts via DNS)
+</code></pre>
+<p>Create <strong>one</strong> <code>MongoClient</code> per process and reuse it: it manages a connection pool. Creating a client per request is the classic performance bug. Keep the connection string in an environment variable, never in source code.</p>
+<h2>Node.js</h2>
+<pre><code>mkdir mongo-demo &amp;&amp; cd mongo-demo
+npm init -y
+npm pkg set type=module
+npm install mongodb
+</code></pre>
+<p>Create <code>app.js</code>:</p>
+<pre><code>import { MongoClient } from 'mongodb';
+
+const client = new MongoClient(process.env.MONGODB_URI ?? 'mongodb://localhost:27017');
+
+try {
+  await client.connect();
+  const bank = client.db('bank');
+
+  // find: same filter and projection documents as in mongosh
+  const rich = await bank.collection('accounts')
+    .find({ balance: { $gt: 10000 } })
+    .project({ _id: 0, accountNumber: 1, balance: 1 })
+    .sort({ balance: -1 })
+    .toArray();
+  console.log(rich);
+
+  // aggregate
+  const perCurrency = await bank.collection('accounts').aggregate([
+    { $group: { _id: '$currency', total: { $sum: '$balance' } } }
+  ]).toArray();
+  console.log(perCurrency);
+
+  // insert with error handling
+  try {
+    await bank.collection('customers').insertOne({ _id: 1, fullName: 'Duplicate' });
+  } catch (e) {
+    if (e.code === 11000) console.log('duplicate key');       // unique index or _id clash
+    else throw e;
+  }
+} finally {
+  await client.close();
+}
+</code></pre>
+<p>Run it with <code>MONGODB_URI='mongodb://localhost:27017' node app.js</code>. The Node driver is promise-based: always <code>await</code> (or <code>.then</code>) the calls.</p>
+<h2>Python (PyMongo)</h2>
+<pre><code>python3 -m venv .venv
+. .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install pymongo
+</code></pre>
+<p>Create <code>app.py</code>:</p>
+<pre><code>import os
+from pymongo import MongoClient
+from pymongo.errors import DuplicateKeyError
+
+client = MongoClient(os.environ.get('MONGODB_URI', 'mongodb://localhost:27017'))
+bank = client['bank']
+
+for a in bank.accounts.find({'balance': {'$gt': 10000}}, {'_id': 0, 'accountNumber': 1, 'balance': 1}).sort('balance', -1):
+    print(a)
+
+pipeline = [{'$group': {'_id': '$currency', 'total': {'$sum': '$balance'}}}]
+print(list(bank.accounts.aggregate(pipeline)))
+
+try:
+    bank.customers.insert_one({'_id': 1, 'fullName': 'Duplicate'})
+except DuplicateKeyError:
+    print('duplicate key')
+</code></pre>
+<p>Notes for Python users: filters are dicts with quoted <code>'$' operators</code>; dates are <code>datetime</code> objects (use timezone-aware UTC); <code>ObjectId</code> comes from <code>bson</code>; method names are snake_case (<code>insert_one</code>, <code>update_many</code>).</p>
+<h2>Things every application should do</h2>
+<ul>
+<li><strong>Pass values, never build queries from strings</strong>, and validate types (lesson 6.4).</li>
+<li>Create indexes at deployment time, not "when it feels slow" (lesson 5.2).</li>
+<li>Handle <code>DuplicateKey</code> (11000), validation failures (121) and transient errors; use <code>withTransaction</code> for multi-document changes (lesson 6.1).</li>
+<li>Set timeouts (<code>serverSelectionTimeoutMS</code>, <code>maxTimeMS</code> on slow queries) and <code>retryWrites</code> (the default).</li>
+<li>Use <code>projection</code> to fetch only the fields you need, and <code>limit</code> every list.</li>
+</ul>
+<h2>ODMs and object mapping</h2>
+<p>Libraries that map documents to classes add validation, defaults and relationships: <strong>Mongoose</strong> (Node), <strong>Beanie / MongoEngine</strong> (Python), <strong>Spring Data MongoDB</strong> (Java), <strong>Mongoid</strong> (Ruby), the official <strong>EF Core provider</strong> (.NET). They are convenient; knowing the raw queries of this course lets you understand and tune what they generate.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>Create one <code>MongoClient</code> per process; it is a connection pool.</li>
+  <li>Driver queries use the same filter, update and pipeline documents as mongosh.</li>
+  <li>Handle duplicate-key and validation errors, set timeouts, index at deploy time.</li>
+  <li>ODMs (Mongoose, Beanie, Spring Data, EF Core) are convenient layers over the same operations.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_38_backup_restore.html">&larr; Backup and Restore</a><a href="homepage.html">Back to home &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

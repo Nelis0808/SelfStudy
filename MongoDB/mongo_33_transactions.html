@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transactions - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_advanced.html">Professional &amp; Real-World MongoDB</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Professional &amp; Real-World MongoDB</h3>
+  <ul>
+    <li><a href="mongo_33_transactions.html" class="active">Transactions</a></li><li><a href="mongo_34_change_streams_triggers.html">Change Streams (MongoDB's Triggers)</a></li><li><a href="mongo_35_users_roles.html">Users, Roles and Authentication (GRANT / REVOKE)</a></li><li><a href="mongo_36_nosql_injection.html">NoSQL Injection</a></li><li><a href="mongo_37_replication_sharding.html">Replication and Sharding</a></li><li><a href="mongo_38_backup_restore.html">Backup and Restore</a></li><li><a href="mongo_39_drivers.html">Using MongoDB from Code (Node.js and Python)</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_advanced.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Transactions</h1>
+
+<p class="intro">Operations on <strong>one document</strong> are always atomic. When a business operation changes several documents (a bank transfer!), you need a multi-document transaction, available on replica sets and sharded clusters.</p>
+
+<!--
+CHEATSHEET: var s = db.getMongo().startSession(); var b = s.getDatabase('bank')
+s.startTransaction({ readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' } })
+... b.coll.updateOne(...) ...   s.commitTransaction() | s.abortTransaction()   s.endSession()
+driver: await session.withTransaction(async () => { ...{ session } })
+-->
+
+<h2>Prepare: transactions need a replica set</h2>
+<p>A standalone <code>mongod</code> cannot run transactions. For learning, start a single-node replica set:</p>
+<pre><code>docker rm -f mongo 2&gt;/dev/null
+docker run -d --name mongo -p 27017:27017 mongo:8 --replSet rs0 --bind_ip_all
+docker exec mongo mongosh --quiet --eval 'rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "localhost:27017" }] })'
+mongosh "mongodb://localhost:27017/bank?directConnection=true" --file banking_seed.js
+</code></pre>
+<p>(Atlas clusters are replica sets already.)</p>
+<h2>A transfer in mongosh</h2>
+<pre><code>// SQL: BEGIN; UPDATE ... balance - 100; UPDATE ... balance + 100; INSERT INTO transactions ...; COMMIT;
+var session = db.getMongo().startSession();
+var bank = session.getDatabase('bank');
+
+session.startTransaction({ readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' } });
+try {
+  var debit = bank.accounts.updateOne({ _id: 3, balance: { $gte: 100 } }, { $inc: { balance: -100 } });
+  if (debit.modifiedCount !== 1) throw new Error('Insufficient funds');
+  bank.accounts.updateOne({ _id: 5 }, { $inc: { balance: 100 } });
+  bank.transactions.insertOne({
+    fromAccountId: 3, toAccountId: 5, amount: 100, currency: 'USD', transactionType: 'transfer', status: 'completed',
+    referenceCode: 'TXN-000099', description: 'Transfer', createdAt: new Date()
+  });
+  session.commitTransaction();          // everything becomes visible at once
+} catch (e) {
+  session.abortTransaction();           // nothing happened (SQL: ROLLBACK)
+  print('Transfer failed: ' + e.message);
+} finally {
+  session.endSession();
+}
+</code></pre>
+<p>Use the <strong>session's</strong> collection handles (<code>bank.accounts</code>, not <code>db.accounts</code>): only operations made through the session are part of the transaction.</p>
+<h2>The same in an application (Node.js driver)</h2>
+<p><code>withTransaction</code> runs your function, commits, and <strong>retries automatically</strong> on transient errors:</p>
+<pre><code>const session = client.startSession();
+try {
+  await session.withTransaction(async () =&gt; {
+    const accounts = client.db('bank').collection('accounts');
+    const debit = await accounts.updateOne({ _id: 3, balance: { $gte: 100 } }, { $inc: { balance: -100 } }, { session });
+    if (debit.modifiedCount !== 1) throw new Error('Insufficient funds');
+    await accounts.updateOne({ _id: 5 }, { $inc: { balance: 100 } }, { session });
+  }, { readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' } });
+} finally {
+  await session.endSession();
+}
+</code></pre>
+<h2>Rules and costs</h2>
+<ul>
+<li><strong>Keep them short.</strong> The default limit is 60 seconds; long transactions hold resources and cause write conflicts.</li>
+<li>Conflicts (two transactions changing the same document) abort one with a <code>TransientTransactionError</code>; your code must retry (the drivers' <code>withTransaction</code> helper does).</li>
+<li>Read concern <code>snapshot</code> gives a consistent view; write concern <code>majority</code> makes the commit durable on a majority of members.</li>
+<li>A transaction can span collections, databases and (on sharded clusters) shards, but it is <strong>slower</strong> than a single-document write.</li>
+<li>Every transaction on a document is a lock-free snapshot, not row locking: design for retries.</li>
+</ul>
+<h2>Design so you rarely need them</h2>
+<p>Because single-document updates are atomic, a good model avoids many transactions: put what must change together in one document (embedding), or use the "check and update in the filter" trick:</p>
+<pre><code>// atomic without a transaction: only debit when the funds exist (one document)
+db.accounts.updateOne({ _id: 3, balance: { $gte: 100 }, status: 'active' }, { $inc: { balance: -100 } })
+</code></pre>
+<p>A transfer between two accounts, however, genuinely spans two documents: that is exactly what a transaction is for. Never "fix it later" with two separate updates: a crash in between loses money.</p>
+<h2>ACID in MongoDB</h2>
+<p>Atomicity, consistency (validators, unique indexes), isolation (snapshot) and durability (journal plus <code>w: majority</code>) are all available. The difference from SQL is that the default operation is a single document, and transactions are opt-in.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>Single-document writes are atomic; multi-document transactions need a replica set or sharded cluster.</li>
+  <li>Use <code>startTransaction</code> / <code>commitTransaction</code> / <code>abortTransaction</code>, and run operations through the session.</li>
+  <li>Prefer the driver's <code>withTransaction</code> helper: it retries transient errors.</li>
+  <li>Keep transactions short; model data so most operations touch only one document.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="section_advanced.html">&larr; Section overview</a><a href="mongo_34_change_streams_triggers.html">Change Streams (MongoDB's Triggers) &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+[package]
+name = "l09-mcp-server"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# rmcp = the official Rust SDK for the Model Context Protocol (MCP).
+rmcp = { version = "3.12", features = ["server", "macros", "transport-io"] }
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+# Must match the schemars major version rmcp uses (it re-exports it as rmcp::schemars).
+schemars = "1"

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>$unionWith, $facet and $bucket - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_joins_grouping.html">Joins, Grouping &amp; Advanced Queries</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Joins, Grouping &amp; Advanced Queries</h3>
+  <ul>
+    <li><a href="mongo_19_group_match_project.html">The Aggregation Pipeline: $match, $group, $project</a></li><li><a href="mongo_20_lookup.html">Joins with $lookup</a></li><li><a href="mongo_21_union_facet_bucket.html" class="active">$unionWith, $facet and $bucket</a></li><li><a href="mongo_22_subpipelines_let.html">Subqueries and CTEs: Sub-pipelines and $let</a></li><li><a href="mongo_23_window_functions.html">Window Functions: $setWindowFields</a></li><li><a href="mongo_24_graphlookup.html">Recursive Queries: $graphLookup</a></li><li><a href="mongo_25_merge_out_optimization.html">$merge, $out and Pipeline Optimization</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_joins_grouping.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>$unionWith, $facet and $bucket</h1>
+
+<p class="intro">UNION ALL, several result sets from one pass, and histogram-style grouping.</p>
+
+<!--
+CHEATSHEET: { $unionWith: { coll, pipeline } }       UNION ALL
+{ $facet: { name1: [...], name2: [...] } }
+{ $bucket: { groupBy, boundaries, default, output } }
+{ $bucketAuto: { groupBy, buckets } }   { $sortByCount: '$field' }
+-->
+
+<h2>$unionWith (UNION ALL)</h2>
+<p><code>$unionWith</code> appends the documents of another collection (optionally run through its own pipeline) to the stream.</p>
+<pre><code>// SQL: SELECT 'customer', full_name FROM customers
+//      UNION ALL
+//      SELECT 'employee', full_name FROM employees;
+db.customers.aggregate([
+  { $project: { _id: 0, kind: { $literal: 'customer' }, name: '$fullName' } },
+  { $unionWith: { coll: 'employees', pipeline: [{ $project: { _id: 0, kind: { $literal: 'employee' }, name: '$fullName' } }] } },
+  { $sort: { name: 1 } }
+])
+</code></pre>
+<p><code>UNION</code> (without ALL) removes duplicates: add <code>{ $group: { _id: '$$ROOT' } }</code> afterwards.</p>
+<h2>$facet: several aggregations in one pass</h2>
+<p><code>$facet</code> runs multiple sub-pipelines on the <strong>same input</strong> and returns one document with an array per facet. Typical use: a search results page with the hits, the total count and a breakdown by category.</p>
+<pre><code>db.accounts.aggregate([
+  { $match: { status: 'active' } },
+  { $facet: {
+      byCurrency: [{ $group: { _id: '$currency', n: { $sum: 1 } } }, { $sort: { n: -1, _id: 1 } }],
+      top3: [{ $sort: { balance: -1 } }, { $limit: 3 }, { $project: { _id: 0, accountNumber: 1, balance: 1 } }],
+      total: [{ $count: 'accounts' }]
+  } }
+])
+</code></pre>
+<p>The whole <code>$facet</code> output is a single document (16 MB limit), and sub-pipelines cannot use indexes.</p>
+<h2>$bucket: histograms</h2>
+<pre><code>// how many accounts per balance range?
+db.accounts.aggregate([
+  { $bucket: {
+      groupBy: '$balance',
+      boundaries: [0, 1000, 5000, 10000, 50000],      // lower bound inclusive, upper exclusive
+      default: 'other',
+      output: { accounts: { $sum: 1 }, totalBalance: { $sum: '$balance' } }
+  } }
+])
+</code></pre>
+<p><code>$bucketAuto</code> picks boundaries for you so that buckets contain roughly the same number of documents. <code>$sortByCount</code> is a shortcut for "group by this value, count, sort descending":</p>
+<pre><code>db.accounts.aggregate([{ $sortByCount: '$currency' }])
+</code></pre>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>$unionWith</code> is UNION ALL; add a <code>$group</code> on <code>$$ROOT</code> for UNION.</li>
+  <li><code>$facet</code> computes several independent aggregations in one pass over the same input.</li>
+  <li><code>$bucket</code> / <code>$bucketAuto</code> build histograms; <code>$sortByCount</code> counts values and sorts them.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_20_lookup.html">&larr; Joins with $lookup</a><a href="mongo_22_subpipelines_let.html">Subqueries and CTEs: Sub-pipelines and $let &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

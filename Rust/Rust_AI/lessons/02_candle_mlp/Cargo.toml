@@ -1,0 +1,12 @@
+[package]
+name = "l02-candle-mlp"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+candle-core.workspace = true
+candle-nn.workspace = true
+anyhow.workspace = true
+rand.workspace = true

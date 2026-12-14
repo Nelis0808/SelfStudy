@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>insertOne() and insertMany() - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_data_modification.html">Modifying Data</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Modifying Data</h3>
+  <ul>
+    <li><a href="mongo_09_insert.html" class="active">insertOne() and insertMany()</a></li><li><a href="mongo_10_update.html">updateOne() and updateMany()</a></li><li><a href="mongo_11_update_arrays_upsert.html">Updating Arrays, and Upserts</a></li><li><a href="mongo_12_delete.html">deleteOne() and deleteMany()</a></li><li><a href="mongo_13_findoneand_bulk.html">findOneAndUpdate() and bulkWrite()</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_data_modification.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>insertOne() and insertMany()</h1>
+
+<p class="intro">Adding documents. Unlike SQL there is no CREATE TABLE step: the collection appears with its first document, and a validator (if you have one) checks every insert.</p>
+
+<!--
+CHEATSHEET: INSERT one row                       db.c.insertOne({ ... })
+INSERT many rows                     db.c.insertMany([ {...}, {...} ])
+AUTOINCREMENT id                     default ObjectId, or a counters collection (lesson 2.5)
+Continue after an error              insertMany(docs, { ordered: false })
+-->
+
+<pre><code>// SQL: INSERT INTO customers (full_name, email, ...) VALUES (...);
+db.customers.insertOne({
+  _id: 11,
+  fullName: 'Marta Kowalska',
+  email: 'marta.kowalska@example.com',
+  phone: '+48-22-555-0111',
+  dateOfBirth: ISODate('1991-05-09'),
+  nationalId: 'PL-PESEL-10011',
+  address: { street: 'ul. Piotrkowska 10', city: 'Lodz' },
+  isActive: true,
+  createdAt: new Date()
+})
+</code></pre>
+<p>The result contains <code>acknowledged: true</code> and the <code>insertedId</code>. If you leave out <code>_id</code>, the server (driver) generates an <code>ObjectId</code> for you.</p>
+<h2>Several documents at once</h2>
+<pre><code>// SQL: INSERT INTO accounts (...) VALUES (...), (...);
+db.accounts.insertMany([
+  { _id: 16, customerId: 11, accountNumber: 'ACC-100016', accountType: 'checking', balance: 250, currency: 'PLN', openedAt: new Date(), status: 'active' },
+  { _id: 17, customerId: 11, accountNumber: 'ACC-100017', accountType: 'savings',  balance: 1500, currency: 'PLN', openedAt: new Date(), status: 'active' }
+])
+</code></pre>
+<p><code>insertMany</code> is <strong>ordered</strong> by default: it stops at the first failing document, so earlier documents stay inserted. Pass <code>{ ordered: false }</code> to try them all and report every error afterwards. A batch is not a transaction.</p>
+<h2>Constraints: validators and unique indexes</h2>
+<p>The bank collections have <code>$jsonSchema</code> validators (CHECK) and unique indexes (UNIQUE). Violations raise errors:</p>
+<pre><code>try {
+  db.accounts.insertOne({ customerId: 1, accountNumber: 'ACC-999999', accountType: 'checking', balance: -50, currency: 'EUR', status: 'active' });
+} catch (e) {
+  print('Rejected: ' + e.message.split('\n')[0]);          // balance below the minimum of 0
+}
+
+try {
+  db.customers.insertOne({ _id: 12, fullName: 'Copy Cat', email: 'marta.kowalska@example.com', dateOfBirth: ISODate('1990-01-01'), nationalId: 'XX-1', isActive: true });
+} catch (e) {
+  print('Rejected: ' + e.message.split('\n')[0]);          // E11000 duplicate key (unique email)
+}
+</code></pre>
+<h2>_id, ObjectId and your own keys</h2>
+<p><code>_id</code> may be any unique value: a number, a string, a UUID, even a document. The default <code>ObjectId</code> is 12 bytes: 4 bytes timestamp, 5 random, 3 counter. It is unique without coordination between servers and roughly sorted by creation time. This site uses small integers purely so that rows compare 1:1 with the SQL bank.</p>
+<pre><code>var id = new ObjectId();
+id.getTimestamp()               // the creation time is embedded in the id
+</code></pre>
+<h2>Insert helpers and write concern</h2>
+<p><code>db.collection.insertOne(doc, { writeConcern: { w: 'majority' } })</code> waits until a majority of replica-set members hold the write (lesson 6.5). The default for a replica set is already <code>majority</code>.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>Collections are created on first insert; no CREATE TABLE needed.</li>
+  <li><code>insertMany</code> is ordered by default (stops at the first error); <code>{ ordered: false }</code> continues.</li>
+  <li><code>$jsonSchema</code> validators and unique indexes play the role of CHECK and UNIQUE.</li>
+  <li>Omit <code>_id</code> to get an <code>ObjectId</code>, or supply your own unique value.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="section_data_modification.html">&larr; Section overview</a><a href="mongo_10_update.html">updateOne() and updateMany() &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

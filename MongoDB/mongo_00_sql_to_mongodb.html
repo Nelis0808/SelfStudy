@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL to MongoDB cheat sheet - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+</header>
+<div class="page-wrap no-sidebar">
+<main class="content">
+<h1>SQL &rarr; MongoDB cheat sheet</h1>
+<p class="intro">Every SQL concept from the SQL course next to its MongoDB equivalent, with a link to the lesson that explains it. Examples use the bank database (banking_seed.js).</p>
+<h2>Vocabulary</h2>
+<div class="table-wrap"><table class="demo-table">
+<tr><th>SQL</th><th>MongoDB</th></tr>
+<tr><td>database</td><td>database</td></tr>
+<tr><td>table</td><td>collection</td></tr>
+<tr><td>row</td><td>document</td></tr>
+<tr><td>column</td><td>field</td></tr>
+<tr><td>primary key</td><td><code>_id</code> (automatic, unique)</td></tr>
+<tr><td>foreign key</td><td>a field holding another document's <code>_id</code> (not enforced)</td></tr>
+<tr><td>index</td><td>index (<a href="mongo_27_indexes.html">5.2</a>)</td></tr>
+<tr><td>view</td><td>view: saved aggregation pipeline (<a href="mongo_29_views.html">5.4</a>)</td></tr>
+<tr><td>JOIN</td><td><code>$lookup</code>, or embedding (<a href="mongo_20_lookup.html">4.2</a>, <a href="mongo_30_embedding_vs_referencing.html">5.5</a>)</td></tr>
+<tr><td>GROUP BY</td><td><code>$group</code> (<a href="mongo_19_group_match_project.html">4.1</a>)</td></tr>
+<tr><td>trigger / stored procedure</td><td>change streams, application code (<a href="mongo_34_change_streams_triggers.html">6.2</a>)</td></tr>
+<tr><td>GRANT / REVOKE</td><td><code>createRole</code>, <code>grantRolesToUser</code> (<a href="mongo_35_users_roles.html">6.3</a>)</td></tr>
+</table></div>
+<h2>Reading data</h2>
+<div class="table-wrap"><table class="demo-table">
+<tr><th>SQL</th><th>MongoDB</th></tr>
+<tr><td><code>SELECT * FROM accounts</code></td><td><code>db.accounts.find()</code></td></tr>
+<tr><td><code>SELECT account_number, balance FROM accounts</code></td><td><code>db.accounts.find({}, { accountNumber: 1, balance: 1, _id: 0 })</code></td></tr>
+<tr><td><code>WHERE status = 'active'</code></td><td><code>find({ status: 'active' })</code></td></tr>
+<tr><td><code>WHERE balance &gt; 5000 AND currency = 'USD'</code></td><td><code>find({ balance: { $gt: 5000 }, currency: 'USD' })</code></td></tr>
+<tr><td><code>WHERE a = 1 OR b = 2</code></td><td><code>find({ $or: [{ a: 1 }, { b: 2 }] })</code></td></tr>
+<tr><td><code>WHERE status IN ('frozen','closed')</code></td><td><code>find({ status: { $in: ['frozen', 'closed'] } })</code></td></tr>
+<tr><td><code>WHERE balance BETWEEN 1 AND 5</code></td><td><code>find({ balance: { $gte: 1, $lte: 5 } })</code></td></tr>
+<tr><td><code>WHERE email LIKE 'a%'</code></td><td><code>find({ email: /^a/ })</code></td></tr>
+<tr><td><code>WHERE phone IS NULL</code></td><td><code>find({ phone: null })</code> (null or missing)</td></tr>
+<tr><td><code>WHERE phone IS NOT NULL</code></td><td><code>find({ phone: { $ne: null } })</code></td></tr>
+<tr><td><code>SELECT DISTINCT currency</code></td><td><code>db.accounts.distinct('currency')</code></td></tr>
+<tr><td><code>ORDER BY balance DESC</code></td><td><code>.sort({ balance: -1 })</code></td></tr>
+<tr><td><code>LIMIT 10 OFFSET 20</code></td><td><code>.skip(20).limit(10)</code></td></tr>
+<tr><td><code>SELECT COUNT(*) WHERE ...</code></td><td><code>db.accounts.countDocuments({ ... })</code></td></tr>
+</table></div>
+<p>Lessons: <a href="mongo_02_find_projection.html">find</a>, <a href="mongo_04_query_operators.html">operators</a>, <a href="mongo_05_sort_limit_skip.html">sorting</a>, <a href="mongo_06_logical_operators.html">logic</a>, <a href="mongo_07_null_missing.html">null</a>.</p>
+<h2>Aggregation, joins and subqueries</h2>
+<div class="table-wrap"><table class="demo-table">
+<tr><th>SQL</th><th>MongoDB aggregation stage</th></tr>
+<tr><td><code>SELECT currency, SUM(balance) ... GROUP BY currency</code></td><td><code>{ $group: { _id: '$currency', total: { $sum: '$balance' } } }</code></td></tr>
+<tr><td><code>HAVING SUM(balance) &gt; 10000</code></td><td><code>{ $match: { total: { $gt: 10000 } } }</code> after <code>$group</code></td></tr>
+<tr><td><code>COUNT(*)</code>, <code>AVG(x)</code>, <code>MIN(x)</code>, <code>MAX(x)</code></td><td><code>{ $sum: 1 }</code>, <code>{ $avg: '$x' }</code>, <code>{ $min: '$x' }</code>, <code>{ $max: '$x' }</code></td></tr>
+<tr><td><code>GROUP_CONCAT</code></td><td><code>{ $push: '$x' }</code> / <code>{ $addToSet: '$x' }</code></td></tr>
+<tr><td><code>INNER JOIN</code></td><td><code>$lookup</code> then <code>$unwind</code></td></tr>
+<tr><td><code>LEFT JOIN</code></td><td><code>$lookup</code> (the array may be empty)</td></tr>
+<tr><td><code>LEFT JOIN ... WHERE b.id IS NULL</code></td><td><code>$lookup</code> then <code>$match: { as: { $size: 0 } }</code></td></tr>
+<tr><td><code>UNION ALL</code></td><td><code>$unionWith</code></td></tr>
+<tr><td>scalar subquery <code>(SELECT AVG ...)</code></td><td>two queries, <code>$setWindowFields</code>, or <code>$lookup</code> with a pipeline (<a href="mongo_22_subpipelines_let.html">4.4</a>)</td></tr>
+<tr><td><code>WITH RECURSIVE</code></td><td><code>$graphLookup</code> (<a href="mongo_24_graphlookup.html">4.6</a>)</td></tr>
+<tr><td><code>RANK() OVER (PARTITION BY ... ORDER BY ...)</code></td><td><code>$setWindowFields</code> with <code>$rank</code> (<a href="mongo_23_window_functions.html">4.5</a>)</td></tr>
+<tr><td><code>LAG(x)</code>, <code>LEAD(x)</code></td><td><code>$shift: { output: '$x', by: -1 }</code> / <code>by: 1</code></td></tr>
+<tr><td><code>SUM(x) OVER (... ROWS UNBOUNDED PRECEDING)</code></td><td><code>{ $sum: '$x', window: { documents: ['unbounded', 'current'] } }</code></td></tr>
+<tr><td><code>CASE WHEN ... THEN ... END</code></td><td><code>$switch</code> / <code>$cond</code> (<a href="mongo_17_conditional.html">3.4</a>)</td></tr>
+<tr><td><code>COALESCE(a, b)</code></td><td><code>$ifNull: ['$a', '$b']</code></td></tr>
+<tr><td><code>CAST(x AS INTEGER)</code></td><td><code>$toInt</code>, <code>$convert</code> (<a href="mongo_18_types_decimal.html">3.5</a>)</td></tr>
+</table></div>
+<h2>Changing data</h2>
+<div class="table-wrap"><table class="demo-table">
+<tr><th>SQL</th><th>MongoDB</th></tr>
+<tr><td><code>INSERT INTO t VALUES (...)</code></td><td><code>db.t.insertOne({ ... })</code></td></tr>
+<tr><td>multi-row <code>INSERT</code></td><td><code>db.t.insertMany([ ... ])</code></td></tr>
+<tr><td><code>UPDATE t SET a = 1 WHERE ...</code></td><td><code>db.t.updateMany({ ... }, { $set: { a: 1 } })</code></td></tr>
+<tr><td><code>SET a = a + 1</code></td><td><code>{ $inc: { a: 1 } }</code></td></tr>
+<tr><td><code>UPDATE ... WHERE id = 1</code> (one row)</td><td><code>updateOne({ _id: 1 }, { ... })</code></td></tr>
+<tr><td><code>INSERT ... ON CONFLICT DO UPDATE</code></td><td><code>updateOne(filter, update, { upsert: true })</code></td></tr>
+<tr><td><code>DELETE FROM t WHERE ...</code></td><td><code>db.t.deleteMany({ ... })</code></td></tr>
+<tr><td><code>TRUNCATE</code> / <code>DROP TABLE</code></td><td><code>deleteMany({})</code> / <code>db.t.drop()</code></td></tr>
+<tr><td><code>UPDATE ... RETURNING *</code></td><td><code>findOneAndUpdate(filter, update, { returnDocument: 'after' })</code></td></tr>
+<tr><td><code>AUTOINCREMENT</code></td><td><code>ObjectId</code>, or a counters collection (<a href="mongo_13_findoneand_bulk.html">2.5</a>)</td></tr>
+</table></div>
+<h2>Schema and constraints</h2>
+<div class="table-wrap"><table class="demo-table">
+<tr><th>SQL</th><th>MongoDB</th></tr>
+<tr><td><code>CREATE TABLE</code></td><td><code>db.createCollection(name, { validator })</code> (optional)</td></tr>
+<tr><td><code>NOT NULL</code>, types, <code>CHECK</code></td><td><code>$jsonSchema</code> validator: <code>required</code>, <code>bsonType</code>, <code>minimum</code>, <code>enum</code> (<a href="mongo_26_collections_validation.html">5.1</a>)</td></tr>
+<tr><td><code>UNIQUE</code></td><td>unique index</td></tr>
+<tr><td><code>FOREIGN KEY</code></td><td>no equivalent: your application, or embed</td></tr>
+<tr><td><code>ALTER TABLE ADD COLUMN</code></td><td>start writing the field; backfill with <code>updateMany</code> (<a href="mongo_32_schema_evolution.html">5.7</a>)</td></tr>
+<tr><td><code>ALTER TABLE RENAME COLUMN</code></td><td><code>$rename</code></td></tr>
+<tr><td><code>CREATE INDEX</code></td><td><code>createIndex({ a: 1, b: -1 })</code></td></tr>
+<tr><td><code>EXPLAIN</code></td><td><code>.explain('executionStats')</code> (<a href="mongo_28_explain.html">5.3</a>)</td></tr>
+<tr><td><code>CREATE VIEW</code></td><td><code>db.createView(name, source, pipeline)</code></td></tr>
+<tr><td>materialized view</td><td>pipeline + <code>$merge</code></td></tr>
+</table></div>
+<h2>Transactions, programmability, security</h2>
+<div class="table-wrap"><table class="demo-table">
+<tr><th>SQL</th><th>MongoDB</th></tr>
+<tr><td><code>BEGIN</code> / <code>COMMIT</code> / <code>ROLLBACK</code></td><td><code>session.startTransaction()</code> / <code>commitTransaction()</code> / <code>abortTransaction()</code> (<a href="mongo_33_transactions.html">6.1</a>)</td></tr>
+<tr><td>single-statement atomicity</td><td>one document is always atomic</td></tr>
+<tr><td><code>CREATE TRIGGER</code></td><td>change streams, Atlas Triggers, application code</td></tr>
+<tr><td>stored procedures</td><td>not available: application code</td></tr>
+<tr><td><code>CREATE USER</code>, <code>GRANT</code>, <code>REVOKE</code></td><td><code>createUser</code>, <code>createRole</code>, <code>grantRolesToUser</code>, <code>revokeRolesFromUser</code></td></tr>
+<tr><td>SQL injection (string concatenation)</td><td>NoSQL injection (operator objects, <code>$where</code>) (<a href="mongo_36_nosql_injection.html">6.4</a>)</td></tr>
+<tr><td><code>pg_dump</code> / <code>.dump</code></td><td><code>mongodump</code> (<a href="mongo_38_backup_restore.html">6.6</a>)</td></tr>
+<tr><td>read replicas, partitioning</td><td>replica sets, sharding (<a href="mongo_37_replication_sharding.html">6.5</a>)</td></tr>
+</table></div>
+<h2>Mindset changes that matter</h2>
+<ul>
+<li><strong>Model for your queries.</strong> In SQL you normalize first and join later. In MongoDB you design documents around how the application reads and writes them.</li>
+<li><strong>Joins are possible but not the default.</strong> If you <code>$lookup</code> the same collections in every query, embed them instead.</li>
+<li><strong>The schema lives partly in your application.</strong> Add validators to keep it honest.</li>
+<li><strong>Atomicity is per document.</strong> Put data that must change together in one document, or use a transaction.</li>
+<li><strong>No foreign keys.</strong> Deleting a customer does not touch their accounts. Your code (or a transaction) enforces relationships.</li>
+<li><strong>Everything is a document, including queries.</strong> Filters, updates and pipelines are plain data, which makes them easy to build programmatically and also easy to inject into (lesson 6.4).</li>
+</ul>
+<div class="page-nav"><a href="homepage.html">&larr; All sections</a><a href="mongo_01_introduction.html">Start with lesson 1 &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

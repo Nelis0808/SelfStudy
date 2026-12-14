@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Date Operators - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_functions.html">Expressions &amp; Functions</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Expressions &amp; Functions</h3>
+  <ul>
+    <li><a href="mongo_14_accumulators.html">Aggregate Functions (Accumulators)</a></li><li><a href="mongo_15_string_operators.html">String Operators</a></li><li><a href="mongo_16_date_operators.html" class="active">Date Operators</a></li><li><a href="mongo_17_conditional.html">Conditional Expressions (CASE)</a></li><li><a href="mongo_18_types_decimal.html">Types, Conversion and Decimal128</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_functions.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Date Operators</h1>
+
+<p class="intro">Dates are stored as UTC timestamps. Aggregation expressions extract parts, format, add and subtract time and measure differences.</p>
+
+<!--
+CHEATSHEET: $dateToString {format, date, timezone}    $dateFromString {dateString, format}
+$year $month $dayOfMonth $dayOfWeek $hour ...
+$dateAdd $dateSubtract $dateDiff $dateTrunc $dateToParts
+$$NOW  ISODate('2026-01-31T10:00:00Z')
+-->
+
+<div class="table-wrap"><table class="demo-table">
+<tr><th>SQL</th><th>MongoDB</th></tr>
+<tr><td><code>STRFTIME('%Y-%m', d)</code></td><td><code>{ $dateToString: { format: '%Y-%m', date: '$d' } }</code></td></tr>
+<tr><td><code>EXTRACT(YEAR FROM d)</code></td><td><code>{ $year: '$d' }</code> (<code>$month</code>, <code>$dayOfMonth</code>, <code>$hour</code>, <code>$dayOfWeek</code>, ...)</td></tr>
+<tr><td><code>d + INTERVAL '30 days'</code></td><td><code>{ $dateAdd: { startDate: '$d', unit: 'day', amount: 30 } }</code></td></tr>
+<tr><td><code>d1 - d2</code> in days</td><td><code>{ $dateDiff: { startDate: '$d2', endDate: '$d1', unit: 'day' } }</code></td></tr>
+<tr><td><code>DATE_TRUNC('month', d)</code></td><td><code>{ $dateTrunc: { date: '$d', unit: 'month' } }</code></td></tr>
+<tr><td><code>NOW()</code></td><td><code>$$NOW</code></td></tr>
+</table></div>
+<pre><code>// SQL: SELECT STRFTIME('%Y-%m', created_at) AS month, COUNT(*) FROM transactions GROUP BY month;
+db.transactions.aggregate([
+  { $group: { _id: { $dateToString: { format: '%Y-%m', date: '$createdAt' } }, count: { $sum: 1 } } },
+  { $sort: { _id: 1 } }
+])
+
+// transactions per weekday (1 = Sunday ... 7 = Saturday)
+db.transactions.aggregate([
+  { $group: { _id: { $dayOfWeek: '$createdAt' }, count: { $sum: 1 } } },
+  { $sort: { _id: 1 } }
+])
+</code></pre>
+<h2>Date arithmetic</h2>
+<pre><code>// age of each customer in years (SQL: date difference)
+db.customers.aggregate([
+  { $project: { _id: 0, fullName: 1,
+      ageYears: { $dateDiff: { startDate: '$dateOfBirth', endDate: '$$NOW', unit: 'year' } } } },
+  { $sort: { ageYears: -1 } },
+  { $limit: 3 }
+])
+
+// 30 days after each transaction: a settlement date
+db.transactions.aggregate([
+  { $project: { _id: 0, referenceCode: 1, createdAt: 1, settlesAt: { $dateAdd: { startDate: '$createdAt', unit: 'day', amount: 30 } } } },
+  { $limit: 3 }
+])
+</code></pre>
+<h2>Truncating and bucketing</h2>
+<pre><code>// weekly totals: every date is rounded down to the start of its week (Monday)
+db.transactions.aggregate([
+  { $group: { _id: { $dateTrunc: { date: '$createdAt', unit: 'week', startOfWeek: 'monday' } }, total: { $sum: '$amount' } } },
+  { $sort: { _id: 1 } }
+])
+</code></pre>
+<h2>Strings to dates and back</h2>
+<pre><code>db.date_demo.insertOne({ _id: 1, raw: '2026-03-15 08:30' });
+db.date_demo.aggregate([{ $project: { parsed: { $dateFromString: { dateString: '$raw', format: '%Y-%m-%d %H:%M' } } } }])
+</code></pre>
+<h2>Time zones</h2>
+<p>Dates are stored in UTC. Most date operators accept <code>timezone: 'Europe/Amsterdam'</code> so that "per day" means the day in the user's zone, daylight saving included:</p>
+<pre><code>db.transactions.aggregate([
+  { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: 'Europe/Amsterdam' } }, count: { $sum: 1 } } },
+  { $limit: 3 }
+])
+</code></pre>
+<p><code>$$NOW</code> is the same value everywhere inside one operation; <code>new Date()</code> in mongosh is evaluated once by the shell.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>Dates are stored as UTC; use <code>ISODate()</code> / <code>new Date()</code> to create them and <code>timezone:</code> to report in local time.</li>
+  <li><code>$dateToString</code>, <code>$year</code>, <code>$month</code>, ... extract parts; <code>$dateTrunc</code> rounds down to a unit.</li>
+  <li><code>$dateAdd</code>, <code>$dateSubtract</code> and <code>$dateDiff</code> do date arithmetic; <code>$$NOW</code> is the current time.</li>
+  <li><code>$dateFromString</code> parses text into dates.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_15_string_operators.html">&larr; String Operators</a><a href="mongo_17_conditional.html">Conditional Expressions (CASE) &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

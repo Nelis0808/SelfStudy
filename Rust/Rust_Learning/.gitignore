@@ -1,0 +1,5 @@
+# Build output (can be several GB - never commit it)
+target/
+
+# Cargo.lock IS committed on purpose: this workspace contains a binary
+# (project-task-manager), and committing the lock file makes builds reproducible.

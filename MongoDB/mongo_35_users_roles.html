@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Users, Roles and Authentication (GRANT / REVOKE) - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_advanced.html">Professional &amp; Real-World MongoDB</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Professional &amp; Real-World MongoDB</h3>
+  <ul>
+    <li><a href="mongo_33_transactions.html">Transactions</a></li><li><a href="mongo_34_change_streams_triggers.html">Change Streams (MongoDB's Triggers)</a></li><li><a href="mongo_35_users_roles.html" class="active">Users, Roles and Authentication (GRANT / REVOKE)</a></li><li><a href="mongo_36_nosql_injection.html">NoSQL Injection</a></li><li><a href="mongo_37_replication_sharding.html">Replication and Sharding</a></li><li><a href="mongo_38_backup_restore.html">Backup and Restore</a></li><li><a href="mongo_39_drivers.html">Using MongoDB from Code (Node.js and Python)</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_advanced.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Users, Roles and Authentication (GRANT / REVOKE)</h1>
+
+<p class="intro">MongoDB has a full role-based access control system: users get roles, roles hold privileges on databases, collections (and views). Out of the box a local <code>mongod</code> has <strong>no authentication at all</strong>: switch it on before anything leaves your laptop.</p>
+
+<!--
+CHEATSHEET: db.createUser({ user, pwd: passwordPrompt(), roles: [ { role: 'readWrite', db: 'bank' } ] })
+db.createRole({ role, privileges: [ { resource: { db, collection }, actions: [...] } ], roles: [] })
+db.grantRolesToUser(u, [r])   db.revokeRolesFromUser(u, [r])   db.getUsers()   db.getRole(r, { showPrivileges: true })
+-->
+
+<h2>Start MongoDB with authentication</h2>
+<p>With Docker, setting the root user variables enables authentication from the first start:</p>
+<pre><code>docker rm -f mongo 2&gt;/dev/null
+docker run -d --name mongo -p 27017:27017 \
+  -e MONGO_INITDB_ROOT_USERNAME=admin -e MONGO_INITDB_ROOT_PASSWORD='ChangeMe-Now-123' \
+  mongo:8
+mongosh "mongodb://admin:ChangeMe-Now-123@localhost:27017/?authSource=admin" --file banking_seed.js
+</code></pre>
+<p>On a native install, set <code>security.authorization: enabled</code> in <code>/etc/mongod.conf</code>, create the first user from the local shell (localhost exception), and restart <code>mongod</code>. Never use these demo passwords for anything real, and keep the port closed to the internet (<code>net.bindIp: 127.0.0.1</code> or a firewall).</p>
+<h2>Built-in roles</h2>
+<div class="table-wrap"><table class="demo-table">
+<tr><th>Role</th><th>Allows</th></tr>
+<tr><td><code>read</code></td><td>read all non-system collections in a database</td></tr>
+<tr><td><code>readWrite</code></td><td>read and write them</td></tr>
+<tr><td><code>dbAdmin</code></td><td>indexes, stats, collection management (no data access)</td></tr>
+<tr><td><code>userAdmin</code></td><td>create users and roles in that database</td></tr>
+<tr><td><code>dbOwner</code></td><td>all of the above</td></tr>
+<tr><td><code>backup</code>, <code>restore</code></td><td><code>mongodump</code> / <code>mongorestore</code></td></tr>
+<tr><td><code>clusterAdmin</code></td><td>replication, sharding, server administration</td></tr>
+<tr><td><code>root</code></td><td>everything, on every database</td></tr>
+</table></div>
+<h2>Create users</h2>
+<pre><code>use bank
+db.createUser({
+  user: 'app_service',
+  pwd: passwordPrompt(),               // prompts, so the password is not stored in shell history
+  roles: [{ role: 'readWrite', db: 'bank' }]
+})
+</code></pre>
+<h2>Custom roles: the bank's teller and auditor (SQL: GRANT / REVOKE)</h2>
+<p>The SQL file sketches three roles. In MongoDB they are real:</p>
+<pre><code>use bank
+
+db.createRole({
+  role: 'tellerRole',
+  privileges: [
+    { resource: { db: 'bank', collection: 'customer_summary' }, actions: ['find'] },      // a VIEW without PII
+    { resource: { db: 'bank', collection: 'accounts' },          actions: ['find'] },
+    { resource: { db: 'bank', collection: 'transactions' },      actions: ['find', 'insert'] }
+  ],
+  roles: []
+})
+
+db.createRole({
+  role: 'auditorRole',
+  privileges: [
+    { resource: { db: 'bank', collection: 'transaction_report' }, actions: ['find'] },
+    { resource: { db: 'bank', collection: 'audit_log' },          actions: ['find'] }
+  ],
+  roles: []
+})
+
+db.createUser({ user: 'grace.mensah', pwd: passwordPrompt(), roles: ['tellerRole'] })
+db.createUser({ user: 'audit.ola',    pwd: passwordPrompt(), roles: ['auditorRole'] })
+</code></pre>
+<p>Notice the privileges name the <strong>views</strong>, not the base collections: a teller cannot read <code>customers.nationalId</code> because they have no privilege on <code>customers</code> at all.</p>
+<h2>Change and revoke</h2>
+<pre><code>db.grantRolesToUser('grace.mensah', ['auditorRole'])             // GRANT
+db.revokeRolesFromUser('grace.mensah', ['auditorRole'])          // REVOKE
+db.grantPrivilegesToRole('tellerRole', [{ resource: { db: 'bank', collection: 'loans' }, actions: ['find'] }])
+db.updateUser('grace.mensah', { pwd: passwordPrompt() })
+db.dropUser('audit.ola')
+
+db.getUsers()
+db.getRole('tellerRole', { showPrivileges: true })
+</code></pre>
+<h2>Connect as that user</h2>
+<pre><code>mongosh "mongodb://grace.mensah@localhost:27017/bank?authSource=bank"
+</code></pre>
+<h2>Checklist</h2>
+<ul>
+<li>Enable authentication; use SCRAM (default) or x.509 / LDAP / OIDC in organizations.</li>
+<li>Principle of least privilege: one user per application, never the <code>root</code> user in application code.</li>
+<li>Encrypt in transit (TLS) and at rest (encrypted storage, or <strong>Queryable / Client-side Field Level Encryption</strong> for fields such as national ids).</li>
+<li>Hash passwords in your application with bcrypt or argon2 (never store them yourself in plaintext, never compare them in a query).</li>
+<li>Audit logging (<code>auditLog</code> in MongoDB Enterprise / Atlas) records who did what.</li>
+</ul>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>Authentication is OFF by default on a plain <code>mongod</code>: enable <code>security.authorization</code> or use the Docker root-user variables.</li>
+  <li><code>createUser</code> + built-in roles cover most needs; <code>createRole</code> builds custom privilege sets (GRANT / REVOKE equivalents).</li>
+  <li>Grant access to views instead of collections to hide sensitive fields.</li>
+  <li>One least-privilege user per application, TLS everywhere, no network exposure.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_34_change_streams_triggers.html">&larr; Change Streams (MongoDB's Triggers)</a><a href="mongo_36_nosql_injection.html">NoSQL Injection &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

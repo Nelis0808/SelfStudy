@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorting, limit() and skip() - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_basics.html">MongoDB Basics</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>MongoDB Basics</h3>
+  <ul>
+    <li><a href="mongo_01_introduction.html">Introduction to MongoDB</a></li><li><a href="mongo_02_find_projection.html">find() and Projection</a></li><li><a href="mongo_03_distinct_count.html">distinct() and Counting</a></li><li><a href="mongo_04_query_operators.html">Query Operators (WHERE)</a></li><li><a href="mongo_05_sort_limit_skip.html" class="active">Sorting, limit() and skip()</a></li><li><a href="mongo_06_logical_operators.html">AND, OR, NOT, NOR</a></li><li><a href="mongo_07_null_missing.html">Null and Missing Fields</a></li><li><a href="mongo_08_arrays_embedded.html">Arrays and Embedded Documents</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_basics.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Sorting, limit() and skip()</h1>
+
+<p class="intro">ORDER BY, LIMIT and OFFSET become cursor methods or pipeline stages.</p>
+
+<!--
+CHEATSHEET: ORDER BY a DESC, b ASC               .sort({ a: -1, b: 1 })
+LIMIT 10                             .limit(10)
+LIMIT 10 OFFSET 20                   .skip(20).limit(10)
+Pipeline stages                      { $sort: {...} } { $skip: n } { $limit: n }
+-->
+
+<pre><code>// SQL: SELECT account_number, balance FROM accounts ORDER BY balance DESC LIMIT 3;
+db.accounts.find({}, { _id: 0, accountNumber: 1, balance: 1 }).sort({ balance: -1 }).limit(3)
+
+// sort by several fields: SQL: ORDER BY currency ASC, balance DESC
+db.accounts.find({}, { _id: 0, accountNumber: 1, currency: 1, balance: 1 }).sort({ currency: 1, balance: -1 })
+</code></pre>
+<p><code>1</code> means ascending, <code>-1</code> descending. The order of keys in the sort document matters. It does not matter whether you write <code>.sort()</code> before or after <code>.limit()</code>: MongoDB always sorts first, then skips, then limits.</p>
+<h2>Pagination</h2>
+<pre><code>// page 3 with 5 results per page. SQL: ... LIMIT 5 OFFSET 10
+db.transactions.find({}, { referenceCode: 1 }).sort({ createdAt: 1, _id: 1 }).skip(10).limit(5)
+</code></pre>
+<p><code>skip(n)</code> still walks over the n skipped entries, so deep pages get slow. For long lists use <strong>range pagination</strong>: remember the last sort value and ask for what comes after it.</p>
+<pre><code>// next page after the last transaction we showed (id 15)
+db.transactions.find({ _id: { $gt: 15 } }, { referenceCode: 1 }).sort({ _id: 1 }).limit(5)
+</code></pre>
+<p>Always add a unique tie-breaker (such as <code>_id</code>) to the sort, otherwise documents with equal sort values may appear on two pages or on none.</p>
+<h2>Notes</h2>
+<ul>
+<li>Sorting without a supporting index happens in memory and is limited to 100 MB per stage (set <code>allowDiskUse</code> to go beyond, or add an index: lesson 5.2).</li>
+<li>Mixed types sort in a fixed order (null, numbers, strings, objects, arrays, ObjectId, booleans, dates, ...), so keep a field's type consistent.</li>
+<li>Case-insensitive or language-aware sorting needs a <strong>collation</strong>:</li>
+</ul>
+<pre><code>db.customers.find().sort({ fullName: 1 }).collation({ locale: 'en', strength: 2 })
+</code></pre>
+<ul>
+<li>In an aggregation pipeline use the stages <code>{ $sort: {...} }</code>, <code>{ $skip: n }</code> and <code>{ $limit: n }</code>.</li>
+</ul>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>sort({ field: 1 | -1 })</code>, <code>skip(n)</code> and <code>limit(n)</code> replace ORDER BY, OFFSET and LIMIT.</li>
+  <li>MongoDB always applies sort, then skip, then limit, whatever the call order.</li>
+  <li>Deep <code>skip()</code> pages are slow; use range pagination (<code>_id &gt; last</code>) and a unique tie-breaker.</li>
+  <li>A sort that matches an index avoids the in-memory sort and its 100 MB limit.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_04_query_operators.html">&larr; Query Operators (WHERE)</a><a href="mongo_06_logical_operators.html">AND, OR, NOT, NOR &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

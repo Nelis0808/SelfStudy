@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Aggregation Pipeline: $match, $group, $project - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_joins_grouping.html">Joins, Grouping &amp; Advanced Queries</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Joins, Grouping &amp; Advanced Queries</h3>
+  <ul>
+    <li><a href="mongo_19_group_match_project.html" class="active">The Aggregation Pipeline: $match, $group, $project</a></li><li><a href="mongo_20_lookup.html">Joins with $lookup</a></li><li><a href="mongo_21_union_facet_bucket.html">$unionWith, $facet and $bucket</a></li><li><a href="mongo_22_subpipelines_let.html">Subqueries and CTEs: Sub-pipelines and $let</a></li><li><a href="mongo_23_window_functions.html">Window Functions: $setWindowFields</a></li><li><a href="mongo_24_graphlookup.html">Recursive Queries: $graphLookup</a></li><li><a href="mongo_25_merge_out_optimization.html">$merge, $out and Pipeline Optimization</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_joins_grouping.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>The Aggregation Pipeline: $match, $group, $project</h1>
+
+<p class="intro">The aggregation pipeline is MongoDB's answer to SELECT with GROUP BY, HAVING and joins. Documents flow through <strong>stages</strong>; each stage transforms them and hands the result to the next.</p>
+
+<!--
+CHEATSHEET: db.c.aggregate([ { $match }, { $group: { _id, ...accumulators } }, { $project }, { $sort }, { $limit } ])
+HAVING = { $match } AFTER { $group }
+GROUP BY a, b -> _id: { a: '$a', b: '$b' }
+{ $unwind: { path: '$arr', preserveNullAndEmptyArrays: true } }
+-->
+
+<pre><code>db.collection.aggregate([ stage1, stage2, stage3, ... ])
+</code></pre>
+<h2>The core stages</h2>
+<div class="table-wrap"><table class="demo-table">
+<tr><th>Stage</th><th>SQL counterpart</th></tr>
+<tr><td><code>$match</code></td><td><code>WHERE</code> (before grouping) and <code>HAVING</code> (after grouping)</td></tr>
+<tr><td><code>$group</code></td><td><code>GROUP BY</code> plus aggregate functions</td></tr>
+<tr><td><code>$project</code></td><td>the column list of <code>SELECT</code></td></tr>
+<tr><td><code>$addFields</code> / <code>$set</code></td><td>add computed columns, keep the rest</td></tr>
+<tr><td><code>$sort</code>, <code>$limit</code>, <code>$skip</code></td><td><code>ORDER BY</code>, <code>LIMIT</code>, <code>OFFSET</code></td></tr>
+<tr><td><code>$unwind</code></td><td>turn an array into one document per element</td></tr>
+<tr><td><code>$count</code></td><td><code>COUNT(*)</code></td></tr>
+</table></div>
+<h2>A first pipeline</h2>
+<pre><code>// SQL: SELECT account_type, COUNT(*) AS n, SUM(balance) AS total
+//      FROM accounts WHERE status = 'active' GROUP BY account_type ORDER BY total DESC;
+db.accounts.aggregate([
+  { $match: { status: 'active' } },
+  { $group: { _id: '$accountType', n: { $sum: 1 }, total: { $sum: '$balance' } } },
+  { $sort: { total: -1 } }
+])
+</code></pre>
+<p><code>$group</code> needs an <code>_id</code>: the expression to group by. Everything else are accumulators. To group by several fields, make <code>_id</code> a document:</p>
+<pre><code>// SQL: GROUP BY currency, account_type
+db.accounts.aggregate([
+  { $group: { _id: { currency: '$currency', type: '$accountType' }, accounts: { $sum: 1 } } },
+  { $sort: { '_id.currency': 1, '_id.type': 1 } }
+])
+</code></pre>
+<h2>HAVING is a second $match</h2>
+<p>Stage order is the logic. A <code>$match</code> <strong>before</strong> <code>$group</code> filters source documents (WHERE). A <code>$match</code> <strong>after</strong> it filters groups (HAVING).</p>
+<pre><code>// SQL: SELECT customer_id, SUM(balance) AS total FROM accounts GROUP BY customer_id HAVING SUM(balance) &gt; 10000;
+db.accounts.aggregate([
+  { $group: { _id: '$customerId', total: { $sum: '$balance' } } },
+  { $match: { total: { $gt: 10000 } } },
+  { $sort: { total: -1 } }
+])
+</code></pre>
+<h2>$project and $addFields</h2>
+<p><code>$project</code> lists what to keep or compute (like <code>find</code> projections but with expressions). <code>$addFields</code> (alias <code>$set</code>) adds fields and keeps everything else. <code>$unset</code> removes fields.</p>
+<pre><code>db.accounts.aggregate([
+  { $addFields: { balanceK: { $round: [{ $divide: ['$balance', 1000] }, 1] } } },
+  { $project: { _id: 0, accountNumber: 1, balance: 1, balanceK: 1 } },
+  { $limit: 3 }
+])
+</code></pre>
+<h2>$unwind: one document per array element</h2>
+<pre><code>// one row per card. SQL: JOIN cards ON cards.account_id = accounts.id
+db.accounts.aggregate([
+  { $unwind: '$cards' },
+  { $project: { _id: 0, accountNumber: 1, cardType: '$cards.cardType', expires: '$cards.expiryDate', dailyLimit: '$cards.dailyLimit' } }
+])
+</code></pre>
+<p><code>$unwind</code> drops documents whose array is empty or missing unless you set <code>preserveNullAndEmptyArrays: true</code>.</p>
+<h2>Habits that keep pipelines fast</h2>
+<ul>
+<li>Put <code>$match</code> and <code>$limit</code> as early as possible: fewer documents flow downstream, and a leading <code>$match</code> / <code>$sort</code> can use an index (lesson 4.7).</li>
+<li><code>$group</code> keeps its groups in memory (100 MB per stage by default). Use <code>allowDiskUse: true</code> for big groupings.</li>
+<li>Build pipelines stage by stage, running them after each addition: the output of every stage is easy to inspect.</li>
+</ul>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>A pipeline is an ordered list of stages; each stage consumes the previous stage's output.</li>
+  <li><code>$match</code> before <code>$group</code> = WHERE, after <code>$group</code> = HAVING.</li>
+  <li><code>$group</code> takes an <code>_id</code> (the grouping key, possibly a document) and accumulators.</li>
+  <li><code>$unwind</code> flattens arrays; <code>$project</code> / <code>$addFields</code> shape documents.</li>
+  <li>Filter and limit early to keep pipelines cheap.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="section_joins_grouping.html">&larr; Section overview</a><a href="mongo_20_lookup.html">Joins with $lookup &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

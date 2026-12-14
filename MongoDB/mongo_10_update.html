@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>updateOne() and updateMany() - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_data_modification.html">Modifying Data</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Modifying Data</h3>
+  <ul>
+    <li><a href="mongo_09_insert.html">insertOne() and insertMany()</a></li><li><a href="mongo_10_update.html" class="active">updateOne() and updateMany()</a></li><li><a href="mongo_11_update_arrays_upsert.html">Updating Arrays, and Upserts</a></li><li><a href="mongo_12_delete.html">deleteOne() and deleteMany()</a></li><li><a href="mongo_13_findoneand_bulk.html">findOneAndUpdate() and bulkWrite()</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_data_modification.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>updateOne() and updateMany()</h1>
+
+<p class="intro">An update has two parts: a filter (which documents) and an update document made of <strong>operators</strong> (what to change). Never pass a plain document without operators unless you mean to replace.</p>
+
+<!--
+CHEATSHEET: $set $unset $rename $currentDate        change or remove fields
+$inc $mul $min $max                      numeric updates
+updateOne / updateMany                   one / all matches
+update with [ ... ] pipeline             compute from other fields
+replaceOne                               replace everything but _id
+-->
+
+<h2>The $set family</h2>
+<pre><code>// SQL: UPDATE accounts SET status = 'frozen' WHERE account_number = 'ACC-100001';
+db.accounts.updateOne({ accountNumber: 'ACC-100001' }, { $set: { status: 'frozen' } })
+
+// SQL: UPDATE accounts SET balance = balance + 100 WHERE id = 1;
+db.accounts.updateOne({ _id: 1 }, { $inc: { balance: 100 } })
+</code></pre>
+<p>The result tells you what happened: <code>matchedCount</code> (documents the filter found) and <code>modifiedCount</code> (documents actually changed). <code>matchedCount: 1, modifiedCount: 0</code> means the value was already what you set.</p>
+<div class="table-wrap"><table class="demo-table">
+<tr><th>Operator</th><th>Effect</th><th>SQL</th></tr>
+<tr><td><code>$set</code></td><td>set field values</td><td><code>SET a = 1</code></td></tr>
+<tr><td><code>$unset</code></td><td>remove a field</td><td><code>SET a = NULL</code> (but field disappears)</td></tr>
+<tr><td><code>$inc</code></td><td>add (or subtract with a negative number)</td><td><code>SET a = a + 1</code></td></tr>
+<tr><td><code>$mul</code></td><td>multiply</td><td><code>SET a = a * 1.02</code></td></tr>
+<tr><td><code>$min</code> / <code>$max</code></td><td>set only if the new value is lower / higher</td><td><code>SET a = LEAST(a, 5)</code></td></tr>
+<tr><td><code>$rename</code></td><td>rename a field</td><td><code>ALTER TABLE ... RENAME COLUMN</code></td></tr>
+<tr><td><code>$currentDate</code></td><td>set to the current date</td><td><code>SET a = CURRENT_TIMESTAMP</code></td></tr>
+</table></div>
+<pre><code>// SQL: UPDATE accounts SET balance = balance * 1.02 WHERE account_type = 'savings';
+db.accounts.updateMany({ accountType: 'savings' }, { $mul: { balance: 1.02 } })
+
+// several operators in one update; $currentDate stamps the change
+db.accounts.updateOne({ _id: 3 }, { $inc: { balance: -200 }, $currentDate: { lastActivity: true } })
+
+// remove a field from every document that has it
+db.accounts.updateMany({ lastActivity: { $exists: true } }, { $unset: { lastActivity: '' } })
+</code></pre>
+<h2>updateMany: check first</h2>
+<p><code>updateMany({}, ...)</code> touches every document. A good habit: run the same filter with <code>find()</code> or <code>countDocuments()</code> first.</p>
+<pre><code>db.accounts.countDocuments({ status: 'closed' })      // how many will change?
+db.accounts.updateMany({ status: 'closed' }, { $set: { closedNote: 'archived' } })
+</code></pre>
+<h2>Update with an aggregation pipeline</h2>
+<p>When the new value depends on other fields of the same document, pass an <strong>array</strong> as the update. Inside it you may use aggregation expressions.</p>
+<pre><code>// SQL: UPDATE accounts SET balance = ROUND(balance * 1.015, 2) WHERE account_type = 'savings';
+db.accounts.updateMany({ accountType: 'savings' }, [
+  { $set: { balance: { $round: [{ $multiply: ['$balance', 1.015] }, 2] } } }
+])
+</code></pre>
+<h2>replaceOne: swap the whole document</h2>
+<p><code>replaceOne</code> keeps <code>_id</code> but replaces everything else. A missing field is <strong>gone</strong> afterwards, which is why it is rarely what you want for a partial change.</p>
+<pre><code>db.employees.replaceOne({ _id: 5 }, {
+  fullName: 'Ngozi Adeyemi', role: 'manager', email: 'ngozi.adeyemi@bank.example.com',
+  hashedPassword: '$2b$12$placeholderHashValueTeller0005', isActive: true, createdAt: new Date()
+})
+</code></pre>
+<h2>Each document update is atomic</h2>
+<p>Changing several fields of one document in one update is atomic: no reader sees half of it. Changing <strong>two documents</strong> (for example moving money between accounts) is not atomic without a transaction (lesson 6.1).</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li>Updates take operators (<code>$set</code>, <code>$inc</code>, <code>$unset</code>, <code>$mul</code>, ...); a document without operators means replace.</li>
+  <li><code>matchedCount</code> vs <code>modifiedCount</code> tells you whether anything really changed.</li>
+  <li>Pass an array (pipeline) to compute a new value from other fields.</li>
+  <li>A single-document update is atomic, including all its operators; multi-document changes need a transaction.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_09_insert.html">&larr; insertOne() and insertMany()</a><a href="mongo_11_update_arrays_upsert.html">Updating Arrays, and Upserts &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>findOneAndUpdate() and bulkWrite() - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_data_modification.html">Modifying Data</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Modifying Data</h3>
+  <ul>
+    <li><a href="mongo_09_insert.html">insertOne() and insertMany()</a></li><li><a href="mongo_10_update.html">updateOne() and updateMany()</a></li><li><a href="mongo_11_update_arrays_upsert.html">Updating Arrays, and Upserts</a></li><li><a href="mongo_12_delete.html">deleteOne() and deleteMany()</a></li><li><a href="mongo_13_findoneand_bulk.html" class="active">findOneAndUpdate() and bulkWrite()</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_data_modification.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>findOneAndUpdate() and bulkWrite()</h1>
+
+<p class="intro">Two tools for real applications: change a document and get it back in a single atomic step, and send many different writes in one round trip.</p>
+
+<!--
+CHEATSHEET: findOneAndUpdate(f, u, { returnDocument: 'after', sort, upsert })
+findOneAndReplace / findOneAndDelete
+bulkWrite([ { insertOne }, { updateOne }, { updateMany }, { replaceOne }, { deleteOne }, { deleteMany } ])
+-->
+
+<h2>findOneAndUpdate: update and return</h2>
+<p>By default it returns the document <strong>before</strong> the change. Ask for the new version with <code>returnDocument: 'after'</code>.</p>
+<pre><code>// debit an account and see the new balance, in one atomic operation
+db.accounts.findOneAndUpdate(
+  { accountNumber: 'ACC-100003', balance: { $gte: 100 } },       // only if enough money
+  { $inc: { balance: -100 } },
+  { returnDocument: 'after', projection: { _id: 0, accountNumber: 1, balance: 1 } }
+)
+</code></pre>
+<p>If the filter does not match (not enough money) the result is <code>null</code> and nothing changes. This <strong>check-and-change in one document</strong> is the MongoDB way to avoid race conditions without transactions.</p>
+<p><code>findOneAndReplace</code> and <code>findOneAndDelete</code> work the same way. With <code>sort</code> you choose which of several matches to touch, for example "claim the oldest pending job":</p>
+<pre><code>db.jobs.insertMany([{ _id: 1, state: 'pending', queuedAt: 2 }, { _id: 2, state: 'pending', queuedAt: 1 }]);
+db.jobs.findOneAndUpdate({ state: 'pending' }, { $set: { state: 'running' } }, { sort: { queuedAt: 1 }, returnDocument: 'after' })
+</code></pre>
+<h2>A sequence generator (AUTO_INCREMENT)</h2>
+<pre><code>function nextId(name) {
+  return db.counters.findOneAndUpdate(
+    { _id: name }, { $inc: { seq: 1 } }, { upsert: true, returnDocument: 'after' }
+  ).seq;
+}
+nextId('invoice')     // 1
+nextId('invoice')     // 2
+</code></pre>
+<h2>bulkWrite: many operations, one round trip</h2>
+<pre><code>db.accounts.bulkWrite([
+  { updateOne: { filter: { _id: 1 }, update: { $inc: { balance: 10 } } } },
+  { updateMany: { filter: { status: 'frozen' }, update: { $set: { reviewed: true } } } },
+  { insertOne: { document: { _id: 18, customerId: 11, accountNumber: 'ACC-100018', accountType: 'checking', balance: 0, currency: 'PLN', status: 'active' } } },
+  { deleteOne: { filter: { _id: 18 } } }
+], { ordered: true })
+</code></pre>
+<p>Ordered bulk writes run in sequence and stop at the first error; <code>{ ordered: false }</code> lets the server reorder and continue, which is faster. The result summarises <code>insertedCount</code>, <code>matchedCount</code>, <code>modifiedCount</code>, <code>deletedCount</code> and <code>upsertedCount</code>.</p>
+<p><code>bulkWrite</code> is <strong>not</strong> a transaction: if it fails halfway, earlier operations stay applied (lesson 6.1 for all-or-nothing).</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>findOneAndUpdate</code> modifies and returns a document atomically; choose before/after with <code>returnDocument</code>.</li>
+  <li>Put the safety check in the filter (<code>balance: { $gte: 100 }</code>) to make check-and-update atomic.</li>
+  <li>Counters via <code>findOneAndUpdate</code> with <code>$inc</code> + <code>upsert</code> replace AUTO_INCREMENT.</li>
+  <li><code>bulkWrite</code> batches mixed writes; ordered stops at the first error; it is not transactional.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_12_delete.html">&larr; deleteOne() and deleteMany()</a><a href="section_functions.html">Expressions &amp; Functions &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

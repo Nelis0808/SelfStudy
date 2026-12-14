@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Collections and Schema Validation - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_schema_design.html">Schema Design</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Schema Design</h3>
+  <ul>
+    <li><a href="mongo_26_collections_validation.html" class="active">Collections and Schema Validation</a></li><li><a href="mongo_27_indexes.html">Indexes</a></li><li><a href="mongo_28_explain.html">Reading explain() and Query Tuning</a></li><li><a href="mongo_29_views.html">Views</a></li><li><a href="mongo_30_embedding_vs_referencing.html">Embedding vs Referencing (Normalization in MongoDB)</a></li><li><a href="mongo_31_schema_patterns.html">Schema Design Patterns</a></li><li><a href="mongo_32_schema_evolution.html">Schema Evolution and Migrations (ALTER TABLE)</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_schema_design.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Collections and Schema Validation</h1>
+
+<p class="intro">MongoDB is "schemaless" only in the sense that the database does not force a schema on you. You can (and in production usually should) add one: <code>$jsonSchema</code> validators are the equivalent of column types, NOT NULL and CHECK constraints.</p>
+
+<!--
+CHEATSHEET: db.createCollection(name, { validator: { $jsonSchema: {...} }, validationLevel, validationAction })
+db.runCommand({ collMod: name, validator: {...}, validationLevel: 'moderate', validationAction: 'warn' })
+db.getCollectionInfos({ name })     show the validator
+bsonType required properties enum minimum maxLength pattern items additionalProperties
+-->
+
+<h2>Creating a collection with a validator</h2>
+<pre><code>// SQL: CREATE TABLE products (id, name TEXT NOT NULL, price NUMERIC CHECK (price &gt;= 0), category TEXT CHECK (...));
+db.createCollection('products', {
+  validator: { $jsonSchema: {
+    bsonType: 'object',
+    required: ['name', 'price', 'category'],
+    properties: {
+      name:     { bsonType: 'string', minLength: 1, description: 'must be a non-empty string' },
+      price:    { bsonType: 'number', minimum: 0 },
+      category: { enum: ['card', 'loan', 'insurance'] },
+      tags:     { bsonType: 'array', items: { bsonType: 'string' } }
+    },
+    additionalProperties: true
+  } },
+  validationLevel: 'strict',      // validate all inserts AND updates (default)
+  validationAction: 'error'       // reject invalid writes (default); 'warn' only logs
+})
+</code></pre>
+<p>Supported keywords include <code>bsonType</code>, <code>required</code>, <code>properties</code>, <code>enum</code>, <code>minimum</code> / <code>maximum</code>, <code>minLength</code> / <code>maxLength</code>, <code>pattern</code>, <code>items</code>, <code>minItems</code> / <code>maxItems</code>, <code>uniqueItems</code>, <code>oneOf</code> / <code>anyOf</code> / <code>allOf</code> / <code>not</code>, and <code>additionalProperties</code>. Set <code>additionalProperties: false</code> to forbid unknown fields (then list <code>_id</code> in <code>properties</code>).</p>
+<h2>What a rejected write looks like</h2>
+<pre><code>try {
+  db.products.insertOne({ name: 'Gold card', price: -5, category: 'card' });
+} catch (e) {
+  print(e.message.split('\n')[0]);          // "Document failed validation"
+}
+
+db.products.insertOne({ name: 'Gold card', price: 25, category: 'card', tags: ['premium'] })
+</code></pre>
+<p>Since MongoDB 5.0 the error includes an <code>errInfo</code> document that names the failing rule, which makes validation errors much easier to debug.</p>
+<h2>Validators complement unique indexes</h2>
+<p>A validator checks <strong>one document</strong> at a time. Uniqueness across documents is the job of a unique index (lesson 5.2). Relationships between collections (foreign keys) are not validated at all.</p>
+<h2>Query-style validators</h2>
+<p>You can also validate with ordinary query operators, for rules <code>$jsonSchema</code> cannot express, such as comparing two fields:</p>
+<pre><code>db.createCollection('loans_demo', {
+  validator: { $expr: { $lte: ['$interestRate', 25] } }
+})
+</code></pre>
+<h2>Adding or changing a validator on an existing collection</h2>
+<pre><code>db.runCommand({
+  collMod: 'accounts',
+  validator: { $jsonSchema: { bsonType: 'object', required: ['customerId', 'accountNumber'] } },
+  validationLevel: 'moderate',     // do not re-validate existing invalid documents when they are updated
+  validationAction: 'warn'         // roll out a new rule in warn mode first, then switch to 'error'
+})
+</code></pre>
+<ul>
+<li><code>validationLevel: 'moderate'</code> applies rules only to new documents and to updates of documents that already conform. Great for introducing a schema to legacy data.</li>
+<li>Check the existing data first, e.g. with <code>db.accounts.find({ $nor: [{ $jsonSchema: { ...rules... } }] })</code> to find documents that violate the schema.</li>
+<li>Inspect a collection's current rules: <code>db.getCollectionInfos({ name: 'accounts' })[0].options</code>.</li>
+</ul>
+<h2>Inspecting the bank's validators</h2>
+<pre><code>db.getCollectionInfos({ name: 'accounts' })
+db.getCollectionNames()
+</code></pre>
+<h2>Bypass, and what validators cannot do</h2>
+<ul>
+<li>Users with the <code>bypassDocumentValidation</code> privilege can skip validation (used in restores and migrations).</li>
+<li>Validation does not run on documents already stored until they are modified (unless you rewrite them).</li>
+<li>Do not put business logic that changes often in a validator: it is the last line of defence, not the application's rulebook.</li>
+</ul>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>$jsonSchema</code> validators give you types, required fields and CHECK-like rules without losing flexibility.</li>
+  <li><code>validationLevel</code> (<code>strict</code> / <code>moderate</code>) and <code>validationAction</code> (<code>error</code> / <code>warn</code>) let you introduce rules gradually.</li>
+  <li>Use <code>collMod</code> to add or change a validator on an existing collection; audit current data before enforcing.</li>
+  <li>Validators check one document; uniqueness needs an index and foreign keys are your application's job.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="section_schema_design.html">&larr; Section overview</a><a href="mongo_27_indexes.html">Indexes &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

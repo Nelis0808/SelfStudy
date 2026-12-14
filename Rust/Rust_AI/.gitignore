@@ -1,0 +1,23 @@
+# Rust build output
+target/
+**/*.rs.bk
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.so
+*.pyd
+# Model files / checkpoints / downloads
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.ckpt
+!lessons/06_tract_onnx/model.onnx
+# Secrets
+.env
+
+# mini-gpt training output
+checkpoints/*.json
+!checkpoints/.gitkeep

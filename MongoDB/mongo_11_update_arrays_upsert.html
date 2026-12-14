@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Updating Arrays, and Upserts - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_data_modification.html">Modifying Data</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Modifying Data</h3>
+  <ul>
+    <li><a href="mongo_09_insert.html">insertOne() and insertMany()</a></li><li><a href="mongo_10_update.html">updateOne() and updateMany()</a></li><li><a href="mongo_11_update_arrays_upsert.html" class="active">Updating Arrays, and Upserts</a></li><li><a href="mongo_12_delete.html">deleteOne() and deleteMany()</a></li><li><a href="mongo_13_findoneand_bulk.html">findOneAndUpdate() and bulkWrite()</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_data_modification.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Updating Arrays, and Upserts</h1>
+
+<p class="intro">Embedded arrays (like an account's <code>cards</code>) are updated in place with array operators, and <code>upsert</code> means "update it, or insert it if it does not exist".</p>
+
+<!--
+CHEATSHEET: $push $addToSet $pull $pop $pullAll       add / remove elements
+'arr.$'  'arr.$[]'  'arr.$[x]' + arrayFilters   which element(s) to change
+upsert: true                                  update-or-insert
+$setOnInsert                                  fields only set on insert
+-->
+
+<h2>Adding and removing elements</h2>
+<pre><code>// add a card (the `cards` array is created if it does not exist yet)
+db.accounts.updateOne({ _id: 2 }, {
+  $push: { cards: { cardNumberHash: 'hash_new0000000000000000000000000000000000000006', cardType: 'debit', expiryDate: '2030-01', isActive: true, dailyLimit: 800 } }
+})
+
+// $addToSet adds only if not already present (set semantics)
+db.tags_demo.updateOne({ _id: 1 }, { $addToSet: { tags: 'vip' } }, { upsert: true })
+
+// remove the cards that match a condition
+db.accounts.updateOne({ _id: 2 }, { $pull: { cards: { cardType: 'debit' } } })
+</code></pre>
+<p><code>$pop: { field: 1 }</code> removes the last element, <code>-1</code> the first. <code>$pullAll</code> removes listed values.</p>
+<h2>$push modifiers: keep a bounded, sorted list</h2>
+<pre><code>db.recent_demo.updateOne({ _id: 'amara' }, {
+  $push: { lastAmounts: { $each: [120, 80], $sort: -1, $slice: 5 } }       // keep the 5 largest
+}, { upsert: true })
+</code></pre>
+<h2>Updating ONE element</h2>
+<p>Three flavours:</p>
+<pre><code>// 1. positional $ : the first element matched by the filter
+db.accounts.updateOne(
+  { _id: 1, 'cards.cardType': 'debit' },
+  { $set: { 'cards.$.dailyLimit': 1200 } }
+)
+
+// 2. $[] : every element of the array
+db.accounts.updateOne({ _id: 1 }, { $inc: { 'cards.$[].dailyLimit': 100 } })
+
+// 3. $[identifier] + arrayFilters : every element that matches a condition
+db.accounts.updateMany(
+  { 'cards.expiryDate': { $lt: '2028-01' } },
+  { $set: { 'cards.$[old].isActive': false } },
+  { arrayFilters: [{ 'old.expiryDate': { $lt: '2028-01' } }] }
+)
+</code></pre>
+<h2>Upsert: update or insert</h2>
+<p>With <code>{ upsert: true }</code>, if no document matches the filter MongoDB inserts a new one built from the equality parts of the filter plus the update. <code>$setOnInsert</code> applies only in that insert case.</p>
+<pre><code>// SQL (PostgreSQL): INSERT ... ON CONFLICT (pair) DO UPDATE SET rate = ...
+db.exchange_rates.updateOne(
+  { pair: 'EUR/USD' },
+  { $set: { rate: 1.09, updatedAt: new Date() }, $setOnInsert: { createdAt: new Date() } },
+  { upsert: true }
+)
+db.exchange_rates.updateOne({ pair: 'EUR/USD' }, { $set: { rate: 1.1, updatedAt: new Date() }, $setOnInsert: { createdAt: new Date() } }, { upsert: true })
+db.exchange_rates.find()
+</code></pre>
+<p>Upserts are safest on a field with a <strong>unique index</strong>: two concurrent upserts for a missing document could otherwise both insert.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>$push</code> / <code>$addToSet</code> add, <code>$pull</code> / <code>$pop</code> remove elements; <code>$each</code>, <code>$sort</code>, <code>$slice</code> keep lists bounded and ordered.</li>
+  <li>Update one element with <code>$</code> (first match), all with <code>$[]</code>, or filtered ones with <code>$[id]</code> plus <code>arrayFilters</code>.</li>
+  <li><code>upsert: true</code> inserts when nothing matches; <code>$setOnInsert</code> sets fields only in that case.</li>
+  <li>Back upserts with a unique index to stay safe under concurrency.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_10_update.html">&larr; updateOne() and updateMany()</a><a href="mongo_12_delete.html">deleteOne() and deleteMany() &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

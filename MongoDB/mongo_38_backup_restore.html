@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backup and Restore - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_advanced.html">Professional &amp; Real-World MongoDB</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Professional &amp; Real-World MongoDB</h3>
+  <ul>
+    <li><a href="mongo_33_transactions.html">Transactions</a></li><li><a href="mongo_34_change_streams_triggers.html">Change Streams (MongoDB's Triggers)</a></li><li><a href="mongo_35_users_roles.html">Users, Roles and Authentication (GRANT / REVOKE)</a></li><li><a href="mongo_36_nosql_injection.html">NoSQL Injection</a></li><li><a href="mongo_37_replication_sharding.html">Replication and Sharding</a></li><li><a href="mongo_38_backup_restore.html" class="active">Backup and Restore</a></li><li><a href="mongo_39_drivers.html">Using MongoDB from Code (Node.js and Python)</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_advanced.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Backup and Restore</h1>
+
+<p class="intro">A backup is only real once you have restored from it. This page gives copy-paste commands for logical backups with <code>mongodump</code> / <code>mongorestore</code>, plus an overview of the other options.</p>
+
+<!--
+CHEATSHEET: mongodump - -uri=... - -db=bank - -archive=file.gz - -gzip
+mongorestore - -uri=... - -archive=file.gz - -gzip - -drop   [- -nsFrom='bank.*' - -nsTo='copy.*']
+mongoexport / mongoimport: JSON or CSV, not for backups     replication != backup
+-->
+
+<h2>mongodump and mongorestore (logical backups)</h2>
+<p>They read documents and write BSON files. Good for small and medium databases and for moving data between servers. The commands below assume the Docker container named <code>mongo</code> from lesson 1 (the tools are inside the image).</p>
+<pre><code>mkdir -p ~/backups
+
+# 1. Back up the whole bank database into ONE compressed file
+docker exec mongo mongodump --db=bank --archive --gzip &gt; ~/backups/bank_$(date +%F).archive.gz
+
+# 2. Check the file exists and has a sensible size
+ls -lh ~/backups/
+
+# 3. Restore it (--drop replaces existing collections first)
+docker exec -i mongo mongorestore --archive --gzip --drop &lt; ~/backups/bank_$(date +%F).archive.gz
+</code></pre>
+<p>Without Docker, install the *MongoDB Database Tools* and run the same commands directly:</p>
+<pre><code>mongodump --uri="mongodb://localhost:27017" --db=bank --gzip --archive=bank.archive.gz
+mongorestore --uri="mongodb://localhost:27017" --gzip --archive=bank.archive.gz --drop
+</code></pre>
+<p>Useful options: <code>--collection=accounts</code> (one collection), <code>--query='{"status":"active"}'</code> (with <code>--collection</code>), <code>--nsInclude='bank.*'</code> (restore only matching namespaces), <code>--nsFrom/--nsTo</code> (restore into a different database name, great for testing a restore without touching production), <code>--oplog</code> (consistent snapshot on a replica set: restore with <code>--oplogReplay</code>).</p>
+<p><strong>Authentication</strong>: add <code>--username</code>, <code>--authenticationDatabase admin</code> and let the tool prompt for the password, or put the credentials in the <code>--uri</code>.</p>
+<h2>A daily backup with cron (Linux)</h2>
+<pre><code># open your crontab
+crontab -e
+
+# add this line: every day at 02:30, keep the archive named by date (note the \% in cron)
+30 2 * * * docker exec mongo mongodump --db=bank --archive --gzip &gt; $HOME/backups/bank_$(date +\%F).archive.gz
+
+# delete backups older than 14 days, daily at 03:00
+0 3 * * * find $HOME/backups -name 'bank_*.archive.gz' -mtime +14 -delete
+</code></pre>
+<p>Copy backups <strong>off the machine</strong> (another server, object storage); a backup on the same disk dies with the disk.</p>
+<h2>mongoexport and mongoimport (JSON / CSV)</h2>
+<p>For interchange, not for backups (types such as dates and decimals may lose fidelity in JSON):</p>
+<pre><code>mongoexport --uri="mongodb://localhost:27017/bank" --collection=customers --out=customers.json
+mongoimport --uri="mongodb://localhost:27017/bank" --collection=customers_copy --file=customers.json
+</code></pre>
+<h2>Other backup methods</h2>
+<div class="table-wrap"><table class="demo-table">
+<tr><th>Method</th><th>Good for</th><th>Notes</th></tr>
+<tr><td><code>mongodump</code></td><td>small / medium data, portability</td><td>slow and heavy for terabytes</td></tr>
+<tr><td>Filesystem / volume snapshots (LVM, EBS, ZFS)</td><td>big databases</td><td>needs journaling on the same volume, or <code>db.fsyncLock()</code></td></tr>
+<tr><td>Atlas Cloud Backup</td><td>managed clusters</td><td>snapshots plus <strong>point-in-time restore</strong></td></tr>
+<tr><td>Ops Manager / Cloud Manager, Percona Backup for MongoDB</td><td>self-hosted at scale</td><td>continuous oplog backup</td></tr>
+</table></div>
+<p><strong>Point-in-time recovery</strong> (restore to 14:07 yesterday, just before the bad delete) needs the oplog to be backed up continuously: Atlas continuous backup or Percona Backup for MongoDB.</p>
+<h2>Test your restores</h2>
+<pre><code># restore into a different database name and compare counts
+docker exec -i mongo mongorestore --archive --gzip --nsFrom='bank.*' --nsTo='bank_restore_test.*' &lt; ~/backups/bank_$(date +%F).archive.gz
+docker exec mongo mongosh --quiet --eval 'printjson([db.getSiblingDB("bank").accounts.countDocuments(), db.getSiblingDB("bank_restore_test").accounts.countDocuments()])'
+</code></pre>
+<p>If the two numbers differ, your backup is not a backup. Schedule restore tests like you schedule backups.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>mongodump --archive --gzip</code> / <code>mongorestore --archive --gzip --drop</code> are the basic logical backup and restore.</li>
+  <li>Store backups off the machine and delete old ones automatically (cron + <code>find -mtime</code>).</li>
+  <li>Large or critical systems use snapshots or Atlas / Percona backups with point-in-time recovery.</li>
+  <li>A backup you have never restored is a hope, not a backup: test it, preferably into a separate database name.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_37_replication_sharding.html">&larr; Replication and Sharding</a><a href="mongo_39_drivers.html">Using MongoDB from Code (Node.js and Python) &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

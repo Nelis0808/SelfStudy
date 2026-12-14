@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+</header>
+
+<div class="hero">
+  <h1>Learn MongoDB, from first query to production patterns</h1>
+  <p>The MongoDB twin of the SQL course: the same topics and the same bank, in the document model.
+     Queries, updates, the aggregation pipeline, schema design, indexes, transactions, change streams,
+     roles, NoSQL injection and more. All examples use <strong>mongosh</strong> and run on
+     <strong>MongoDB 8.x</strong>.</p>
+</div>
+
+<div class="section-grid">
+
+  <div class="section-card">
+    <h2>1. MongoDB Basics</h2>
+    <p>Documents, collections and the core of querying: find, filters, sorting, logical operators, missing values, arrays.</p>
+    <ul>
+      <li><a href="mongo_01_introduction.html">Introduction to MongoDB</a></li>
+      <li><a href="mongo_02_find_projection.html">find() and Projection</a></li>
+      <li><a href="mongo_03_distinct_count.html">distinct() and Counting</a></li>
+      <li><a href="mongo_04_query_operators.html">Query Operators (WHERE)</a></li>
+      <li><a href="mongo_05_sort_limit_skip.html">Sorting, limit() and skip()</a></li>
+      <li><a href="mongo_06_logical_operators.html">AND, OR, NOT, NOR</a></li>
+      <li><a href="mongo_07_null_missing.html">Null and Missing Fields</a></li>
+      <li><a href="mongo_08_arrays_embedded.html">Arrays and Embedded Documents</a></li>
+    </ul>
+    <p><a href="section_basics.html">&rarr; Section overview</a></p>
+  </div>
+
+  <div class="section-card">
+    <h2>2. Modifying Data</h2>
+    <p>Inserting, updating (including arrays and upserts), deleting and bulk writes.</p>
+    <ul>
+      <li><a href="mongo_09_insert.html">insertOne() and insertMany()</a></li>
+      <li><a href="mongo_10_update.html">updateOne() and updateMany()</a></li>
+      <li><a href="mongo_11_update_arrays_upsert.html">Updating Arrays, and Upserts</a></li>
+      <li><a href="mongo_12_delete.html">deleteOne() and deleteMany()</a></li>
+      <li><a href="mongo_13_findoneand_bulk.html">findOneAndUpdate() and bulkWrite()</a></li>
+    </ul>
+    <p><a href="section_data_modification.html">&rarr; Section overview</a></p>
+  </div>
+
+  <div class="section-card">
+    <h2>3. Expressions &amp; Functions</h2>
+    <p>Aggregation expression operators: accumulators, strings, dates, conditionals and type conversion.</p>
+    <ul>
+      <li><a href="mongo_14_accumulators.html">Aggregate Functions (Accumulators)</a></li>
+      <li><a href="mongo_15_string_operators.html">String Operators</a></li>
+      <li><a href="mongo_16_date_operators.html">Date Operators</a></li>
+      <li><a href="mongo_17_conditional.html">Conditional Expressions (CASE)</a></li>
+      <li><a href="mongo_18_types_decimal.html">Types, Conversion and Decimal128</a></li>
+    </ul>
+    <p><a href="section_functions.html">&rarr; Section overview</a></p>
+  </div>
+
+  <div class="section-card">
+    <h2>4. Joins, Grouping &amp; Advanced Queries</h2>
+    <p>The aggregation pipeline: $group, $lookup, unions, sub-pipelines, window functions, graph traversal.</p>
+    <ul>
+      <li><a href="mongo_19_group_match_project.html">The Aggregation Pipeline: $match, $group, $project</a></li>
+      <li><a href="mongo_20_lookup.html">Joins with $lookup</a></li>
+      <li><a href="mongo_21_union_facet_bucket.html">$unionWith, $facet and $bucket</a></li>
+      <li><a href="mongo_22_subpipelines_let.html">Subqueries and CTEs: Sub-pipelines and $let</a></li>
+      <li><a href="mongo_23_window_functions.html">Window Functions: $setWindowFields</a></li>
+      <li><a href="mongo_24_graphlookup.html">Recursive Queries: $graphLookup</a></li>
+      <li><a href="mongo_25_merge_out_optimization.html">$merge, $out and Pipeline Optimization</a></li>
+    </ul>
+    <p><a href="section_joins_grouping.html">&rarr; Section overview</a></p>
+  </div>
+
+  <div class="section-card">
+    <h2>5. Schema Design</h2>
+    <p>Validation, indexes, explain, views and the central MongoDB question: embed or reference?</p>
+    <ul>
+      <li><a href="mongo_26_collections_validation.html">Collections and Schema Validation</a></li>
+      <li><a href="mongo_27_indexes.html">Indexes</a></li>
+      <li><a href="mongo_28_explain.html">Reading explain() and Query Tuning</a></li>
+      <li><a href="mongo_29_views.html">Views</a></li>
+      <li><a href="mongo_30_embedding_vs_referencing.html">Embedding vs Referencing (Normalization in MongoDB)</a></li>
+      <li><a href="mongo_31_schema_patterns.html">Schema Design Patterns</a></li>
+      <li><a href="mongo_32_schema_evolution.html">Schema Evolution and Migrations (ALTER TABLE)</a></li>
+    </ul>
+    <p><a href="section_schema_design.html">&rarr; Section overview</a></p>
+  </div>
+
+  <div class="section-card">
+    <h2>6. Professional &amp; Real-World MongoDB</h2>
+    <p>Transactions, change streams, roles, NoSQL injection, replication, sharding, backups and drivers.</p>
+    <ul>
+      <li><a href="mongo_33_transactions.html">Transactions</a></li>
+      <li><a href="mongo_34_change_streams_triggers.html">Change Streams (MongoDB's Triggers)</a></li>
+      <li><a href="mongo_35_users_roles.html">Users, Roles and Authentication (GRANT / REVOKE)</a></li>
+      <li><a href="mongo_36_nosql_injection.html">NoSQL Injection</a></li>
+      <li><a href="mongo_37_replication_sharding.html">Replication and Sharding</a></li>
+      <li><a href="mongo_38_backup_restore.html">Backup and Restore</a></li>
+      <li><a href="mongo_39_drivers.html">Using MongoDB from Code (Node.js and Python)</a></li>
+    </ul>
+    <p><a href="section_advanced.html">&rarr; Section overview</a></p>
+  </div>
+
+</div>
+
+<div class="banking-box">
+  <div class="inner">
+    <h2>Already know SQL? Start here</h2>
+    <p><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a> &mdash; every SQL concept next to its MongoDB equivalent
+       (SELECT, WHERE, JOIN, GROUP BY, HAVING, window functions, CREATE TABLE, triggers, GRANT, ...).</p>
+  </div>
+</div>
+
+<div class="banking-box">
+  <div class="inner">
+    <h2>Practice with the same realistic bank</h2>
+    <p>This site ships the bank database from the SQL course as MongoDB collections: customers, accounts (with embedded cards),
+       transactions, loans, employees and an audit log &mdash; with <code>$jsonSchema</code> validators, indexes and views.</p>
+    <ul>
+      <li><code>banking_seed.js</code> &mdash; collections, validators, sample data, indexes, views and document-model decisions</li>
+      <li><code>banking_queries.js</code> &mdash; the same 20 queries as <code>../SQL/banking_queries.sql</code>, beginner to advanced, each with the SQL original in a comment</li>
+    </ul>
+    <p>Start a local MongoDB and load it (needs Docker, see <a href="mongo_01_introduction.html">lesson 1</a> for other options):</p>
+    <pre><code>docker run -d --name mongo -p 27017:27017 mongo:8
+mongosh "mongodb://localhost:27017/bank" --file banking_seed.js
+mongosh "mongodb://localhost:27017/bank" --file banking_queries.js</code></pre>
+    <p>Inside an interactive <code>mongosh</code> session you can also run <code>use bank</code> and <code>load('banking_seed.js')</code>.</p>
+  </div>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

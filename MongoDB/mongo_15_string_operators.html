@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>String Operators - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_functions.html">Expressions &amp; Functions</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Expressions &amp; Functions</h3>
+  <ul>
+    <li><a href="mongo_14_accumulators.html">Aggregate Functions (Accumulators)</a></li><li><a href="mongo_15_string_operators.html" class="active">String Operators</a></li><li><a href="mongo_16_date_operators.html">Date Operators</a></li><li><a href="mongo_17_conditional.html">Conditional Expressions (CASE)</a></li><li><a href="mongo_18_types_decimal.html">Types, Conversion and Decimal128</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_functions.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>String Operators</h1>
+
+<p class="intro">Text manipulation in pipelines: concatenation, case, substrings, trimming, splitting, replacing and regular expressions.</p>
+
+<!--
+CHEATSHEET: $concat $toUpper $toLower $strLenCP $substrCP $indexOfCP
+$trim $ltrim $rtrim $split $replaceOne $replaceAll
+$regexMatch $regexFind $regexFindAll $strcasecmp
+-->
+
+<div class="table-wrap"><table class="demo-table">
+<tr><th>SQL</th><th>MongoDB</th></tr>
+<tr><td><code>CONCAT(a, b)</code></td><td><code>{ $concat: ['$a', ' ', '$b'] }</code></td></tr>
+<tr><td><code>UPPER(x)</code>, <code>LOWER(x)</code></td><td><code>{ $toUpper: '$x' }</code>, <code>{ $toLower: '$x' }</code></td></tr>
+<tr><td><code>LENGTH(x)</code></td><td><code>{ $strLenCP: '$x' }</code></td></tr>
+<tr><td><code>SUBSTR(x, start, len)</code></td><td><code>{ $substrCP: ['$x', start, len] }</code> (0-based)</td></tr>
+<tr><td><code>TRIM(x)</code></td><td><code>{ $trim: { input: '$x' } }</code></td></tr>
+<tr><td><code>REPLACE(x, a, b)</code></td><td><code>{ $replaceAll: { input: '$x', find: a, replacement: b } }</code></td></tr>
+<tr><td><code>INSTR(x, y)</code></td><td><code>{ $indexOfCP: ['$x', 'y'] }</code> (-1 if absent)</td></tr>
+<tr><td><code>x LIKE ...</code> / regex</td><td><code>{ $regexMatch: { input: '$x', regex: /^a/ } }</code></td></tr>
+</table></div>
+<pre><code>// SQL: SELECT UPPER(full_name), LENGTH(email), SUBSTR(national_id, 1, 2) FROM customers;
+db.customers.aggregate([
+  { $project: { _id: 0,
+      name: { $toUpper: '$fullName' },
+      emailLength: { $strLenCP: '$email' },
+      country: { $substrCP: ['$nationalId', 0, 2] } } },
+  { $limit: 4 }
+])
+</code></pre>
+<h2>Concatenation and splitting</h2>
+<pre><code>db.customers.aggregate([
+  { $project: { _id: 0,
+      label: { $concat: ['$fullName', ' &lt;', '$email', '&gt;'] },
+      firstName: { $first: { $split: ['$fullName', ' '] } },
+      lastName:  { $last:  { $split: ['$fullName', ' '] } } } },
+  { $limit: 3 }
+])
+</code></pre>
+<p><code>$concat</code> returns <code>null</code> if any argument is null or missing; wrap optional fields in <code>$ifNull</code>.</p>
+<h2>Masking sensitive data</h2>
+<p>A classic job for string operators: show only part of a value.</p>
+<pre><code>// show the country code and mask the rest of the national id
+db.customers.aggregate([
+  { $project: { _id: 0, fullName: 1,
+      nationalId: { $concat: [{ $substrCP: ['$nationalId', 0, 2] }, '-********'] } } },
+  { $limit: 3 }
+])
+</code></pre>
+<h2>Search and replace</h2>
+<pre><code>db.transactions.aggregate([
+  { $match: { description: { $regex: /deposit/i } } },
+  { $project: { _id: 0, referenceCode: 1,
+      cleaned: { $replaceAll: { input: '$description', find: 'deposit', replacement: 'DEP' } },
+      startsWithCash: { $regexMatch: { input: '$description', regex: /^cash/i } } } },
+  { $limit: 5 }
+])
+</code></pre>
+<h2>Characters vs bytes</h2>
+<p><code>CP</code> in <code>$strLenCP</code> and <code>$substrCP</code> means <strong>code points</strong> (real characters). Their <code>Bytes</code> twins (<code>$strLenBytes</code>, <code>$substrBytes</code>) count UTF-8 bytes, which is rarely what you want for text with accents or emoji.</p>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>$concat</code>, <code>$toUpper</code>, <code>$toLower</code>, <code>$substrCP</code>, <code>$strLenCP</code>, <code>$trim</code>, <code>$split</code>, <code>$replaceAll</code> cover most string work.</li>
+  <li><code>$concat</code> yields <code>null</code> if any part is null: protect optional fields with <code>$ifNull</code>.</li>
+  <li>Positions are 0-based; prefer the <code>CP</code> (code point) variants over the byte variants.</li>
+  <li><code>$regexMatch</code> / <code>$regexFind</code> / <code>$regexFindAll</code> bring regular expressions into expressions.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_14_accumulators.html">&larr; Aggregate Functions (Accumulators)</a><a href="mongo_16_date_operators.html">Date Operators &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

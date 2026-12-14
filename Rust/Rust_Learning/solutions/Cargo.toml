@@ -1,0 +1,6 @@
+[package]
+name = "solutions"
+description = "Worked solutions for the exercises crate (same tests, all passing)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true

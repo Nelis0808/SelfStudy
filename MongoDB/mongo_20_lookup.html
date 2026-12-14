@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Joins with $lookup - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_joins_grouping.html">Joins, Grouping &amp; Advanced Queries</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Joins, Grouping &amp; Advanced Queries</h3>
+  <ul>
+    <li><a href="mongo_19_group_match_project.html">The Aggregation Pipeline: $match, $group, $project</a></li><li><a href="mongo_20_lookup.html" class="active">Joins with $lookup</a></li><li><a href="mongo_21_union_facet_bucket.html">$unionWith, $facet and $bucket</a></li><li><a href="mongo_22_subpipelines_let.html">Subqueries and CTEs: Sub-pipelines and $let</a></li><li><a href="mongo_23_window_functions.html">Window Functions: $setWindowFields</a></li><li><a href="mongo_24_graphlookup.html">Recursive Queries: $graphLookup</a></li><li><a href="mongo_25_merge_out_optimization.html">$merge, $out and Pipeline Optimization</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_joins_grouping.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Joins with $lookup</h1>
+
+<p class="intro"><code>$lookup</code> is MongoDB's LEFT OUTER JOIN. It is available, but remember that good document design often makes joins unnecessary (lesson 5.5).</p>
+
+<!--
+CHEATSHEET: { $lookup: { from, localField, foreignField, as } }       equality join
+{ $lookup: { from, let: {...}, pipeline: [...], as } }    pipeline join (lesson 4.4)
+INNER JOIN = $lookup + $unwind
+LEFT JOIN  = $lookup (+ $unwind with preserveNullAndEmptyArrays)
+anti-join  = $lookup + $match { as: { $size: 0 } }
+-->
+
+<h2>The basic form (equality join)</h2>
+<pre><code>// SQL: SELECT c.full_name, a.* FROM customers c LEFT JOIN accounts a ON a.customer_id = c.id;
+db.customers.aggregate([
+  { $lookup: {
+      from: 'accounts',            // the other collection
+      localField: '_id',           // field in the current (left) collection
+      foreignField: 'customerId',  // field in the "from" collection
+      as: 'accounts'               // name of the new ARRAY field
+  } },
+  { $project: { _id: 0, fullName: 1, accountCount: { $size: '$accounts' } } }
+])
+</code></pre>
+<p>The matches arrive as an <strong>array</strong> (empty when nothing matches, so customers without accounts are kept: LEFT JOIN). To get SQL-style flat rows, add <code>$unwind</code>:</p>
+<pre><code>// INNER JOIN: $unwind drops customers whose array is empty
+db.customers.aggregate([
+  { $lookup: { from: 'accounts', localField: '_id', foreignField: 'customerId', as: 'a' } },
+  { $unwind: '$a' },
+  { $project: { _id: 0, fullName: 1, accountNumber: '$a.accountNumber', balance: '$a.balance' } },
+  { $sort: { fullName: 1, accountNumber: 1 } }
+])
+
+// LEFT JOIN with flat rows: keep customers without accounts
+db.customers.aggregate([
+  { $lookup: { from: 'accounts', localField: '_id', foreignField: 'customerId', as: 'a' } },
+  { $unwind: { path: '$a', preserveNullAndEmptyArrays: true } },
+  { $project: { _id: 0, fullName: 1, accountNumber: '$a.accountNumber' } }
+])
+</code></pre>
+<h2>Anti-join: rows without a match</h2>
+<pre><code>// SQL: LEFT JOIN ... WHERE a.id IS NULL
+db.customers.aggregate([
+  { $lookup: { from: 'accounts', localField: '_id', foreignField: 'customerId', as: 'a' } },
+  { $match: { a: { $size: 0 } } },
+  { $project: { _id: 0, fullName: 1 } }
+])
+</code></pre>
+<h2>Joining three collections</h2>
+<p>Chain lookups: customer -&gt; account -&gt; transactions sent from that account.</p>
+<pre><code>db.customers.aggregate([
+  { $match: { _id: 2 } },
+  { $lookup: { from: 'accounts', localField: '_id', foreignField: 'customerId', as: 'accounts' } },
+  { $unwind: '$accounts' },
+  { $lookup: { from: 'transactions', localField: 'accounts._id', foreignField: 'fromAccountId', as: 'sent' } },
+  { $project: { _id: 0, fullName: 1, account: '$accounts.accountNumber', sentCount: { $size: '$sent' }, sentTotal: { $sum: '$sent.amount' } } }
+])
+</code></pre>
+<h2>Self join</h2>
+<p>Join a collection with itself: customers who live in the same city.</p>
+<pre><code>db.customers.aggregate([
+  { $lookup: { from: 'customers', localField: 'address.city', foreignField: 'address.city', as: 'sameCity' } },
+  { $project: { _id: 0, fullName: 1, city: '$address.city', neighbours: { $size: { $filter: { input: '$sameCity', cond: { $ne: ['$$this._id', '$_id'] } } } } } },
+  { $limit: 3 }
+])
+</code></pre>
+<h2>Costs and rules of thumb</h2>
+<ul>
+<li>Put an <strong>index on the foreignField</strong> (<code>accounts.customerId</code>), otherwise every lookup scans the other collection.</li>
+<li>Each lookup result array lives inside one document, so it must stay under 16 MB in total.</li>
+<li>On a <strong>sharded</strong> cluster the <code>from</code> collection must not be sharded (before MongoDB 5.1); check the docs of your version.</li>
+<li><code>$lookup</code> is slower than reading one document that already embeds the data. If you join the same two collections in every query, embed instead.</li>
+</ul>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>$lookup</code> = LEFT OUTER JOIN; matches come back as an array in the <code>as</code> field.</li>
+  <li><code>$unwind</code> after <code>$lookup</code> makes an INNER join (or LEFT join with <code>preserveNullAndEmptyArrays</code>).</li>
+  <li>Anti-join: <code>$lookup</code> then <code>$match: { as: { $size: 0 } }</code>.</li>
+  <li>Index the foreign field; frequent joins are a hint that you should embed.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_19_group_match_project.html">&larr; The Aggregation Pipeline: $match, $group, $project</a><a href="mongo_21_union_facet_bucket.html">$unionWith, $facet and $bucket &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conditional Expressions (CASE) - MongoDB Learning Site</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">MongoDB Learning Site</span>
+  <a href="homepage.html">Home</a>
+  <a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB</a>
+  <a href="section_functions.html">Expressions &amp; Functions</a><span class="section-label">section</span>
+</header>
+<div class="page-wrap">
+<nav class="sidebar" aria-label="Section pages">
+  <h3>Expressions &amp; Functions</h3>
+  <ul>
+    <li><a href="mongo_14_accumulators.html">Aggregate Functions (Accumulators)</a></li><li><a href="mongo_15_string_operators.html">String Operators</a></li><li><a href="mongo_16_date_operators.html">Date Operators</a></li><li><a href="mongo_17_conditional.html" class="active">Conditional Expressions (CASE)</a></li><li><a href="mongo_18_types_decimal.html">Types, Conversion and Decimal128</a></li>
+  </ul>
+  <h3 style="margin-top:1.2rem;">More</h3>
+  <ul>
+    <li><a href="section_functions.html">Section overview</a></li>
+    <li><a href="mongo_00_sql_to_mongodb.html">SQL &rarr; MongoDB cheat sheet</a></li>
+    <li><a href="homepage.html">All sections</a></li>
+  </ul>
+</nav>
+<main class="content">
+<h1>Conditional Expressions (CASE)</h1>
+
+<p class="intro"><code>$cond</code> is IF/ELSE, <code>$switch</code> is CASE WHEN, <code>$ifNull</code> is COALESCE. They work inside <code>$project</code>, <code>$addFields</code>, <code>$group</code> and filters via <code>$expr</code>.</p>
+
+<!--
+CHEATSHEET: { $cond: [ test, then, else ] }
+{ $switch: { branches: [ { case, then } ], default } }
+{ $ifNull: [ '$a', '$b', fallback ] }
+$eq $ne $gt $gte $lt $lte (array form)   $and $or $not
+-->
+
+<h2>$switch (CASE WHEN ... THEN ...)</h2>
+<pre><code>// SQL: CASE WHEN balance &gt;= 20000 THEN 'high value' WHEN balance &gt;= 2000 THEN 'standard' ELSE 'low balance' END
+db.accounts.aggregate([
+  { $project: { _id: 0, accountNumber: 1, balance: 1,
+      tier: { $switch: {
+        branches: [
+          { case: { $gte: ['$balance', 20000] }, then: 'high value' },
+          { case: { $gte: ['$balance', 2000] },  then: 'standard' }
+        ],
+        default: 'low balance'
+      } } } },
+  { $sort: { balance: -1 } }
+])
+</code></pre>
+<p>The first branch whose <code>case</code> is true wins, so order them from most to least specific. Without a <code>default</code>, a document that matches no branch causes an error.</p>
+<h2>$cond (IF ... THEN ... ELSE)</h2>
+<pre><code>// object form and array form are equivalent
+db.accounts.aggregate([
+  { $project: { _id: 0, accountNumber: 1,
+      usable: { $cond: { if: { $eq: ['$status', 'active'] }, then: true, else: false } } } },
+  { $limit: 3 }
+])
+db.accounts.aggregate([{ $project: { _id: 0, accountNumber: 1, overdrawn: { $cond: [{ $lt: ['$balance', 0] }, 'yes', 'no'] } } }, { $limit: 3 }])
+</code></pre>
+<h2>$ifNull (COALESCE)</h2>
+<pre><code>db.customers.aggregate([{ $project: { _id: 0, fullName: 1, contact: { $ifNull: ['$phone', '$email'] } } }, { $limit: 3 }])
+</code></pre>
+<p><code>$ifNull</code> with several arguments returns the first non-null one; the last is the fallback.</p>
+<h2>Conditional counting inside $group</h2>
+<p>The SQL trick <code>SUM(CASE WHEN ... THEN 1 ELSE 0 END)</code> is <code>{ $sum: { $cond: [..., 1, 0] } }</code>:</p>
+<pre><code>// SQL: SELECT from_account_id,
+//        SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed,
+//        SUM(CASE WHEN status &lt;&gt; 'completed' THEN 1 ELSE 0 END) AS other
+//      FROM transactions GROUP BY from_account_id;
+db.transactions.aggregate([
+  { $match: { fromAccountId: { $exists: true } } },
+  { $group: { _id: '$fromAccountId',
+      completed: { $sum: { $cond: [{ $eq: ['$status', 'completed'] }, 1, 0] } },
+      other:     { $sum: { $cond: [{ $ne: ['$status', 'completed'] }, 1, 0] } } } },
+  { $sort: { _id: 1 } }
+])
+</code></pre>
+<h2>Boolean logic inside expressions</h2>
+<p>Within aggregation expressions the logical operators take <strong>arrays of expressions</strong>: <code>$and</code>, <code>$or</code>, <code>$not</code>, and comparison operators such as <code>$eq</code> also take arrays: <code>{ $eq: ['$a', 5] }</code>. Do not confuse them with the query operators of lesson 1.4.</p>
+<pre><code>// a conditional in a find(): flag accounts that are active AND hold more than 10000
+db.accounts.find({ $expr: { $and: [{ $eq: ['$status', 'active'] }, { $gt: ['$balance', 10000] }] } }, { _id: 0, accountNumber: 1 })
+</code></pre>
+
+<div class="key-points">
+<h2>Key points</h2>
+<ul>
+  <li><code>$switch</code> = CASE WHEN, <code>$cond</code> = IF/ELSE, <code>$ifNull</code> = COALESCE.</li>
+  <li><code>$sum</code> with <code>$cond</code> replaces <code>SUM(CASE WHEN ...)</code> for conditional counts.</li>
+  <li>In expressions, comparison and logic operators take arrays: <code>{ $gt: ['$balance', 100] }</code>.</li>
+  <li><code>$switch</code> evaluates branches in order and needs a <code>default</code> unless every document matches a branch.</li>
+</ul>
+</div>
+
+<div class="page-nav"><a href="mongo_16_date_operators.html">&larr; Date Operators</a><a href="mongo_18_types_decimal.html">Types, Conversion and Decimal128 &rarr;</a></div>
+</main>
+</div>
+<footer class="site-footer">MongoDB Learning Site &mdash; a self-contained course. All examples use mongosh syntax (MongoDB 8.x).</footer>
+<script src="main.js"></script>
+</body>
+</html>
