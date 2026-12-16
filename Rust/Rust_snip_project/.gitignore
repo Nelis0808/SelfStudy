@@ -1,0 +1,15 @@
+# Rust
+backend/target/
+# SQLite databases created while running locally
+*.db
+*.db-shm
+*.db-wal
+# Node
+frontend/node_modules/
+frontend/dist/
+# Secrets
+.env
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

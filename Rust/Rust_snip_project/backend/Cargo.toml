@@ -1,0 +1,34 @@
+[package]
+name = "snip"
+version = "0.1.0"
+edition = "2021"
+description = "Snip: a link shortener with click analytics (axum + SQLite)"
+publish = false
+
+[dependencies]
+# Web framework. Handles routing, extracting data from requests, building responses.
+axum = "0.8"
+# Async runtime: runs our `async fn`s. axum is built on top of it.
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal"] }
+# Database access. We use SQLite and plain SQL (no ORM) so you can see every query.
+sqlx = { version = "0.8", features = ["runtime-tokio", "sqlite", "migrate"] }
+# JSON <-> Rust structs.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Derive macro for a clean custom error type.
+thiserror = "2"
+# Middleware: CORS headers and request logging.
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+# Structured logging.
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+# Parsing and validating URLs.
+url = "2"
+# Random short codes.
+rand = "0.9"
+
+[dev-dependencies]
+# `oneshot` lets tests send a request straight into the app without opening a port.
+tower = { version = "0.5", features = ["util"] }
+# Helper to read a response body in tests.
+http-body-util = "0.1"

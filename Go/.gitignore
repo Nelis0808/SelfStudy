@@ -1,0 +1,14 @@
+# Go build output
+/bin/
+*.exe
+*.test
+*.out
+# Test coverage / profiles
+coverage.out
+*.prof
+# Data written by the project when you run it
+project-linkshort/data/
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
